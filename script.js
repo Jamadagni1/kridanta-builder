@@ -1,7 +1,9 @@
-// १. वर्ण संयोजन: हलन्त को स्वरों से जोड़ना
+let sanskritDatabase = {};
+let pratyayaDB = {};
+
+// १. शुद्ध वर्ण संयोजन (जैसे व् + ए = वे)
 function joinSanskrit(text) {
     if (!text) return "";
-    // स्वर मात्राओं का मानचित्र
     const vowelMap = { '्अ': '', '्आ': 'ा', '्इ': 'ि', '्ई': 'ी', '्उ': 'ु', '्ऊ': 'ू', '्ऋ': 'ृ', '्ए': 'े', '्ऐ': 'ै', '्ओ': 'ो', '्औ': 'ौ' };
     for (let [key, val] of Object.entries(vowelMap)) { 
         text = text.split(key).join(val); 
@@ -14,48 +16,115 @@ function applySandhi(word1, word2) {
     if (!word1) return word2;
     if (!word2) return word1;
 
-    let w1 = word1.slice(0, -1); // अंतिम स्वर से पहले का हिस्सा
-    let last = word1.slice(-1);    // अंतिम स्वर
-    let first = word2.charAt(0);   // प्रत्यय का पहला वर्ण
-    let w2 = word2.slice(1);       // प्रत्यय का बाकी हिस्सा
+    let w1 = word1.slice(0, -1);
+    let last = word1.slice(-1);
+    let first = word2.charAt(0);
+    let w2 = word2.slice(1);
     let vowels = "अआइईउऊऋएऐओऔ";
 
-    // --- ६.१.७७ इको यणचि ---
-    // यदि 'उ' के बाद कोई स्वर आए (जैसे अनु + एध)
+    // ६.१.७७ इको यणचि (अनु + एध = अन्वेध)
     if ((last === 'ु' || last === 'ू') && vowels.includes(first)) {
-        // अन् + व् + ए (मात्रा) + ध = अन्वेध
         return w1 + "व्" + first + w2; 
     }
-    // यदि 'इ' के बाद कोई स्वर आए (जैसे प्रति + एक)
     if ((last === 'ि' || last === 'ी') && vowels.includes(first)) {
         return w1 + "य्" + first + w2;
     }
 
-    // --- सामान्य व्यंजन + स्वर मेल ---
-    let consonants = "कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह";
-    if (consonants.includes(last) && vowels.includes(first)) {
-        return last + "्" + first + w2;
+    // एचोऽयवायावः (ने + अन = नयन)
+    if (last === 'े' && vowels.includes(first)) return w1 + "य्" + first + w2;
+    if (last === 'ो' && vowels.includes(first)) return w1 + "व्" + first + w2;
+    if (last === 'ै' && vowels.includes(first)) return w1 + "ाय्" + first + w2;
+    if (last === 'ौ' && vowels.includes(first)) return w1 + "ाव्" + first + w2;
+
+    // व्यंजन + स्वर (पठ् + अ = पठ)
+    if (last === '्' && vowels.includes(first)) {
+        return word1 + first + w2;
     }
 
     return word1 + word2;
 }
 
-// ३. मुख्य सिद्ध करने वाला फंक्शन (generateKridanta) के अंत में यह सुधारें
+// ३. डेटाबेस लोडिंग
+async function loadDatabase() {
+    try {
+        const timestamp = new Date().getTime();
+        const files = ['dhatus.json', 'sutras.json', 'examples.json', 'pratyayas.json'];
+        const [d, s, e, p] = await Promise.all(files.map(f => fetch(`${f}?v=${timestamp}`).then(res => res.json())));
+        
+        sanskritDatabase = { ...d, ...s, ...e };
+        pratyayaDB = p.pratyayaDB;
+        
+        initializeUI();
+    } catch (err) { console.error("Loading Failed:", err); }
+}
+
+function initializeUI() {
+    // Dropdowns भरना
+    const upaEl = document.getElementById("upaList");
+    if (upaEl && sanskritDatabase.upasargas) {
+        sanskritDatabase.upasargas.forEach(u => upaEl.insertAdjacentHTML('beforeend', `<option value="${u.id}">${u.label}</option>`));
+    }
+    const dEl = document.getElementById("dhatuList");
+    if (dEl && sanskritDatabase.dhatus) {
+        Object.keys(sanskritDatabase.dhatus).forEach(k => dEl.insertAdjacentHTML('beforeend', `<option value="${k}">${k}</option>`));
+    }
+    const pEl = document.getElementById("pratList");
+    if (pEl && pratyayaDB) {
+        Object.keys(pratyayaDB).forEach(k => pEl.insertAdjacentHTML('beforeend', `<option value="${k}">${k}</option>`));
+    }
+
+    // १.१ के सूत्र दिखाना
+    const container = document.getElementById("sutraDropdown");
+    if (container && sanskritDatabase.pada_1_1) {
+        container.innerHTML = "";
+        sanskritDatabase.pada_1_1.forEach(s => {
+            container.insertAdjacentHTML('beforeend', `<div class="sutra-item"><div class="sutra-header" onclick="this.parentElement.classList.toggle('active')">[${s.id}] ${s.name}</div><div class="sutra-desc">${s.desc}</div></div>`);
+        });
+    }
+}
+
+// ४. बटन क्लिक: शब्द निर्माण
 function generateKridanta() {
-    // ... (बाकी कोड पुराना रहेगा) ...
+    let upa = document.getElementById("upasarga").value.trim();
+    let dhatu = document.getElementById("dhatu").value.trim();
+    let prat = document.getElementById("pratyaya").value.trim();
+
+    if (!dhatu || !prat) return alert("धातु और प्रत्यय लिखें!");
+
+    let steps = [];
+    let dData = sanskritDatabase.dhatus[dhatu] || { clean: dhatu, isSet: true };
+    let pData = pratyayaDB[prat] || { real: prat, type: "akit" };
+    let activeD = dData.clean;
+
+    // गुण/वृद्धि लॉजिक (सरल)
+    if (pData.type === "kit" || pData.type === "ngit") {
+        steps.push("क्ङिति च: गुण निषेध");
+    } else {
+        if (activeD.endsWith('ि') || activeD.endsWith('ी')) activeD = activeD.slice(0,-1) + 'े';
+        else if (activeD.endsWith('ु') || activeD.endsWith('ू')) activeD = activeD.slice(0,-1) + 'ो';
+        steps.push("सार्वधातुकार्धधातुकयोः: गुण कार्य");
+    }
+
+    // सन्धि प्रक्रिया
+    let res = applySandhi(activeD, pData.real);
     
-    // अंत में परिणाम को 'Join' करना न भूलें
-    let res = applySandhi(activeDhatu, pData.real);
-    
-    // उपसर्ग होने पर सन्धि
     if (upa) {
         let uBase = upa === "आङ्" ? "आ" : upa;
         res = applySandhi(uBase, res);
     }
 
-    // सबसे अंत में मात्राओं को जोड़ें
-    let finalMerged = joinSanskrit(res);
+    // वर्ण संयोजन (अन्वेध फिक्स यहाँ काम करेगा)
+    let final = joinSanskrit(res);
 
-    document.getElementById("finalOutput").innerText = finalMerged;
-    // ... (बाकी कोड) ...
+    document.getElementById("finalOutput").innerText = final;
+    document.getElementById("prakriyaSteps").innerHTML = steps.map(s => `<li>${s}</li>`).join("");
+    document.getElementById("resultSection").classList.add("active");
 }
+
+// UI Helpers
+function toggleSutraDropdown(e) { e.stopPropagation(); document.getElementById("sutraDropdown").classList.toggle("show"); }
+function toggleDark() { document.body.classList.toggle("dark"); }
+function openSearchModal() { document.getElementById("searchModal").style.display = "block"; }
+function closeSearchModal() { document.getElementById("searchModal").style.display = "none"; }
+
+window.onload = loadDatabase;
