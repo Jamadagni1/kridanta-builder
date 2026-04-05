@@ -46,12 +46,12 @@ function applySandhi(word1, word2) {
     let vowels = ['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ'];
     let isVowel = vowels.includes(firstChar);
 
-    // ६.१.७७ इको यणचि (अन्वेध फिक्स)
+    // इको यणचि (६.१.७७) - अन्वेध फिक्स
     if ((lastChar === 'ु' || lastChar === 'ू') && isVowel) return w1 + '्' + joinSanskrit('व्' + firstChar) + w2;
     if ((lastChar === 'ि' || lastChar === 'ी') && isVowel) return w1 + '्' + joinSanskrit('य्' + firstChar) + w2;
     if ((lastChar === 'ृ' || lastChar === 'ॄ') && isVowel) return w1 + '्' + joinSanskrit('र्' + firstChar) + w2;
 
-    // ८.४.४० स्तोः श्चुना श्चुः आदि के लिए सामान्य मेल
+    // व्यंजन + स्वर मेल
     let consonants = "कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह";
     if (consonants.includes(lastChar) && isVowel) {
         return w1 + lastChar + '्' + firstChar + w2;
@@ -61,7 +61,7 @@ function applySandhi(word1, word2) {
 }
 
 // ==================================================
-// 2. डेटाबेस लोडिंग
+// 2. डेटाबेस लोडिंग और UI
 // ==================================================
 async function loadDatabase() {
     try {
@@ -76,7 +76,7 @@ async function loadDatabase() {
         let pData = await pRes.json();
         pratyayaDB = pData.pratyayaDB;
         initializeUI();
-    } catch (err) { console.error("Loading Error:", err); }
+    } catch (err) { console.error("Load Error:", err); }
 }
 
 function initializeUI() {
@@ -102,7 +102,7 @@ function initializeUI() {
 }
 
 // ==================================================
-// 3. मुख्य इंजन (सूत्रों के साथ सिद्धि)
+// 3. मुख्य इंजन (विस्तृत व्याख्या के साथ)
 // ==================================================
 function generateKridanta() {
     let upa = document.getElementById("upasarga").value.trim();
@@ -113,14 +113,15 @@ function generateKridanta() {
 
     let steps = [];
     let baseForm = "";
-    
-    // १. आरम्भ
-    steps.push(`<b>आरम्भ:</b> ${upa ? upa + ' + ' : ''}${dhatuStr} + ${rawPratStr}`);
+    let finalForm = "";
 
-    // २. ल्यप् आदेश
+    // Step 1: आरम्भ
+    steps.push(`<b>शुरुआत:</b> ${upa ? upa + ' + ' : ''}${dhatuStr} + ${rawPratStr}`);
+
+    // Step 2: प्रत्यय आदेश (ल्यप्)
     let pratStr = rawPratStr;
     if (pratStr === "क्त्वा" && upa !== "") {
-        steps.push(`<b>आदेश:</b> उपसर्ग होने के कारण '<b>समासेऽनञ्पूर्वे क्त्वो ल्यप्</b>' (७.१.३७) से 'क्त्वा' को 'ल्यप्' आदेश हुआ।`);
+        steps.push(`<b>आदेश:</b> उपसर्ग होने के कारण 'समासेऽनञ्पूर्वे क्त्वो ल्यप्' (7.1.37) से 'क्त्वा' के स्थान पर '<b>ल्यप्</b>' आदेश हुआ।`);
         pratStr = "ल्यप्";
     }
 
@@ -128,59 +129,58 @@ function generateKridanta() {
     let activeD = dData.clean || dhatuStr;
     let pData = pratyayaDB[pratStr] || { real: pratStr, type: "akit", lopa: "अज्ञात" };
 
-    // ३. इत्-संज्ञा व लोप
+    // Step 3: इत्-संज्ञा
     if (dData.anubandha && dData.anubandha !== "none") {
-        steps.push(`<b>इत्-लोप:</b> '<b>आदिर्ञिटुडवः</b>' (१.३.५) या '<b>हलन्त्यम्</b>' (१.३.३) से धातु के '${dData.anubandha}' का लोप होकर '<b>${activeD}</b>' बचा।`);
+        steps.push(`<b>धातु इत्-लोप:</b> 'आदिर्ञिटुडवः' या 'हलन्त्यम्' से ${dData.anubandha} का लोप होकर '<b>${activeD}</b>' शेष बचा।`);
     }
-    steps.push(`<b>इत्-लोप:</b> '<b>लशक्वतद्धिते</b>' (१.३.८) आदि सूत्रों से प्रत्यय के इत्-संज्ञक वर्णों का लोप होकर '<b>${pData.real}</b>' शेष बचा।`);
+    steps.push(`<b>प्रत्यय इत्-लोप:</b> प्रत्यय में इत्-संज्ञक वर्णों का लोप होकर '<b>${pData.real}</b>' शेष बचा।`);
 
-    // ४. गुण/वृद्धि (१.१.१ - १.१.५)
+    // Step 4: गुण/वृद्धि (१.१.१, १.१.२, १.१.५)
     if (pData.type === "kit" || pData.type === "ngit") {
-        steps.push(`<b>निषेध:</b> प्रत्यय कित्/ङित् होने से '<b>क्ङिति च</b>' (१.१.५) सूत्र द्वारा गुण/वृद्धि का निषेध हुआ।`);
+        steps.push(`<b>निषेध:</b> प्रत्यय कित्/ङित् होने से '<b>क्ङिति च</b>' (1.1.5) सूत्र से गुण/वृद्धि का निषेध हुआ।`);
     } else if (pData.type.includes("nit") || pData.type.includes("nnit")) {
         activeD = autoVriddhi(activeD);
-        steps.push(`<b>वृद्धि:</b> ञित्/णित् प्रत्यय परे होने से '<b>अचो ञ्णिति</b>' (७.२.११५) या '<b>अत उपधायाः</b>' (७.२.११६) से धातु को वृद्धि होकर '<b>${activeD}</b>' बना।`);
+        steps.push(`<b>वृद्धि:</b> प्रत्यय ञित्/णित् होने से 'अचो ञ्णिति' (7.2.115) से धातु को वृद्धि होकर '<b>${activeD}</b>' बना।`);
     } else {
-        let oldD = activeD;
+        let beforeGuna = activeD;
         activeD = autoGuna(activeD);
-        if(oldD !== activeD) steps.push(`<b>गुण:</b> '<b>सार्वधातुकार्धधातुकयोः</b>' (७.३.८४) से धातु को गुण होकर '<b>${activeD}</b>' बना।`);
+        if (beforeGuna !== activeD) {
+            steps.push(`<b>गुण:</b> 'सार्वधातुकार्धधातुकयोः' (7.3.84) से धातु को गुण होकर '<b>${activeD}</b>' बना।`);
+        }
     }
 
-    // ५. इट्-आगम
+    // Step 5: इट्-आगम
     let isValadi = !['अ','आ','इ','ई','उ','ऊ','ए','ऐ','ओ','औ', 'य'].includes(pData.real.charAt(0));
     let itAgama = (dData.isSet && isValadi && pratStr !== "ल्यप्");
-    let sandhiInput = activeD;
+    let midForm = activeD;
     if (itAgama) {
-        steps.push(`<b>इट्-आगम:</b> धातु सेट् और प्रत्यय वलादि होने से '<b>आर्धधातुकस्येड् वलादेः</b>' (७.२.३५) से 'इ' का आगम हुआ।`);
-        sandhiInput = applySandhi(activeD, "इ" + pData.real);
+        steps.push(`<b>इट्-आगम:</b> धातु सेट् और प्रत्यय वलादि होने से 'आर्धधातुकस्येड् वलादेः' (7.2.35) से '<b>इ</b>' का आगम हुआ।`);
+        midForm = applySandhi(activeD, "इ" + pData.real);
     } else {
-        sandhiInput = applySandhi(activeD, pData.real);
+        midForm = applySandhi(activeD, pData.real);
     }
 
-    // ६. सन्धि (इको यणचि)
-    baseForm = joinSanskrit(sandhiInput);
-    if(sandhiInput.includes('्')) {
-        steps.push(`<b>सन्धि:</b> '<b>इको यणचि</b>' (६.१.७७) या वर्ण-संयोजन से '<b>${baseForm}</b>' पद बना।`);
-    }
+    // Step 6: सन्धि और संयोजन
+    baseForm = joinSanskrit(midForm);
+    steps.push(`<b>सन्धि/संयोजन:</b> वर्णों को आपस में जोड़ने पर '<b>${baseForm}</b>' पद बना।`);
 
-    // ७. उपसर्ग सन्धि
-    let finalForm = baseForm;
+    // Step 7: उपसर्ग सन्धि
     if (upa) {
         let uBase = upa === "आङ्" ? "आ" : upa;
-        finalForm = joinSanskrit(applySandhi(uBase, baseForm));
-        steps.push(`<b>उपसर्ग योग:</b> '<b>उपसर्गाः क्रियायोगे</b>' (१.४.५९) के अनुसार उपसर्ग सन्धि होकर '<b>${finalForm}</b>' सिद्ध हुआ।`);
+        finalForm = applySandhi(uBase, baseForm);
+        finalForm = joinSanskrit(finalForm);
+        steps.push(`<b>उपसर्ग योग:</b> उपसर्ग '${uBase}' के साथ सन्धि होकर सिद्ध रूप '<b>${finalForm}</b>' बना।`);
+    } else {
+        finalForm = baseForm;
     }
 
-    // ८. सुप्-विभक्ति
-    if (pData.gender === "m") {
-        finalForm += "ः";
-        steps.push(`<b>विभक्ति:</b> '<b>स्वौजसमौट्...</b>' (४.१.२) से प्रथमा एकवचन में 'सु' (विसर्ग) होकर '<b>${finalForm}</b>' बना।`);
-    } else if (pData.gender === "n") {
-        finalForm += "म्";
-        steps.push(`<b>विभक्ति:</b> '<b>अतोऽम्</b>' (७.१.२४) से नपुंसकलिङ्ग में 'सु' को 'अम्' होकर '<b>${finalForm}</b>' बना।`);
-    }
+    // Step 8: सुप्-विभक्ति
+    if (pData.gender === "m") finalForm += "ः";
+    else if (pData.gender === "n") finalForm += "म्";
+    
+    steps.push(`<b>पूर्ण सिद्धि:</b> व्याकरण के नियमानुसार '<b>${finalForm}</b>' रूप सिद्ध हुआ।`);
 
-    // UI Result
+    // UI Output
     document.getElementById("finalOutput").innerText = finalForm;
     document.getElementById("prakriyaSteps").innerHTML = steps.map((s, i) => `<li><span class="step-num">${i+1}</span> ${s}</li>`).join("");
     document.getElementById("resultSection").classList.add("active");
