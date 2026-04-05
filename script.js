@@ -54,10 +54,10 @@ function applySandhi(word1, word2) {
         if (firstChar === 'ओ' || firstChar === 'औ') return w1 + lastChar + 'ौ' + w2;
     }
 
-    // --- ६.१.७७ इको यणचि (सुधार: व्/य् के तुरंत बाद मात्रा जोड़ना ताकि 'न्' आधा दिखे) ---
-    if ((lastChar === 'ि' || lastChar === 'ी') && isVowel) return w1 + joinSanskrit('य्' + firstChar) + w2;
-    if ((lastChar === 'ु' || lastChar === 'ू') && isVowel) return w1 + joinSanskrit('व्' + firstChar) + w2;
-    if ((lastChar === 'ृ' || lastChar === 'ॄ') && isVowel) return w1 + joinSanskrit('र्' + firstChar) + w2;
+    // --- ६.१.७७ इको यणचि (सुधार: व्/य् के साथ स्वर को तुरंत जोड़ना ताकि पिछला वर्ण आधा रहे) ---
+    if ((lastChar === 'ि' || lastChar === 'ी') && isVowel) return w1 + '्' + joinSanskrit('य्' + firstChar) + w2;
+    if ((lastChar === 'ु' || lastChar === 'ू') && isVowel) return w1 + '्' + joinSanskrit('व्' + firstChar) + w2;
+    if ((lastChar === 'ृ' || lastChar === 'ॄ') && isVowel) return w1 + '्' + joinSanskrit('र्' + firstChar) + w2;
 
     if (lastChar === 'े' && isVowel) return w1 + joinSanskrit('य्' + firstChar) + w2; 
     if (lastChar === 'ै' && isVowel) return w1 + joinSanskrit('ाय्' + firstChar) + w2;
@@ -247,7 +247,7 @@ function generateKridanta() {
         steps.push(`<b>परसवर्ण:</b> 'अनुस्वारस्य ययि परसवर्णः' से 'म्' को 'न्' हुआ।`);
     }
 
-    // अंतिम वर्ण संयोजन
+    // अंतिम वर्ण संयोजन (Join)
     let joinedForm = joinSanskrit(baseForm);
     if(baseForm !== joinedForm) {
         steps.push(`<b>वर्ण संयोजन:</b> स्वर और व्यंजन मिलकर पूर्ण पद बने -> <b>${joinedForm}</b>`);
