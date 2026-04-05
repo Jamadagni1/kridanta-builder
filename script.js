@@ -1,9 +1,7 @@
-let sanskritDatabase = {};
-let pratyayaDB = {}; 
+let sanskritDatabase = { dhatus: {}, upasargas: [], pada_1_1: [], examples: [] };
+let pratyayaDB = {};
 
-// ==================================================
-// 1. वर्ण संयोजन और सन्धि (Core Logic)
-// ==================================================
+// १. वर्ण संयोजन (व् + ए = वे)
 function joinSanskrit(text) {
     if (!text) return "";
     const vowelMap = { '्अ': '', '्आ': 'ा', '्इ': 'ि', '्ई': 'ी', '्उ': 'ु', '्ऊ': 'ू', '्ऋ': 'ृ', '्ए': 'े', '्ऐ': 'ै', '्ओ': 'ो', '्औ': 'ौ' };
@@ -13,93 +11,64 @@ function joinSanskrit(text) {
     return text;
 }
 
-function autoGuna(d) {
-    if (d.endsWith('ि') || d.endsWith('ी')) return d.slice(0, -1) + 'े';
-    if (d.endsWith('ु') || d.endsWith('ू')) return d.slice(0, -1) + 'ो';
-    if (d.endsWith('ृ')) return d.slice(0, -1) + 'र्'; 
-    if (d.endsWith('्')) {
-        return d.replace(/ि([क-ह]्)$/, 'े$1').replace(/ु([क-ह]्)$/, 'ो$1').replace(/ृ([क-ह]्)$/, 'र्$1');
-    }
-    return d; 
-}
-
-function autoVriddhi(d) {
-    if (d.endsWith('ि') || d.endsWith('ी')) return d.slice(0, -1) + 'ै';
-    if (d.endsWith('ु') || d.endsWith('ू')) return d.slice(0, -1) + 'ौ';
-    if (d.endsWith('ृ')) return d.slice(0, -1) + 'ार्'; 
-    if (d.endsWith('्') && !d.match(/[ािीुूृेैोौ][क-ह]्$/) && !d.match(/[क-ह]्[क-ह]्$/)) {
-        return d.replace(/([क-ह])([क-ह]्)$/, '$1ा$2'); 
-    }
-    if (d.endsWith('्')) {
-        return d.replace(/ि([क-ह]्)$/, 'ै$1').replace(/ु([क-ह]्)$/, 'ौ$1').replace(/ृ([क-ह]्)$/, 'ार्$1');
-    }
-    return d; 
-}
-
+// २. शुद्ध सन्धि इंजन (अन्वेध फिक्स)
 function applySandhi(word1, word2) {
     if (!word1) return word2;
     if (!word2) return word1;
 
     let w1 = word1.slice(0, -1); 
-    let lastChar = word1.slice(-1); 
-    let firstChar = word2.charAt(0); 
+    let last = word1.slice(-1); 
+    let first = word2.charAt(0); 
     let w2 = word2.slice(1); 
+    let vowels = "अआइईउऊऋएऐओऔ";
 
-    let vowels = ['अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ'];
-    let isVowel = vowels.includes(firstChar);
-
-    // इको यणचि (६.१.७७) - अन्वेध फिक्स
-    if ((lastChar === 'ु' || lastChar === 'ू') && isVowel) return w1 + '्' + joinSanskrit('व्' + firstChar) + w2;
-    if ((lastChar === 'ि' || lastChar === 'ी') && isVowel) return w1 + '्' + joinSanskrit('य्' + firstChar) + w2;
-    if ((lastChar === 'ृ' || lastChar === 'ॄ') && isVowel) return w1 + '्' + joinSanskrit('र्' + firstChar) + w2;
-
-    // व्यंजन + स्वर मेल (जैसे उपसर्ग सन्धि के लिए)
-    let consonants = "कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह";
-    if (consonants.includes(lastChar) && isVowel) {
-        return w1 + lastChar + '्' + firstChar + w2;
+    // ६.१.७७ इको यणचि (अन्वेध फिक्स: आधा वर्ण सुनिश्चित करने के लिए)
+    if ((last === 'ु' || last === 'ू') && vowels.includes(first)) {
+        return w1 + "्" + joinSanskrit("व्" + first) + w2;
+    }
+    if ((last === 'ि' || last === 'ी') && vowels.includes(first)) {
+        return w1 + "्" + joinSanskrit("य्" + first) + w2;
     }
 
+    // व्यंजन + स्वर मेल (जैसे पठ् + अ = पठ)
+    if (last === "्" && vowels.includes(first)) {
+        return word1 + first + w2;
+    }
+
+    // सामान्य संयोग
     return word1 + word2;
 }
 
-// ==================================================
-// 2. डेटाबेस लोडिंग
-// ==================================================
+// ३. डेटाबेस लोडिंग और UI
 async function loadDatabase() {
     try {
         const timestamp = new Date().getTime();
-        const [dRes, sRes, eRes, pRes] = await Promise.all([
-            fetch(`dhatus.json?v=${timestamp}`),
-            fetch(`sutras.json?v=${timestamp}`),
-            fetch(`examples.json?v=${timestamp}`),
-            fetch(`pratyayas.json?v=${timestamp}`)
-        ]);
-        if (!dRes.ok || !sRes.ok || !pRes.ok) throw new Error("फ़ाइलें नहीं मिलीं");
-
-        sanskritDatabase = { ...await dRes.json(), ...await sRes.json(), ...await eRes.json() };
-        let pData = await pRes.json();
-        pratyayaDB = pData.pratyayaDB;
+        const files = ['dhatus.json', 'sutras.json', 'examples.json', 'pratyayas.json'];
+        const [d, s, e, p] = await Promise.all(files.map(f => fetch(`${f}?v=${timestamp}`).then(res => res.json())));
+        
+        sanskritDatabase = { ...d, ...s, ...e };
+        pratyayaDB = p.pratyayaDB || {};
+        
         initializeUI();
-    } catch (err) { console.error("Load Error:", err); }
+    } catch (err) { 
+        console.error("Load Error:", err);
+    }
 }
 
 function initializeUI() {
-    let upaList = document.getElementById("upaList");
-    if (upaList && sanskritDatabase.upasargas) {
-        upaList.innerHTML = '<option value="">कोई उपसर्ग नहीं</option>';
-        sanskritDatabase.upasargas.forEach(u => upaList.insertAdjacentHTML('beforeend', `<option value="${u.id}">${u.label}</option>`));
+    const upaEl = document.getElementById("upaList");
+    if (upaEl && sanskritDatabase.upasargas) {
+        sanskritDatabase.upasargas.forEach(u => upaEl.insertAdjacentHTML('beforeend', `<option value="${u.id}">${u.label}</option>`));
     }
-    let dList = document.getElementById("dhatuList");
-    if (dList && sanskritDatabase.dhatus) {
-        dList.innerHTML = '<option value="">धातु चुनें...</option>';
-        Object.keys(sanskritDatabase.dhatus).forEach(k => dList.insertAdjacentHTML('beforeend', `<option value="${k}">${k}</option>`));
+    const dEl = document.getElementById("dhatuList");
+    if (dEl && sanskritDatabase.dhatus) {
+        Object.keys(sanskritDatabase.dhatus).forEach(k => dEl.insertAdjacentHTML('beforeend', `<option value="${k}">${k}</option>`));
     }
-    let pList = document.getElementById("pratList");
-    if (pList && pratyayaDB) {
-        pList.innerHTML = '<option value="">प्रत्यय चुनें...</option>';
-        Object.keys(pratyayaDB).forEach(k => pList.insertAdjacentHTML('beforeend', `<option value="${k}">${k}</option>`));
+    const pEl = document.getElementById("pratList");
+    if (pEl && pratyayaDB) {
+        Object.keys(pratyayaDB).forEach(k => pEl.insertAdjacentHTML('beforeend', `<option value="${k}">${k}</option>`));
     }
-    let container = document.getElementById("sutraDropdown");
+    const container = document.getElementById("sutraDropdown");
     if (container && sanskritDatabase.pada_1_1) {
         container.innerHTML = "";
         sanskritDatabase.pada_1_1.forEach(s => {
@@ -108,64 +77,56 @@ function initializeUI() {
     }
 }
 
-// ==================================================
-// 3. मुख्य इंजन (सिद्ध प्रक्रिया के साथ)
-// ==================================================
+// ४. मुख्य निर्माण प्रक्रिया (generateKridanta)
 function generateKridanta() {
     let upa = document.getElementById("upasarga").value.trim();
     let dhatuStr = document.getElementById("dhatu").value.trim();
-    let rawPratStr = document.getElementById("pratyaya").value.trim().replace(/\s+/g, '');
+    let rawPratStr = document.getElementById("pratyaya").value.trim();
 
-    if(!dhatuStr || !rawPratStr) return alert("धातु और प्रत्यय भरें!");
+    if (!dhatuStr || !rawPratStr) return alert("धातु और प्रत्यय भरें!");
 
     let steps = [];
-    let finalForm = "";
-
-    steps.push(`<b>आरम्भ:</b> ${upa ? upa + ' + ' : ''}${dhatuStr} + ${rawPratStr}`);
-
     let pratStr = rawPratStr;
     if (pratStr === "क्त्वा" && upa !== "") {
-        steps.push(`<b>आदेश:</b> उपसर्ग होने से '<b>समासेऽनञ्पूर्वे क्त्वो ल्यप्</b>' (७.१.३७) से 'क्त्वा' को 'ल्यप्' हुआ।`);
+        steps.push(`<b>आदेश:</b> उपसर्ग होने से 'क्त्वा' को '<b>ल्यप्</b>' (७.१.३७) हुआ।`);
         pratStr = "ल्यप्";
     }
 
-    let dData = sanskritDatabase.dhatus[dhatuStr] || { clean: dhatuStr, isSet: true, anubandha: "none" };
+    let dData = sanskritDatabase.dhatus[dhatuStr] || { clean: dhatuStr, isSet: true };
     let activeD = dData.clean || dhatuStr;
-    let pData = pratyayaDB[pratStr] || { real: pratStr, type: "akit", lopa: "अज्ञात" };
+    let pData = pratyayaDB[pratStr] || { real: pratStr, type: "akit" };
 
+    // इत्-लोप व्याख्या
     steps.push(`<b>इत्-लोप:</b> प्रत्यय का शुद्ध रूप बचा: <b>${pData.real}</b>`);
 
+    // गुण कार्य
     if (pData.type === "kit" || pData.type === "ngit") {
         steps.push(`<b>निषेध:</b> '<b>क्ङिति च</b>' (१.१.५) से गुण/वृद्धि का निषेध हुआ।`);
-    } else if (pData.type.includes("nit") || pData.type.includes("nnit")) {
-        activeD = autoVriddhi(activeD);
-        steps.push(`<b>वृद्धि:</b> '<b>अचो ञ्णिति</b>' (७.२.११५) से वृद्धि हुई -> <b>${activeD}</b>`);
     } else {
+        let oldD = activeD;
         activeD = autoGuna(activeD);
-        steps.push(`<b>गुण:</b> '<b>सार्वधातुकार्धधातुकयोः</b>' (७.३.८४) से गुण हुआ -> <b>${activeD}</b>`);
+        if(oldD !== activeD) steps.push(`<b>गुण:</b> '<b>सार्वधातुकार्धधातुकयोः</b>' (७.३.८४) से गुण होकर '<b>${activeD}</b>' बना।`);
     }
 
-    let isValadi = !['अ','आ','इ','ई','उ','ऊ','ए','ऐ','ओ','औ', 'य'].includes(pData.real.charAt(0));
-    let itAgama = (dData.isSet && isValadi && pratStr !== "ल्यप्");
-    
-    let baseForm = itAgama ? applySandhi(activeD, "इ" + pData.real) : applySandhi(activeD, pData.real);
-    baseForm = joinSanskrit(baseForm);
+    // सन्धि
+    let res = applySandhi(activeD, pData.real);
+    if(activeD.slice(-1) === 'ु' || activeD.slice(-1) === 'ि') {
+        steps.push(`<b>सन्धि:</b> '<b>इको यणचि</b>' (६.१.७७) से यण् सन्धि हुई।`);
+    }
 
+    // उपसर्ग सन्धि
     if (upa) {
         let uBase = upa === "आङ्" ? "आ" : upa;
-        finalForm = joinSanskrit(applySandhi(uBase, baseForm));
-        steps.push(`<b>उपसर्ग योग:</b> सन्धि होकर सिद्ध रूप बना -> <b>${finalForm}</b>`);
-    } else {
-        finalForm = baseForm;
+        res = applySandhi(uBase, res);
     }
 
-    if (pData.gender === "m") finalForm += "ः";
-    else if (pData.gender === "n") finalForm += "म्";
+    let final = joinSanskrit(res);
+    if (pData.gender === "m") final += "ः";
+    else if (pData.gender === "n") final += "म्";
 
-    document.getElementById("finalOutput").innerText = finalForm;
+    document.getElementById("finalOutput").innerText = final;
     document.getElementById("prakriyaSteps").innerHTML = steps.map((s, i) => `<li><span class="step-num">${i+1}</span> ${s}</li>`).join("");
     document.getElementById("resultSection").classList.add("active");
-    document.getElementById("prakriyaBox").classList.remove("show");
 }
 
 // UI Helpers
