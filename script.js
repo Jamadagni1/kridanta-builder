@@ -54,7 +54,7 @@ function applySandhi(word1, word2) {
         if (firstChar === 'ओ' || firstChar === 'औ') return w1 + lastChar + 'ौ' + w2;
     }
 
-    // --- ६.१.७७ इको यणचि (सुधार: व्/य्/र् के तुरंत बाद मात्रा जोड़ना) ---
+    // --- ६.१.७७ इको यणचि (सुधार: व्/य् के तुरंत बाद मात्रा जोड़ना ताकि 'न्' आधा दिखे) ---
     if ((lastChar === 'ि' || lastChar === 'ी') && isVowel) return w1 + joinSanskrit('य्' + firstChar) + w2;
     if ((lastChar === 'ु' || lastChar === 'ू') && isVowel) return w1 + joinSanskrit('व्' + firstChar) + w2;
     if ((lastChar === 'ृ' || lastChar === 'ॄ') && isVowel) return w1 + joinSanskrit('र्' + firstChar) + w2;
@@ -232,7 +232,6 @@ function generateKridanta() {
         steps.push(`<b>अनुनासिक लोप:</b> 'अनुदात्तोपदेश...' (6.4.37) से म्/न् का लोप हुआ -> <b>${activeDhatu}</b>`);
     }
 
-    // --- इट्-आगम सुधार (हसित्वा आदि के लिए) ---
     let isValadi = !['अ','आ','इ','ई','उ','ऊ','ए','ऐ','ओ','औ', 'य'].includes(activePratyaya.charAt(0));
     let itAgama = false;
     if (dhatuData.isSet && isValadi && pratStr !== "ल्यप्") {
@@ -248,6 +247,7 @@ function generateKridanta() {
         steps.push(`<b>परसवर्ण:</b> 'अनुस्वारस्य ययि परसवर्णः' से 'म्' को 'न्' हुआ।`);
     }
 
+    // अंतिम वर्ण संयोजन
     let joinedForm = joinSanskrit(baseForm);
     if(baseForm !== joinedForm) {
         steps.push(`<b>वर्ण संयोजन:</b> स्वर और व्यंजन मिलकर पूर्ण पद बने -> <b>${joinedForm}</b>`);
@@ -263,18 +263,13 @@ function generateKridanta() {
     } else if (pratData.gender === "f") {
         baseForm = baseForm + "ः"; 
         steps.push(`<b>सुप्-विभक्ति:</b> स्त्रीलिङ्ग प्रथमा एकवचन 'सु' का विसर्ग (ः) हुआ -> <b>${baseForm}</b>`);
-    } else if (pratData.gender === "m_tri") {
-        baseForm = baseForm.replace(/ृ$/, 'ा'); 
-        steps.push(`<b>सुप्-विभक्ति:</b> ऋदन्त 'तृच्' को प्रथमा एकवचन में 'आ' हुआ -> <b>${baseForm}</b>`);
-    } else if (pratData.gender === "m_at") {
-        baseForm = baseForm.replace(/अत्$/, 'अन्'); 
-        steps.push(`<b>सुप्-विभक्ति:</b> शतृ-अन्त 'अत्' को प्रथमा एकवचन में 'अन्' हुआ -> <b>${baseForm}</b>`);
     }
 
     if (upa !== "") {
         let uBase = upa === "आङ्" ? "आ" : upa;
         steps.push(`<b>उपसर्ग योग:</b> '${uBase}' का '${baseForm}' के साथ योग।`);
         finalForm = applySandhi(uBase, baseForm);
+        finalForm = joinSanskrit(finalForm);
         if(finalForm !== uBase + baseForm) steps.push(`<b>सन्धि:</b> पाणिनीय सन्धि नियमों से शब्द बना -> <b>${finalForm}</b>`);
     } else {
         finalForm = baseForm;
