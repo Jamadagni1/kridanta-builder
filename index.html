@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sanskrit Magic Builder | Ashtadhyayi Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* टाइपिंग बॉक्स और UI सुधार */
+        input[type="text"] { 
+            width: 100%; padding: 15px; border-radius: 12px; 
+            border: 2px solid var(--border-light); 
+            font-size: clamp(16px, 3vw, 20px); font-weight: 600; 
+            outline: none; transition: 0.3s; 
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); 
+        }
+        input[type="text"]:focus { border-color: #9a3412; box-shadow: 0 0 8px rgba(154, 52, 18, 0.2); }
+        .sutra-desc p { margin-bottom: 8px; line-height: 1.6; }
+        .example-text { color: #4b5563; font-style: italic; border-top: 1px dashed #ddd; pt: 5px; }
+    </style>
+</head>
+<body>
+    <div id="floating-sanskrit-container"></div>
+
+    <!-- shared header placeholder (loaded dynamically) -->
+    <div id="site-header"></div>
+
+<!-- small Sanskrit page title above the image removed per request -->
+
+<!-- hero removed as requested (pink heading) -->
+
+<!-- parchment image placed directly (no wrapping div); overlay text is a sibling positioned over it -->
+    <!-- New Central Search Hero (Ancient Aesthetic) -->
+    <section class="central-hero">
+        <h1 class="hero-tagline" data-i18n="hero_tagline">॥ वन्दे संस्कृतम ॥</h1>
+        <div class="hero-search-container">
+            <input type="text" id="searchInput" class="hero-search-bar sanskrit-text" data-i18n-placeholder="hero_search_placeholder" placeholder="कृदन्तरूपम् अन्वेषय..." onkeydown="if(event.key==='Enter'){ performSearch(); }" oninput="performSearch()">
+            <button class="hero-search-btn" onclick="performSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
+        </div>
+        <div id="searchResults" class="search-results" style="max-width:900px;margin:18px auto 0;">
+            <!-- Inline search results will appear here when searching from the homepage -->
+        </div>
+        <p class="hero-subtext" data-i18n="hero_search_subtext">धातु, प्रत्यय या सूत्र संख्या से खोजें (उदा: 1.1.1)</p>
+    </section>
+
+    <!-- 3D book navigation under the scroll image (Ancient Granthas) -->
+    <div class="main-nav-container granthas-container" style="background: transparent; box-shadow: none; padding: 20px 0 40px; backdrop-filter: none;">
+        <h2 class="section-title granthas-title" data-i18n="section_granthas">॥ ग्रन्थाः ॥</h2>
+        <div class="section-divider"></div>
+        <div class="book-nav" id="nav-menu">
+            <!-- 1. Examples -->
+            <a href="search.html" class="book-item ancient-book" title="Examples">
+                <div class="book-back"></div>
+                <div class="book-spine"></div>
+                <div class="book-pages"></div>
+                <div class="book-cover">
+                    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                    <span class="book-text sanskrit-text" data-i18n="book_examples">॥ उदाहरणम् ॥</span>
+                </div>
+            </a>
+
+            <!-- 2. Kridanta Book -->
+            <a href="kridanta.html" class="book-item ancient-book" title="Kridanta">
+                <div class="book-back"></div>
+                <div class="book-spine"></div>
+                <div class="book-pages"></div>
+                <div class="book-cover">
+                    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                    <span class="book-text sanskrit-text" data-i18n="book_kridanta">॥ कृदन्तम् ॥</span>
+                </div>
+            </a>
+
+            <!-- 3. Tinnanta Book -->
+            <a href="tinnanta.html" class="book-item ancient-book" title="Tinnanta">
+                <div class="book-back"></div>
+                <div class="book-spine"></div>
+                <div class="book-pages"></div>
+                <div class="book-cover">
+                    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                    <span class="book-text sanskrit-text" data-i18n="book_tinnanta">॥ तिङन्तम् ॥</span>
+                </div>
+            </a>
+
+            <!-- 4. Taddhitanta Book -->
+            <a href="taddhitanta.html" class="book-item ancient-book" title="Taddhitanta">
+                <div class="book-back"></div>
+                <div class="book-spine"></div>
+                <div class="book-pages"></div>
+                <div class="book-cover">
+                    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                    <span class="book-text sanskrit-text" data-i18n="book_taddhitanta">॥ तद्धितान्तम् ॥</span>
+                </div>
+            </a>
+
+            <!-- 5. Subanta Book -->
+            <a href="subanta.html" class="book-item ancient-book" title="Subanta">
+                <div class="book-back"></div>
+                <div class="book-spine"></div>
+                <div class="book-pages"></div>
+                <div class="book-cover">
+                    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                    <span class="book-text sanskrit-text" data-i18n="book_subanta">॥ सुबन्तम् ॥</span>
+                </div>
+            </a>
+
+            <!-- 3. Sutras -->
+            <a href="sutras.html" class="book-item ancient-book" title="Sutras">
+                <div class="book-back"></div>
+                <div class="book-spine"></div>
+                <div class="book-pages"></div>
+                <div class="book-cover">
+                    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                    <span class="book-text sanskrit-text" data-i18n="book_sutras">॥ सूत्राणि ॥</span>
+                </div>
+            </a>
+
+            <!-- 4. Dhatus -->
+            <a href="dhatus.html" class="book-item ancient-book" title="Dhatus">
+                <div class="book-back"></div>
+                <div class="book-spine"></div>
+                <div class="book-pages"></div>
+                <div class="book-cover">
+                    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                    <span class="book-text sanskrit-text" data-i18n="book_dhatus">॥ धातवः ॥</span>
+                </div>
+            </a>
+
+            <!-- 5. Shabda Rupa -->
+            <a href="shabda_rupa.html" class="book-item ancient-book" title="Shabda Rupa">
+                <div class="book-back"></div>
+                <div class="book-spine"></div>
+                <div class="book-pages"></div>
+                <div class="book-cover">
+                    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                    <span class="book-text sanskrit-text" data-i18n="book_shabda">॥ शब्दरूपाणि ॥</span>
+                </div>
+            </a>
+
+            <!-- 6. Dhatu Rupa -->
+            <a href="dhatu_rupa.html" class="book-item ancient-book" title="Dhatu Rupa">
+                <div class="book-back"></div>
+                <div class="book-spine"></div>
+                <div class="book-pages"></div>
+                <div class="book-cover">
+                    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                    <span class="book-text sanskrit-text" data-i18n="book_dhatu_rupa">॥ धातुरूपाणि ॥</span>
+                </div>
+            </a>
+
+            <!-- 10. Q&A AI Book -->
+            <a href="qna.html" class="book-item ancient-book" title="Q&A AI">
+                <div class="book-back"></div>
+                <div class="book-spine"></div>
+                <div class="book-pages"></div>
+                <div class="book-cover">
+                    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                    <span class="book-text sanskrit-text" data-i18n="book_qna">॥ प्रश्नोत्तरी AI ॥</span>
+                </div>
+            </a>
+
+            <!-- 11. Learn Sanskrit Book -->
+            <a href="learn.html" class="book-item ancient-book" title="Learn Sanskrit">
+                <div class="book-back"></div>
+                <div class="book-spine"></div>
+                <div class="book-pages"></div>
+                <div class="book-cover">
+                    <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
+                    <div class="corner corner-bl"></div><div class="corner corner-br"></div>
+                    <span class="book-text sanskrit-text" data-i18n="book_learn">॥ संस्कृत-शिक्षा ॥</span>
+                </div>
+            </a>
+
+        </div>
+    </div>
+    <!-- sutra dropdown removed in favor of a dedicated sutras.html page to avoid content displacement -->
+
+<!-- search modal moved to shared header fragment -->
+
+    <!-- shared footer placeholder (loaded dynamically) -->
+    <div id="site-footer"></div>
+
+<script src="ashtadhyayi_engine.js"></script>
+<script src="animations.js"></script>
+<script src="script.js"></script>
+<script>
+    // Make each book selectable: clicking brings it forward and reveals text clearly.
+    document.addEventListener('DOMContentLoaded', () => {
+        const books = Array.from(document.querySelectorAll('.book-item'));
+        books.forEach(b => {
+            b.addEventListener('click', (ev) => {
+                const isActive = b.classList.contains('active');
+                if (!isActive) {
+                    // Prevent navigation on first click/tap to allow 3D activation animation
+                    ev.preventDefault();
+                    books.forEach(x => x.classList.remove('active'));
+                    b.classList.add('active');
+                    // ensure visible on small screens
+                    b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+                // If already active, allow normal navigation to href link!
+            });
+            // keyboard accessibility
+            b.setAttribute('tabindex', '0');
+            b.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); b.click(); } });
+        });
+    });
+</script>
+
+</body>
+</html>

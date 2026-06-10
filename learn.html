@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="sa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Learn Sanskrit | SansGra - Sanskrit Magic Builder</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Learn Sanskrit Gamified Styles */
+        .learn-container {
+            margin-top: 100px;
+            padding: 20px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            min-height: 80vh;
+            font-family: 'Baloo 2', 'Tiro Devanagari Sanskrit', sans-serif;
+        }
+
+        /* Gaming Stats Dashboard */
+        .stats-dashboard {
+            background: #fffdf5;
+            border: 1.5px solid rgba(112, 28, 28, 0.15);
+            border-radius: 16px;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            box-shadow: 0 8px 30px rgba(112, 28, 28, 0.05);
+            color: #3f2020;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+
+        .stat-box {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-right: 1px solid rgba(112, 28, 28, 0.1);
+            padding-right: 12px;
+        }
+
+        .stat-box:last-child {
+            border-right: none;
+        }
+
+        .stat-icon {
+            font-size: 2.2rem;
+            color: #d97706;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.05));
+        }
+
+        .stat-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-val {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #701c1c;
+            line-height: 1.1;
+        }
+
+        .stat-lbl {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #78350f;
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        .streak-fire {
+            animation: flameFlicker 1.5s infinite alternate;
+        }
+
+        @keyframes flameFlicker {
+            0% { transform: scale(1); filter: drop-shadow(0 0 2px #d97706); }
+            100% { transform: scale(1.08); filter: drop-shadow(0 0 8px #f59e0b); }
+        }
+
+        .progress-box {
+            grid-column: span 2;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .xp-bar-bg {
+            background: rgba(112, 28, 28, 0.05);
+            height: 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(112, 28, 28, 0.1);
+            overflow: hidden;
+        }
+
+        .xp-bar-fill {
+            background: linear-gradient(90deg, #d97706, #ca8a04);
+            height: 100%;
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 10px;
+            box-shadow: 0 0 8px rgba(202, 138, 4, 0.3);
+        }
+
+        /* Level Navigation Path */
+        .path-container {
+            background: #fffdf9;
+            border: 1.5px solid rgba(112, 28, 28, 0.15);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(112, 28, 28, 0.03);
+        }
+
+        .path-title {
+            text-align: center;
+            font-family: 'Tiro Devanagari Sanskrit', serif;
+            font-size: 1.8rem;
+            color: #701c1c;
+            margin-bottom: 40px;
+        }
+
+        .level-nodes {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 30px;
+            position: relative;
+        }
+
+        /* SVG connection path between level nodes */
+        .level-node-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            width: 140px;
+        }
+
+        .node-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            border: 3px solid #cbd5e1;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+        }
+
+        /* Hover effect for unlocked/active/completed nodes */
+        .level-node-wrapper.unlocked .node-btn:hover,
+        .level-node-wrapper.completed .node-btn:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        /* Unlocked Node style */
+        .level-node-wrapper.unlocked .node-btn {
+            border-color: #ca8a04;
+            color: #ca8a04;
+            background: #fffdf5;
+        }
+
+        /* Active Node style */
+        .level-node-wrapper.active .node-btn {
+            background: #701c1c;
+            color: #fcd34d;
+            border-color: #ca8a04;
+            animation: activePulse 2s infinite alternate;
+        }
+
+        /* Completed Node style */
+        .level-node-wrapper.completed .node-btn {
+            background: #10b981;
+            color: #fff;
+            border-color: #059669;
+        }
+
+        /* Dotted Path connection line */
+        .level-nodes::before {
+            content: '';
+            position: absolute;
+            top: 35px; /* Centers at vertical middle of 70px node-btn */
+            left: 80px;
+            right: 80px;
+            height: 3px;
+            background: repeating-linear-gradient(90deg, transparent, transparent 6px, rgba(112, 28, 28, 0.15) 6px, rgba(112, 28, 28, 0.15) 12px);
+            z-index: 1;
+        }
+
+        @keyframes activePulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(112, 28, 28, 0.4);
+                transform: scale(1);
+            }
+            100% {
+                box-shadow: 0 0 0 12px rgba(112, 28, 28, 0);
+                transform: scale(1.08);
+            }
+        }
+
+        .node-title {
+            margin-top: 15px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: #334155;
+            text-align: center;
+        }
+
+        .node-subtitle {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        /* Level details drawer modal styling */
+        .drawer-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .drawer-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer-content {
+            background: #fdf6e3;
+            border: 2px solid #ca8a04;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        .drawer-overlay.active .drawer-content {
+            transform: scale(1);
+        }
+
+        .drawer-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #701c1c;
+        }
+
+        /* Widgets Section (Daily Word, Quick Quiz) */
+        .learn-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .learn-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-dashboard {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                padding: 16px;
+            }
+            .stat-box {
+                border-right: none !important;
+                border-bottom: 1px solid rgba(112, 28, 28, 0.1);
+                padding-bottom: 12px;
+                padding-right: 0;
+            }
+            body.dark .stat-box {
+                border-bottom-color: rgba(252, 211, 77, 0.1);
+            }
+            .stat-box:last-child {
+                border-bottom: none !important;
+            }
+            .progress-box {
+                grid-column: span 1;
+            }
+            .level-nodes::before {
+                display: none !important;
+            }
+        }
+
+        .card-widget {
+            background: #fdf6e3;
+            border: 1.5px solid rgba(112, 28, 28, 0.12);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .widget-title {
+            font-family: 'Tiro Devanagari Sanskrit', serif;
+            font-size: 1.3rem;
+            color: #701c1c;
+            border-bottom: 2px solid #ca8a04;
+            padding-bottom: 8px;
+            margin-top: 0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Daily Word Styles */
+        .daily-word-box {
+            text-align: center;
+            padding: 15px;
+            background: rgba(112, 28, 28, 0.03);
+            border-radius: 12px;
+            border: 1px dashed rgba(112, 28, 28, 0.2);
+            margin-bottom: 15px;
+        }
+
+        .daily-word-sans {
+            font-family: 'Tiro Devanagari Sanskrit', serif;
+            font-size: 2.2rem;
+            color: #701c1c;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .daily-word-mean {
+            font-size: 1.15rem;
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .daily-word-trans {
+            font-style: italic;
+            color: #854d0e;
+            font-size: 0.9rem;
+            margin-top: 2px;
+        }
+
+        /* Sub-sections tabs */
+        .explore-tabs {
+            display: flex;
+            border-bottom: 2px solid rgba(112, 28, 28, 0.15);
+            margin-bottom: 20px;
+            gap: 5px;
+            overflow-x: auto;
+        }
+
+        .explore-tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 18px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #64748b;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .explore-tab-btn.active {
+            color: #701c1c;
+            border-bottom-color: #701c1c;
+        }
+
+        /* Conversational Dialogue Styles */
+        .dialogue-bubble {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 15px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            max-width: 80%;
+            position: relative;
+        }
+
+        .dialogue-left {
+            background: rgba(112, 28, 28, 0.05);
+            border-left: 4px solid #701c1c;
+            align-self: flex-start;
+        }
+
+        .dialogue-right {
+            background: rgba(202, 138, 4, 0.05);
+            border-right: 4px solid #ca8a04;
+            align-self: flex-end;
+            text-align: right;
+        }
+
+        .bubble-sans {
+            font-family: 'Tiro Devanagari Sanskrit', serif;
+            font-size: 1.3rem;
+            color: #27272a;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dialogue-right .bubble-sans {
+            justify-content: flex-end;
+        }
+
+        .bubble-trans {
+            font-size: 0.9rem;
+            color: #6b7280;
+        }
+
+        /* Word Click Popup system */
+        .vocab-word {
+            color: #701c1c;
+            border-bottom: 1px dotted #ca8a04;
+            cursor: pointer;
+            font-weight: 700;
+            padding: 0 2px;
+            transition: background 0.2s;
+        }
+
+        .vocab-word:hover {
+            background: rgba(202, 138, 4, 0.15);
+            border-bottom-style: solid;
+        }
+
+        /* Floating Tooltip/Modal Popup */
+        .word-popup {
+            position: fixed;
+            background: #fffbef;
+            border: 2px solid #ca8a04;
+            border-radius: 12px;
+            padding: 15px;
+            z-index: 10000;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            max-width: 250px;
+            display: none;
+            animation: popupScale 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes popupScale {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .popup-word {
+            font-family: 'Tiro Devanagari Sanskrit', serif;
+            font-size: 1.5rem;
+            color: #701c1c;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            border-bottom: 1px dashed rgba(112,28,28,0.15);
+            padding-bottom: 4px;
+        }
+
+        .popup-meaning {
+            font-size: 0.95rem;
+            color: #374151;
+            font-weight: 500;
+        }
+
+        /* Interactive Stories layout */
+        .story-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .toggle-switch {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .toggle-slider {
+            width: 44px;
+            height: 22px;
+            background: #cbd5e1;
+            border-radius: 50px;
+            position: relative;
+            transition: background 0.3s;
+        }
+
+        .toggle-slider::after {
+            content: '';
+            width: 18px;
+            height: 18px;
+            background: #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: left 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            background: #10b981;
+        }
+
+        .toggle-switch.active .toggle-slider::after {
+            left: 24px;
+        }
+
+        .story-line {
+            margin-bottom: 18px;
+            padding: 10px;
+            border-radius: 8px;
+            transition: background 0.2s;
+        }
+
+        .story-line:hover {
+            background: rgba(112, 28, 28, 0.02);
+        }
+
+        .story-sans {
+            font-family: 'Tiro Devanagari Sanskrit', serif;
+            font-size: 1.4rem;
+            color: #27272a;
+            line-height: 1.6;
+        }
+
+        .story-trans-box {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-top: 5px;
+            padding-left: 10px;
+            border-left: 2px solid rgba(202, 138, 4, 0.4);
+            font-size: 0.95rem;
+            color: #4b5563;
+            transition: opacity 0.3s, max-height 0.3s;
+            overflow: hidden;
+        }
+
+        /* Grammar blocks styling */
+        .grammar-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+        }
+
+        .grammar-card {
+            background: rgba(112,28,28,0.03);
+            border: 1px solid rgba(112,28,28,0.1);
+            border-radius: 12px;
+            padding: 15px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .grammar-card:hover {
+            border-color: #ca8a04;
+            transform: translateY(-2px);
+            background: #fffbef;
+        }
+
+        .grammar-card h4 {
+            font-family: 'Tiro Devanagari Sanskrit', serif;
+            font-size: 1.15rem;
+            color: #701c1c;
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        /* Matching game quiz style */
+        .match-game {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .match-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .match-item {
+            background: #fff;
+            border: 1.5px solid rgba(112,28,28,0.15);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            color: #374151;
+        }
+
+        .match-item.selected {
+            border-color: #ca8a04;
+            background: #fff9e6;
+            color: #b45309;
+        }
+
+        .match-item.matched {
+            background: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+            cursor: default;
+            opacity: 0.6;
+        }
+
+        /* Gamified Next Level Button in modal */
+        .finish-lesson-btn {
+            background: #10b981;
+            color: #fff;
+            border: 2px solid #059669;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 20px auto 0 auto;
+            transition: transform 0.2s;
+        }
+
+        .finish-lesson-btn:hover {
+            transform: translateY(-2px);
+            background: #059669;
+        }
+
+        /* Voice/Speaker helper styles */
+        .speak-btn {
+            background: none;
+            border: none;
+            color: #a1a1aa;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+
+        .speak-btn:hover {
+            color: #ca8a04;
+        }
+
+        /* Dark mode compatibility */
+        body.dark .learn-container {
+            color: #f3f4f6;
+        }
+
+        body.dark .stats-dashboard {
+            background: #1c1917;
+            border-color: rgba(252, 211, 77, 0.15);
+            color: #fdf6e3;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+        }
+
+        body.dark .stat-box {
+            border-right-color: rgba(252, 211, 77, 0.1);
+        }
+
+        body.dark .stat-val {
+            color: #fcd34d;
+        }
+
+        body.dark .stat-lbl {
+            color: #ca8a04;
+        }
+
+        body.dark .xp-bar-bg {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark .xp-bar-fill {
+            background: linear-gradient(90deg, #ca8a04, #f59e0b);
+            box-shadow: 0 0 8px rgba(252, 211, 77, 0.25);
+        }
+
+        body.dark .path-container {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.dark .node-btn {
+            background: #1e1e20;
+            border-color: #334155;
+            color: #475569;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        body.dark .level-node-wrapper.unlocked .node-btn {
+            border-color: #ca8a04;
+            color: #fcd34d;
+            background: #25221d;
+        }
+
+        body.dark .level-node-wrapper.active .node-btn {
+            background: #701c1c;
+            color: #fcd34d;
+            border-color: #ca8a04;
+        }
+
+        body.dark .level-nodes::before {
+            background: repeating-linear-gradient(90deg, transparent, transparent 6px, rgba(202, 138, 4, 0.25) 6px, rgba(202, 138, 4, 0.25) 12px);
+        }
+
+        body.dark .node-title {
+            color: #e2e8f0;
+        }
+
+        body.dark .node-subtitle {
+            color: #94a3b8;
+        }
+
+        body.dark .card-widget,
+        body.dark .drawer-content,
+        body.dark .word-popup {
+            background: #1c1917;
+            border-color: rgba(252, 211, 77, 0.2);
+            color: #fdf6e3;
+        }
+
+        body.dark .widget-title,
+        body.dark .daily-word-sans,
+        body.dark .popup-word,
+        body.dark .grammar-card h4 {
+            color: #fcd34d;
+        }
+
+        body.dark .daily-word-box {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        body.dark .dialogue-left {
+            background: rgba(255, 255, 255, 0.03);
+            border-left-color: #ca8a04;
+        }
+
+        body.dark .dialogue-right {
+            background: rgba(252, 211, 77, 0.03);
+            border-right-color: #fcd34d;
+        }
+
+        body.dark .bubble-sans {
+            color: #e5e7eb;
+        }
+
+        body.dark .story-sans {
+            color: #f3f4f6;
+        }
+
+        body.dark .story-trans-box {
+            color: #9ca3af;
+        }
+
+        body.dark .match-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+        }
+
+        body.dark .match-item.selected {
+            background: rgba(252, 211, 77, 0.15);
+            border-color: #fcd34d;
+            color: #fcd34d;
+        }
+
+        body.dark .grammar-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+
+        body.dark .grammar-card:hover {
+            border-color: #ca8a04;
+            background: rgba(255, 255, 255, 0.04);
+        }
+    </style>
+</head>
+<body>
+    <div id="floating-sanskrit-container"></div>
+
+    <!-- shared header placeholder -->
+    <div id="site-header"></div>
+
+    <main class="learn-container">
+        <!-- Gamified Stats Dashboard -->
+        <div class="stats-dashboard">
+            <div class="stat-box">
+                <i class="fa-solid fa-fire stat-icon streak-fire"></i>
+                <div class="stat-info">
+                    <span class="stat-val" id="user-streak">1 Day</span>
+                    <span class="stat-lbl">Daily Streak</span>
+                </div>
+            </div>
+            <div class="stat-box">
+                <i class="fa-solid fa-sparkles stat-icon"></i>
+                <div class="stat-info">
+                    <span class="stat-val" id="user-xp">0 XP</span>
+                    <span class="stat-lbl">Total Experience</span>
+                </div>
+            </div>
+            <div class="stat-box">
+                <i class="fa-solid fa-trophy stat-icon"></i>
+                <div class="stat-info">
+                    <span class="stat-val" id="user-rank">Beginner</span>
+                    <span class="stat-lbl">Current Rank</span>
+                </div>
+            </div>
+            <div class="progress-box">
+                <div style="display:flex; justify-content:space-between; font-size:0.85rem; font-weight:700;">
+                    <span data-i18n="course_progress">Course Progress</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="xp-bar-bg">
+                    <div class="xp-bar-fill" id="progress-bar-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Level Navigation Path -->
+        <div class="path-container">
+            <h2 class="path-title">🗺️ <span data-i18n="sanskrit_learning_path">Sanskrit Learning Path</span></h2>
+            <div class="level-nodes">
+                <!-- Level 1 Node -->
+                <div class="level-node-wrapper unlocked active" id="node-level1">
+                    <button class="node-btn" onclick="openLevel(1)">
+                        <i class="fa-solid fa-font"></i>
+                    </button>
+                    <div class="node-title">Level 1</div>
+                    <div class="node-subtitle">Sanskrit Alphabet</div>
+                </div>
+                <!-- Level 2 Node -->
+                <div class="level-node-wrapper" id="node-level2">
+                    <button class="node-btn" onclick="openLevel(2)">
+                        <i class="fa-solid fa-language"></i>
+                    </button>
+                    <div class="node-title">Level 2</div>
+                    <div class="node-subtitle">Basic Words</div>
+                </div>
+                <!-- Level 3 Node -->
+                <div class="level-node-wrapper" id="node-level3">
+                    <button class="node-btn" onclick="openLevel(3)">
+                        <i class="fa-solid fa-quote-left"></i>
+                    </button>
+                    <div class="node-title">Level 3</div>
+                    <div class="node-subtitle">Simple Sentences</div>
+                </div>
+                <!-- Level 4 Node -->
+                <div class="level-node-wrapper" id="node-level4">
+                    <button class="node-btn" onclick="openLevel(4)">
+                        <i class="fa-solid fa-book"></i>
+                    </button>
+                    <div class="node-title">Level 4</div>
+                    <div class="node-subtitle">Grammar Basics</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dynamic Main Content Grid -->
+        <div class="learn-grid">
+            <!-- Left Side: Interactive Exploration (Conversations, Stories, Grammar cards) -->
+            <div class="card-widget">
+                <div class="explore-tabs">
+                    <button class="explore-tab-btn active" onclick="switchExploreTab('conversations')">💬 Daily Conversations</button>
+                    <button class="explore-tab-btn" onclick="switchExploreTab('stories')">📚 Short Stories</button>
+                    <button class="explore-tab-btn" onclick="switchExploreTab('grammar')">📝 Grammar Cards</button>
+                </div>
+
+                <!-- Daily Conversations Tab Panel -->
+                <div id="explore-conversations" class="explore-panel" style="display:block;">
+                    <div style="display:flex; flex-direction:column; gap:10px;">
+                        <div class="dialogue-bubble dialogue-left">
+                            <div class="bubble-sans">
+                                <span>नमस्ते।</span>
+                                <button class="speak-btn" onclick="speak('नमस्ते')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="bubble-trans">Namaste • Hello / नमस्ते</div>
+                        </div>
+                        <div class="dialogue-bubble dialogue-right">
+                            <div class="bubble-sans">
+                                <span>नमस्ते, भवतः नाम किम्?</span>
+                                <button class="speak-btn" onclick="speak('नमस्ते, भवतः नाम किम्')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="bubble-trans">Namaste, bhavataḥ nāma kim? • Hello, what is your name? / नमस्ते, आपका नाम क्या है?</div>
+                        </div>
+                        <div class="dialogue-bubble dialogue-left">
+                            <div class="bubble-sans">
+                                <span>मम नाम राहुलः अस्ति। भवत्याः नाम किम्?</span>
+                                <button class="speak-btn" onclick="speak('मम नाम राहुलः अस्ति। भवत्याः नाम किम्')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="bubble-trans">Mama nāma Rāhulaḥ asti. Bhavatyāḥ nāma kim? • My name is Rahul. What is your name? (to female) / मेरा नाम राहुल है। आपका नाम क्या है?</div>
+                        </div>
+                        <div class="dialogue-bubble dialogue-right">
+                            <div class="bubble-sans">
+                                <span>मम नाम नेहा अस्ति। कथम् अस्ति भवान्?</span>
+                                <button class="speak-btn" onclick="speak('मम नाम नेहा अस्ति। कथम् अस्ति भवान्')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="bubble-trans">Mama nāma Nehā asti. Katham asti bhavān? • My name is Neha. How are you? (to male) / मेरा नाम नेहा है। आप कैसे हैं?</div>
+                        </div>
+                        <div class="dialogue-bubble dialogue-left">
+                            <div class="bubble-sans">
+                                <span>अहं कुशली अस्मि, धन्यवादः।</span>
+                                <button class="speak-btn" onclick="speak('अहं कुशली अस्मि, धन्यवादः')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="bubble-trans">Ahaṃ kuśalī asmi, dhanyavādaḥ • I am doing well, thank you / मैं ठीक हूँ, धन्यवाद</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Short Stories Tab Panel -->
+                <div id="explore-stories" class="explore-panel" style="display:none;">
+                    <div class="story-controls">
+                        <span style="font-weight: 700; color:#701c1c;">बुद्धिमान् काकः (The Wise Crow)</span>
+                        <div class="toggle-switch active" id="transToggle" onclick="toggleTranslations()">
+                            <span style="font-size:0.85rem; font-weight:700;">Show Translation</span>
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="story-content">
+                        <div class="story-line">
+                            <div class="story-sans">
+                                एकः <span class="vocab-word" data-meaning="Crow / कौआ" data-trans="kākaḥ">काकः</span> अस्ति।
+                                <button class="speak-btn" onclick="speak('एकः काकः अस्ति')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="story-trans-box">
+                                <div>एक कौआ है।</div>
+                                <div style="font-style:italic;">There is a crow.</div>
+                            </div>
+                        </div>
+                        <div class="story-line">
+                            <div class="story-sans">
+                                सः बहु <span class="vocab-word" data-meaning="Thirsty / प्यासा" data-trans="tṛṣitaḥ">तृषितः</span> अस्ति।
+                                <button class="speak-btn" onclick="speak('सः बहु तृषितः अस्ति')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="story-trans-box">
+                                <div>वह बहुत प्यासा है।</div>
+                                <div style="font-style:italic;">He is very thirsty.</div>
+                            </div>
+                        </div>
+                        <div class="story-line">
+                            <div class="story-sans">
+                                काकः <span class="vocab-word" data-meaning="For water / पानी के लिए" data-trans="jalārtham">जलार्थं</span> भ्रमति।
+                                <button class="speak-btn" onclick="speak('काकः जलार्थं भ्रमति')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="story-trans-box">
+                                <div>कौआ पानी के लिए भटकता है।</div>
+                                <div style="font-style:italic;">The crow wanders for water.</div>
+                            </div>
+                        </div>
+                        <div class="story-line">
+                            <div class="story-sans">
+                                सः एकं <span class="vocab-word" data-meaning="Pot / घड़ा" data-trans="ghaṭam">घटं</span> पश्यति।
+                                <button class="speak-btn" onclick="speak('सः एकं घटं पश्यति')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="story-trans-box">
+                                <div>वह एक घड़ा देखता है।</div>
+                                <div style="font-style:italic;">He sees a pot.</div>
+                            </div>
+                        </div>
+                        <div class="story-line">
+                            <div class="story-sans">
+                                घटे <span class="vocab-word" data-meaning="Little / थोड़ा" data-trans="alpam">अल्पं</span> जलम् अस्ति।
+                                <button class="speak-btn" onclick="speak('घटे अल्पं जलम् अस्ति')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="story-trans-box">
+                                <div>घड़े में थोड़ा पानी है।</div>
+                                <div style="font-style:italic;">There is a little water in the pot.</div>
+                            </div>
+                        </div>
+                        <div class="story-line">
+                            <div class="story-sans">
+                                काकः <span class="vocab-word" data-meaning="Stone pieces / पत्थर के टुकड़े" data-trans="pāṣāṇakhaṇḍān">पाषाणखण्डान्</span> घटे क्षिपति।
+                                <button class="speak-btn" onclick="speak('काकः पाषाणखण्डान् घटे क्षिपति')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="story-trans-box">
+                                <div>कौआ घड़े में पत्थर के टुकड़े डालता है।</div>
+                                <div style="font-style:italic;">The crow drops stone pieces into the pot.</div>
+                            </div>
+                        </div>
+                        <div class="story-line">
+                            <div class="story-sans">
+                                जलम् उपरि आगच्छति। काकः जलं पिबति सन्तुष्टः च भवति।
+                                <button class="speak-btn" onclick="speak('जलम् उपरि आगच्छति। काकः जलं पिबति सन्तुष्टः च भवति')"><i class="fa-solid fa-volume-high"></i></button>
+                            </div>
+                            <div class="story-trans-box">
+                                <div>पानी ऊपर आ जाता है। कौआ पानी पीता है और संतुष्ट हो जाता है।</div>
+                                <div style="font-style:italic;">The water comes up. The crow drinks water and becomes satisfied.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grammar Cards Tab Panel -->
+                <div id="explore-grammar" class="explore-panel" style="display:none;">
+                    <p style="margin-top:0; color:#64748b;">Tap cards to study the fundamentals in bite-sized explanations.</p>
+                    <div class="grammar-cards">
+                        <div class="grammar-card" onclick="alert('Ling (Gender):\nSanskrit has 3 genders:\n1. Pul-linga (Masculine) e.g. रामः\n2. Stri-linga (Feminine) e.g. सीता\n3. Napumsaka-linga (Neuter) e.g. फलम्')">
+                            <h4>👫 Ling (Gender)</h4>
+                            <p>Sanskrit uses three genders: Masculine, Feminine, and Neuter. Unlike English, gender applies to the nouns themselves rather than natural gender.</p>
+                        </div>
+                        <div class="grammar-card" onclick="alert('Vachan (Number):\nSanskrit uses 3 grammatical numbers:\n1. Eka-vachanam (Singular) - One item e.g. बालकः\n2. Dwi-vachanam (Dual) - Two items e.g. बालको\n3. Bahu-vachanam (Plural) - More than two e.g. बालकाः')">
+                            <h4>🔢 Vachan (Number)</h4>
+                            <p>Unique feature: Dual number is used explicitly for two objects, separate from singular and plural.</p>
+                        </div>
+                        <div class="grammar-card" onclick="alert('Kaal (Tenses):\nSanskrit has 10 Lakaras representing tenses and moods. Primary ones:\n1. Lat Lakara - Present tense (रामः पठति)\n2. Lang Lakara - Past tense (रामः अपठत्)\n3. Lrut Lakara - Future tense (रामः पठिष्यति)')">
+                            <h4>⏳ Kaal (Tenses)</h4>
+                            <p>Verbal conjugations called Lakaras represent precise tenses and moods of actions.</p>
+                        </div>
+                        <div class="grammar-card" onclick="alert('Sandhi (Linguistic Blend):\nSandhi is the joining of sounds at word boundaries. Examples:\n1. Deva + Alayah = Devalayah (Long Vowel Sandhi)\n2. Iti + Adi = Ityadi (Yan Sandhi)')">
+                            <h4>🔗 Sandhi (Phonetic Blend)</h4>
+                            <p>The rules of sound blending when words or sounds meet, creating smooth flow of speech.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Today's Word & Quick Quiz Widgets -->
+            <div style="display:flex; flex-direction:column; gap:25px;">
+                <!-- Word of the Day Widget -->
+                <div class="card-widget">
+                    <h3 class="widget-title"><i class="fa-solid fa-calendar-day"></i> Word of the Day</h3>
+                    <div class="daily-word-box">
+                        <span class="daily-word-sans" id="day-word-sans">जलम्</span>
+                        <span class="daily-word-mean" id="day-word-mean">Water (पानी)</span>
+                        <div class="daily-word-trans" id="day-word-trans">jalam</div>
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button class="tab-btn" style="flex:1; padding:8px;" onclick="speak(document.getElementById('day-word-sans').innerText)">
+                            <i class="fa-solid fa-volume-high"></i> Pronounce
+                        </button>
+                        <button class="tab-btn" style="flex:1; padding:8px; background:rgba(202,138,4,0.1); border-color:#ca8a04; color:#ca8a04;" onclick="nextDailyWord()">
+                            Next <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Match vocabulary mini-game widget -->
+                <div class="card-widget">
+                    <h3 class="widget-title"><i class="fa-solid fa-puzzle-piece"></i> Quick Match Game</h3>
+                    <p style="margin-top:0; font-size:0.9rem; color:#64748b;">Match Sanskrit words to their English meaning.</p>
+                    <div class="match-game">
+                        <div class="match-column" id="match-col-sans">
+                            <!-- Populated dynamically -->
+                        </div>
+                        <div class="match-column" id="match-col-eng">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Drawer Level Detail Popup -->
+    <div class="drawer-overlay" id="levelDrawer">
+        <div class="drawer-content">
+            <button class="drawer-close" onclick="closeLevelDrawer()"><i class="fa-solid fa-xmark"></i></button>
+            <h2 id="drawer-level-title" style="font-family:'Tiro Devanagari Sanskrit', serif; color:#701c1c; margin-top:0;">Level Title</h2>
+            <div id="drawer-level-desc" style="margin-bottom: 20px; line-height:1.5; color:#475569;">Description...</div>
+            
+            <div id="drawer-slides-container" style="background:#fff; border:1px solid rgba(112,28,28,0.15); border-radius:12px; padding:20px; min-height:150px; margin-bottom:20px; box-shadow:inset 0 2px 6px rgba(0,0,0,0.03);">
+                <!-- Slides content rendered here -->
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <button class="tab-btn" id="drawer-prev-btn" onclick="prevSlide()" style="padding:8px 16px;">
+                    <i class="fa-solid fa-chevron-left"></i> Back
+                </button>
+                <span id="drawer-slide-indicator" style="font-weight:700; color:#ca8a04;">Slide 1 / 3</span>
+                <button class="tab-btn" id="drawer-next-btn" onclick="nextSlide()" style="padding:8px 16px;">
+                    Next <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Word click meaning popup -->
+    <div class="word-popup" id="wordPopup">
+        <div class="popup-word">
+            <span id="popup-sans-text">धर्म</span>
+            <button class="speak-btn" id="popup-speak-btn"><i class="fa-solid fa-volume-high"></i></button>
+        </div>
+        <div class="popup-meaning" id="popup-meaning-text">Duty / Religion</div>
+        <div style="font-size:0.8rem; font-style:italic; color:#854d0e; margin-top:4px;" id="popup-trans-text">dharma</div>
+    </div>
+
+    <!-- shared footer placeholder -->
+    <div id="site-footer"></div>
+
+    <script src="ashtadhyayi_engine.js"></script>
+    <script src="animations.js"></script>
+    <script src="script.js"></script>
+    <script>
+        // Gamified State Management
+        let userXP = parseInt(localStorage.getItem('sans_xp') || '0');
+        let userStreak = parseInt(localStorage.getItem('sans_streak') || '1');
+        let completedLevels = JSON.parse(localStorage.getItem('sans_completed_levels') || '[]');
+
+        function updateDashboard() {
+            document.getElementById('user-xp').innerText = `${userXP} XP`;
+            document.getElementById('user-streak').innerText = `${userStreak} Day${userStreak !== 1 ? 's' : ''}`;
+            
+            // Calculate rank
+            let rank = "Sadhaka (Beginner)";
+            if (userXP >= 400) rank = "Shishya (Intermediate)";
+            if (userXP >= 800) rank = "Acharya (Advanced)";
+            document.getElementById('user-rank').innerText = rank;
+
+            // Calculate progress percentage
+            let percent = Math.min(Math.round((completedLevels.length / 4) * 100), 100);
+            document.getElementById('progress-percent').innerText = `${percent}%`;
+            document.getElementById('progress-bar-fill').style.width = `${percent}%`;
+
+            // Style map nodes based on unlock state and update their icons
+            const levelIcons = {
+                1: 'fa-font',
+                2: 'fa-language',
+                3: 'fa-quote-left',
+                4: 'fa-book'
+            };
+            for(let lvl = 1; lvl <= 4; lvl++) {
+                const node = document.getElementById(`node-level${lvl}`);
+                if (node) {
+                    node.className = "level-node-wrapper"; // reset
+                    const btn = node.querySelector('.node-btn');
+                    if (completedLevels.includes(lvl)) {
+                        node.classList.add('completed');
+                        if (btn) btn.innerHTML = `<i class="fa-solid fa-check"></i>`;
+                    } else if (lvl === 1 || completedLevels.includes(lvl - 1)) {
+                        node.classList.add('unlocked');
+                        if (btn) btn.innerHTML = `<i class="fa-solid ${levelIcons[lvl]}"></i>`;
+                        if (completedLevels.length === lvl - 1) {
+                            node.classList.add('active');
+                        }
+                    } else {
+                        if (btn) btn.innerHTML = `<i class="fa-solid fa-lock"></i>`;
+                    }
+                }
+            }
+        }
+
+        // Daily Words Library
+        const DAILY_WORDS = [
+            { sans: "जलम्", mean: "Water (पानी)", trans: "jalam" },
+            { sans: "पुस्तकम्", mean: "Book (किताब)", trans: "pustakam" },
+            { sans: "मित्रम्", mean: "Friend (दोस्त)", trans: "mitram" },
+            { sans: "फलम्", mean: "Fruit (फल)", trans: "phalam" },
+            { sans: "विद्यालयः", mean: "School (विद्यालय)", trans: "vidyālayaḥ" },
+            { sans: "गृहम्", mean: "Home (घर)", trans: "gṛham" },
+            { sans: "सूर्यः", mean: "Sun (सूरज)", trans: "sūryaḥ" },
+            { sans: "वृक्षः", mean: "Tree (पेड़)", trans: "vṛkṣaḥ" }
+        ];
+        let currentDailyWordIndex = 0;
+
+        function nextDailyWord() {
+            currentDailyWordIndex = (currentDailyWordIndex + 1) % DAILY_WORDS.length;
+            const w = DAILY_WORDS[currentDailyWordIndex];
+            document.getElementById('day-word-sans').innerText = w.sans;
+            document.getElementById('day-word-mean').innerText = w.mean;
+            document.getElementById('day-word-trans').innerText = w.trans;
+        }
+
+        // Voice speech synthesizer
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'hi-IN';
+                utterance.rate = 0.85;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Tab switching in exploration panel
+        function switchExploreTab(tabId) {
+            document.querySelectorAll('.explore-tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.explore-panel').forEach(p => p.style.display = 'none');
+            
+            event.currentTarget.classList.add('active');
+            document.getElementById(`explore-${tabId}`).style.display = 'block';
+        }
+
+        // Toggle short story translations
+        function toggleTranslations() {
+            const toggle = document.getElementById('transToggle');
+            const translations = document.querySelectorAll('.story-trans-box');
+            
+            if (toggle.classList.contains('active')) {
+                toggle.classList.remove('active');
+                translations.forEach(el => {
+                    el.style.opacity = '0';
+                    el.style.maxHeight = '0px';
+                });
+            } else {
+                toggle.classList.add('active');
+                translations.forEach(el => {
+                    el.style.opacity = '1';
+                    el.style.maxHeight = '50px';
+                });
+            }
+        }
+
+        // Level Slides Database
+        const LEVEL_DATA = {
+            1: {
+                title: "Level 1: Sanskrit Alphabet (वर्णमाला)",
+                desc: "Learn the foundational sounds of Sanskrit. Sanskrit letters are split into vowels (Swaras) and consonants (Vyanjanas).",
+                slides: [
+                    {
+                        html: `<h3>Swaras (Vowels - स्वराः)</h3>
+                        <p>Vowels are independent sounds. Here are the primary short and long vowels:</p>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+                            <span class="tab-btn" onclick="speak('अ')">अ (a)</span>
+                            <span class="tab-btn" onclick="speak('आ')">आ (ā)</span>
+                            <span class="tab-btn" onclick="speak('इ')">इ (i)</span>
+                            <span class="tab-btn" onclick="speak('ई')">ई (ī)</span>
+                            <span class="tab-btn" onclick="speak('उ')">उ (u)</span>
+                            <span class="tab-btn" onclick="speak('ऊ')">ऊ (ū)</span>
+                        </div>
+                        <p style="font-size:0.9rem; color:#ca8a04; margin-top:10px;">🔊 Click vowels to hear pronunciation</p>`
+                    },
+                    {
+                        html: `<h3>Vyanjanas (Consonants - व्यञ्जनानि)</h3>
+                        <p>Consonants depend on vowels to be pronounced fully. They are structured in groups (Vargas):</p>
+                        <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap:8px;">
+                            <button class="tab-btn" onclick="speak('क')">क (ka)</button>
+                            <button class="tab-btn" onclick="speak('ख')">ख (kha)</button>
+                            <button class="tab-btn" onclick="speak('ग')">ग (ga)</button>
+                            <button class="tab-btn" onclick="speak('घ')">घ (gha)</button>
+                            <button class="tab-btn" onclick="speak('ङ')">ङ (ṅa)</button>
+                        </div>
+                        <p style="font-size:0.9rem; color:#64748b; margin-top:8px;">These five are the Guttural (Velar) group, pronounced from the throat.</p>`
+                    },
+                    {
+                        html: `<h3>Let's Practice!</h3>
+                        <p>Can you guess the English sound equivalent for <strong>'आ'</strong>?</p>
+                        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                            <button class="option-btn" onclick="checkSlideAnswer(this, true)">Long 'ah' as in 'far'</button>
+                            <button class="option-btn" onclick="checkSlideAnswer(this, false)">Short 'a' as in 'cat'</button>
+                        </div>`
+                    }
+                ]
+            },
+            2: {
+                title: "Level 2: Basic Words (शब्दावली)",
+                desc: "Study standard Sanskrit words for items around you.",
+                slides: [
+                    {
+                        html: `<h3>Common Items</h3>
+                        <p>Learn these three basic words with translations:</p>
+                        <ul>
+                            <li><strong>जलम् (jalam)</strong> = Water</li>
+                            <li><strong>पुस्तकम् (pustakam)</strong> = Book</li>
+                            <li><strong>फलम् (phalam)</strong> = Fruit</li>
+                        </ul>
+                        <p style="font-size:0.9rem; color:#ca8a04;">🔊 Clicking helps you memorize their pronunciation!</p>`
+                    },
+                    {
+                        html: `<h3>Animals in Sanskrit</h3>
+                        <p>Let's add animal vocabulary:</p>
+                        <ul>
+                            <li><strong>अश्वः (aśvaḥ)</strong> = Horse</li>
+                            <li><strong>गजः (gajaḥ)</strong> = Elephant</li>
+                            <li><strong>वानरः (vānaraḥ)</strong> = Monkey</li>
+                        </ul>`
+                    },
+                    {
+                        html: `<h3>Quiz Time!</h3>
+                        <p>What is the Sanskrit word for <strong>"Book"</strong>?</p>
+                        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                            <button class="option-btn" onclick="checkSlideAnswer(this, false)">जलम् (jalam)</button>
+                            <button class="option-btn" onclick="checkSlideAnswer(this, true)">पुस्तकम् (pustakam)</button>
+                            <button class="option-btn" onclick="checkSlideAnswer(this, false)">गजः (gajaḥ)</button>
+                        </div>`
+                    }
+                ]
+            },
+            3: {
+                title: "Level 3: Simple Sentences (सरल वाक्याणि)",
+                desc: "Combine subjects and verbs to construct standard sentences.",
+                slides: [
+                    {
+                        html: `<h3>Subject and Action</h3>
+                        <p>Simple sentences consist of a noun (subject) and a conjugated verb.</p>
+                        <ul>
+                            <li><strong>रामः गच्छति।</strong> = Ram goes.</li>
+                            <li><strong>बालकः पठति।</strong> = The boy reads.</li>
+                            <li><strong>वानरः खादति।</strong> = The monkey eats.</li>
+                        </ul>`
+                    },
+                    {
+                        html: `<h3>Adding Objects</h3>
+                        <p>To declare what action is performed, add an object in the accusative case (ending in ṃ/म्):</p>
+                        <ul>
+                            <li>रामः <strong>फलं</strong> खादति। = Ram eats a fruit.</li>
+                            <li>बालकः <strong>पुस्तकं</strong> पठति। = The boy reads a book.</li>
+                        </ul>`
+                    },
+                    {
+                        html: `<h3>Construct a Sentence!</h3>
+                        <p>Which sentence correctly translates <strong>"The boy reads a book"</strong>?</p>
+                        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                            <button class="option-btn" onclick="checkSlideAnswer(this, false)">रामः फलं खादति</button>
+                            <button class="option-btn" onclick="checkSlideAnswer(this, true)">बालकः पुस्तकं पठति</button>
+                        </div>`
+                    }
+                ]
+            },
+            4: {
+                title: "Level 4: Grammar Basics (व्याकरणम्)",
+                desc: "Study the rules of noun cases (Vibhaktis) and verb conjugations (Lakaras).",
+                slides: [
+                    {
+                        html: `<h3>Subjective & Objective Case</h3>
+                        <p>Sanskrit uses cases instead of word order. The subject receives <strong>Prathama</strong> case, object receives <strong>Dwitiya</strong> case.</p>
+                        <p>Example:<br><strong>बालकः</strong> (Boy - Subject)<br><strong>पुस्तकम्</strong> (Book - Object)</p>`
+                    },
+                    {
+                        html: `<h3>Verb conjugation (Present Tense)</h3>
+                        <p>Verb endings change according to the person (third, second, first):</p>
+                        <ul>
+                            <li>पठ<strong>ति</strong> (pathati) = He/She reads</li>
+                            <li>पठ<strong>सि</strong> (pathasi) = You read</li>
+                            <li>पठ<strong>ामि</strong> (pathāmi) = I read</li>
+                        </ul>`
+                    },
+                    {
+                        html: `<h3>Final Review!</h3>
+                        <p>What is the ending suffix for "I" (First Person Singular) in present tense?</p>
+                        <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+                            <button class="option-btn" onclick="checkSlideAnswer(this, false)">-ति (-ti)</button>
+                            <button class="option-btn" onclick="checkSlideAnswer(this, true)">-आमि (-āmi)</button>
+                        </div>`
+                    }
+                ]
+            }
+        };
+
+        let currentActiveLevel = 1;
+        let currentSlideIndex = 0;
+
+        function openLevel(lvl) {
+            // Check if level is locked
+            if (lvl > 1 && !completedLevels.includes(lvl - 1)) {
+                alert("🔒 Please complete the previous level first!");
+                return;
+            }
+            
+            currentActiveLevel = lvl;
+            currentSlideIndex = 0;
+            
+            const levelInfo = LEVEL_DATA[lvl];
+            document.getElementById('drawer-level-title').innerText = levelInfo.title;
+            document.getElementById('drawer-level-desc').innerText = levelInfo.desc;
+            
+            document.getElementById('levelDrawer').classList.add('active');
+            renderActiveSlide();
+        }
+
+        function closeLevelDrawer() {
+            document.getElementById('levelDrawer').classList.remove('active');
+        }
+
+        function renderActiveSlide() {
+            const levelInfo = LEVEL_DATA[currentActiveLevel];
+            const slides = levelInfo.slides;
+            const slide = slides[currentSlideIndex];
+            
+            document.getElementById('drawer-slides-container').innerHTML = slide.html;
+            document.getElementById('drawer-slide-indicator').innerText = `Slide ${currentSlideIndex + 1} / ${slides.length}`;
+            
+            // Toggle buttons
+            document.getElementById('drawer-prev-btn').disabled = (currentSlideIndex === 0);
+            
+            const nextBtn = document.getElementById('drawer-next-btn');
+            if (currentSlideIndex === slides.length - 1) {
+                nextBtn.innerHTML = `Finish Level <i class="fa-solid fa-flag-checkered"></i>`;
+                nextBtn.style.background = "#10b981";
+                nextBtn.style.color = "#fff";
+                nextBtn.style.borderColor = "#059669";
+            } else {
+                nextBtn.innerHTML = `Next <i class="fa-solid fa-chevron-right"></i>`;
+                nextBtn.style.background = "";
+                nextBtn.style.color = "";
+                nextBtn.style.borderColor = "";
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                renderActiveSlide();
+            }
+        }
+
+        function nextSlide() {
+            const levelInfo = LEVEL_DATA[currentActiveLevel];
+            const slides = levelInfo.slides;
+            
+            if (currentSlideIndex < slides.length - 1) {
+                currentSlideIndex++;
+                renderActiveSlide();
+            } else {
+                // Completed Level
+                if (!completedLevels.includes(currentActiveLevel)) {
+                    completedLevels.push(currentActiveLevel);
+                    localStorage.setItem('sans_completed_levels', JSON.stringify(completedLevels));
+                    userXP += 100;
+                    userStreak += 1;
+                    localStorage.setItem('sans_xp', userXP.toString());
+                    localStorage.setItem('sans_streak', userStreak.toString());
+                }
+                
+                // Show celebratory success
+                alert(`🎉 Congratulations! Level ${currentActiveLevel} Completed! +100 XP gained.`);
+                closeLevelDrawer();
+                updateDashboard();
+            }
+        }
+
+        function checkSlideAnswer(button, isCorrect) {
+            // Disable siblings
+            const parent = button.parentElement;
+            Array.from(parent.children).forEach(btn => btn.disabled = true);
+            
+            if (isCorrect) {
+                button.classList.add('correct');
+                speak("समीचीनम्"); // "Correct" in Sanskrit
+                userXP += 10;
+                localStorage.setItem('sans_xp', userXP.toString());
+                document.getElementById('user-xp').innerText = `${userXP} XP`;
+            } else {
+                button.classList.add('incorrect');
+                speak("अशुद्धम्"); // "Incorrect" in Sanskrit
+                // find correct one
+            }
+        }
+
+        // Quick Vocabulary Matching Game logic
+        const MATCH_DATA = [
+            { sans: "जलम्", eng: "Water" },
+            { sans: "पुस्तकम्", eng: "Book" },
+            { sans: "अश्वः", eng: "Horse" },
+            { sans: "गजः", eng: "Elephant" },
+            { sans: "गृहम्", eng: "Home" }
+        ];
+
+        let selectedSans = null;
+        let selectedEng = null;
+
+        function initMatchGame() {
+            const colSans = document.getElementById('match-col-sans');
+            const colEng = document.getElementById('match-col-eng');
+            
+            colSans.innerHTML = '';
+            colEng.innerHTML = '';
+            
+            // Shuffle
+            const sansItems = [...MATCH_DATA].sort(() => Math.random() - 0.5);
+            const engItems = [...MATCH_DATA].sort(() => Math.random() - 0.5);
+            
+            sansItems.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'match-item';
+                el.innerText = item.sans;
+                el.onclick = () => selectSansItem(el, item.eng);
+                colSans.appendChild(el);
+            });
+
+            engItems.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'match-item';
+                el.innerText = item.eng;
+                el.onclick = () => selectEngItem(el, item.eng);
+                colEng.appendChild(el);
+            });
+        }
+
+        function selectSansItem(element, englishVal) {
+            if (element.classList.contains('matched')) return;
+            
+            // clear selection
+            document.querySelectorAll('#match-col-sans .match-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedSans = { element, val: englishVal };
+            checkMatch();
+        }
+
+        function selectEngItem(element, englishVal) {
+            if (element.classList.contains('matched')) return;
+
+            document.querySelectorAll('#match-col-eng .match-item').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedEng = { element, val: englishVal };
+            checkMatch();
+        }
+
+        function checkMatch() {
+            if (selectedSans && selectedEng) {
+                if (selectedSans.val === selectedEng.val) {
+                    // Match found!
+                    selectedSans.element.className = 'match-item matched';
+                    selectedEng.element.className = 'match-item matched';
+                    speak("समीचीनम्");
+                    
+                    userXP += 15;
+                    localStorage.setItem('sans_xp', userXP.toString());
+                    document.getElementById('user-xp').innerText = `${userXP} XP`;
+                    
+                    selectedSans = null;
+                    selectedEng = null;
+                    
+                    // Check if all matched
+                    const remaining = document.querySelectorAll('.match-item:not(.matched)');
+                    if (remaining.length === 0) {
+                        setTimeout(() => {
+                            alert("✨ Excellent! All pairs matched! +75 XP bonus.");
+                            userXP += 75;
+                            localStorage.setItem('sans_xp', userXP.toString());
+                            updateDashboard();
+                            initMatchGame();
+                        }, 500);
+                    }
+                } else {
+                    // Mismatch
+                    const sEl = selectedSans.element;
+                    const eEl = selectedEng.element;
+                    sEl.style.borderColor = "#ef4444";
+                    eEl.style.borderColor = "#ef4444";
+                    speak("अशुद्धम्");
+                    
+                    setTimeout(() => {
+                        sEl.classList.remove('selected');
+                        eEl.classList.remove('selected');
+                        sEl.style.borderColor = "";
+                        eEl.style.borderColor = "";
+                    }, 500);
+                    
+                    selectedSans = null;
+                    selectedEng = null;
+                }
+            }
+        }
+
+        // Floating Vocab Word Click popup
+        function setupVocabClickPopup() {
+            const popup = document.getElementById('wordPopup');
+            const popupSans = document.getElementById('popup-sans-text');
+            const popupMeaning = document.getElementById('popup-meaning-text');
+            const popupTrans = document.getElementById('popup-trans-text');
+            const speakBtn = document.getElementById('popup-speak-btn');
+            
+            document.addEventListener('click', (e) => {
+                const target = e.target.closest('.vocab-word');
+                if (target) {
+                    e.stopPropagation();
+                    const rect = target.getBoundingClientRect();
+                    const meaning = target.getAttribute('data-meaning');
+                    const trans = target.getAttribute('data-trans');
+                    const sansText = target.innerText;
+                    
+                    popupSans.innerText = sansText;
+                    popupMeaning.innerText = meaning;
+                    popupTrans.innerText = trans;
+                    
+                    speakBtn.onclick = () => speak(sansText);
+                    
+                    // Position popup above the clicked word
+                    popup.style.display = 'block';
+                    const popupRect = popup.getBoundingClientRect();
+                    popup.style.top = `${rect.top - popupRect.height - 10 + window.scrollY}px`;
+                    popup.style.left = `${rect.left + (rect.width/2) - (popupRect.width/2)}px`;
+                } else if (!e.target.closest('#wordPopup')) {
+                    popup.style.display = 'none';
+                }
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateDashboard();
+            initMatchGame();
+            setupVocabClickPopup();
+        });
+    </script>
+</body>
+</html>
