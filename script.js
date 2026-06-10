@@ -1593,7 +1593,7 @@ const TRANSLATIONS = {
         // Footer
         footer_title: 'Paninian Grammar Engine v2.0',
         footer_desc: 'This engine creates derived words based on Ashtadhyayi sutras.',
-        footer_copyright: '© 2026 Created by Hotyoga',
+        footer_copyright: '© 2026 Created by sk',
         
         // Sutra dropdown
         sutra_samjna: 'Lakaras',
@@ -1746,7 +1746,7 @@ const TRANSLATIONS = {
         // Footer
         footer_title: 'पाणिनीय व्याकरण यन्त्र v2.0',
         footer_desc: 'यह यन्त्र अष्टाध्यायी के सूत्रों के आधार पर कृदन्त शब्दों की रचना करता है।',
-        footer_copyright: '© 2026 Hotyoga द्वारा निर्मित',
+        footer_copyright: '© 2026 sk द्वारा निर्मित',
         
         // Sutra dropdown
         sutra_samjna: 'संज्ञा सूत्र',
@@ -1899,7 +1899,7 @@ const TRANSLATIONS = {
         // Footer
         footer_title: 'पाणिनीय व्याकरणयन्त्रम् v2.0',
         footer_desc: 'अष्टाध्यायी-सूत्रैः कृतान्तात् कृदन्तपदानि निर्मिति भवति।',
-        footer_copyright: '© 2026 Hotyoga द्वारा निर्मितम्',
+        footer_copyright: '© 2026 sk द्वारा निर्मितम्',
         
         // Sutra dropdown
         sutra_samjna: 'संज्ञासूत्राणि',
