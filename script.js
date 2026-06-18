@@ -1655,7 +1655,7 @@ const TRANSLATIONS = {
     },
     hi: {
         // Brand & basic nav
-        brand: '॥ वन्दे संस्कृतम् ॥',
+        brand: '॥ नमामि संस्कृत-मातरम् ॥',
         home: 'होम',
         search_examples: 'उदाहरण खोजें',
         builder: 'शब्द निर्माण',
@@ -1684,7 +1684,7 @@ const TRANSLATIONS = {
         hero_subtitle: 'अष्टाध्यायी के नियमों (१.१.१ - १.१.७५) के साथ शुद्ध रूप सिद्धि!',
         
         // Homepage specific
-        hero_tagline: '॥ वन्दे संस्कृतम् ॥',
+        hero_tagline: '॥ नमामि संस्कृत-मातरम् ॥',
         hero_search_placeholder: 'शब्द खोजें...',
         hero_search_subtext: 'धातु, प्रत्यय या सूत्र संख्या से खोजें (उदा: 1.1.1)',
         section_granthas: '॥ ग्रन्थाः ॥',
@@ -1808,7 +1808,7 @@ const TRANSLATIONS = {
     },
     sa: {
         // Brand & basic nav
-        brand: '॥ वन्दे संस्कृतम् ॥',
+        brand: '॥ नमामि संस्कृत-मातरम् ॥',
         home: 'गृहम्',
         search_examples: 'उदाहरणान्वेषणम्',
         builder: 'निर्माणकार्यम्',
@@ -1837,7 +1837,7 @@ const TRANSLATIONS = {
         hero_subtitle: 'अष्टाध्यायी-सूत्रैः (१.१.१ - १.१.७५) शुद्धरूपसिद्धिः!',
         
         // Homepage specific
-        hero_tagline: '॥ वन्दे संस्कृतम् ॥',
+        hero_tagline: '॥ नमामि संस्कृत-मातरम् ॥',
         hero_search_placeholder: 'शब्दम् अन्वेषय...',
         hero_search_subtext: 'धातु, प्रत्यय वा सूत्रसङ्ख्यायाः अन्वेषणम् (उदा: 1.1.1)',
         section_granthas: '॥ ग्रन्थाः ॥',
