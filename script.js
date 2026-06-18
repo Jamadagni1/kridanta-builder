@@ -1502,7 +1502,7 @@ function initSuggestionSystem() {
 const TRANSLATIONS = {
     en: {
         // Brand & basic nav
-        brand: '|| Vande Sanskritam ||',
+        brand: '|| नमामि संस्कृत-मातरम् ||',
         home: 'Home',
         search_examples: 'Search Examples',
         builder: 'Builder',
@@ -1531,7 +1531,7 @@ const TRANSLATIONS = {
         hero_subtitle: 'Pure derivation using Ashtadhyayi rules (1.1.1 - 1.1.75)!',
         
         // Homepage specific
-        hero_tagline: '|| Vande Sanskritam ||',
+        hero_tagline: '|| नमामि संस्कृत-मातरम् ||',
         hero_search_placeholder: 'Search Shikshapatri...',
         hero_search_subtext: 'Search by dhatu, pratyaya or sutra no. (e.g. 1.1.1)',
         section_granthas: '|| Granthas ||',
