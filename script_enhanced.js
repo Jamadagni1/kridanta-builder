@@ -2,35 +2,118 @@
 // ENHANCED SUGGESTION SYSTEM FOR HINGLISH AUTOCOMPLETE
 // ==================================================
 
+function escapeHtmlAttr(val) {
+    return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+}
+
+function escapeJsLiteral(val) {
+    return String(val ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;");
+}
+
+function getRomanAsciiSafe(text) {
+    if (!text) return "";
+    if (typeof devanagariToRomanAscii === "function") {
+        return devanagariToRomanAscii(text);
+    }
+    return "";
+}
+
 /**
- * Calculate Levenshtein distance for fuzzy matching
+ * Calculate Levenshtein distance for fuzzy matching (1D row-optimized)
  */
 function levenshteinDistance(a, b) {
-    if (a.length === 0) return b.length;
-    if (b.length === 0) return a.length;
-    
-    const matrix = [];
-    for (let i = 0; i <= b.length; i++) {
-        matrix[i] = [i];
+    const s1 = String(a || "");
+    const s2 = String(b || "");
+    if (s1.length === 0) return s2.length;
+    if (s2.length === 0) return s1.length;
+
+    let prev = new Array(s1.length + 1);
+    for (let j = 0; j <= s1.length; j++) {
+        prev[j] = j;
     }
-    for (let j = 0; j <= a.length; j++) {
-        matrix[0][j] = j;
+
+    for (let i = 1; i <= s2.length; i++) {
+        const curr = [i];
+        const ch2 = s2.charAt(i - 1);
+        for (let j = 1; j <= s1.length; j++) {
+            const cost = ch2 === s1.charAt(j - 1) ? 0 : 1;
+            curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+        }
+        prev = curr;
     }
-    
-    for (let i = 1; i <= b.length; i++) {
-        for (let j = 1; j <= a.length; j++) {
-            if (b.charAt(i - 1) === a.charAt(j - 1)) {
-                matrix[i][j] = matrix[i - 1][j - 1];
-            } else {
-                matrix[i][j] = Math.min(
-                    matrix[i - 1][j - 1] + 1,
-                    matrix[i][j - 1] + 1,
-                    matrix[i - 1][j] + 1
-                );
-            }
+
+    return prev[s1.length];
+}
+
+/**
+ * Generate phonetic variants for Hinglish and Devanagari typing variations
+ */
+function generatePhoneticVariants(query) {
+    const raw = String(query || "").trim();
+    if (!raw) return [];
+
+    const variants = [raw];
+
+    if (typeof hasDevanagari === "function" && hasDevanagari(raw)) {
+        if (typeof devanagariAnusvaraToNasalClusters === "function") {
+            const v1 = devanagariAnusvaraToNasalClusters(raw);
+            if (v1 && v1 !== raw) variants.push(v1);
+        }
+        if (typeof devanagariNasalClustersToAnusvara === "function") {
+            const v2 = devanagariNasalClustersToAnusvara(raw);
+            if (v2 && v2 !== raw) variants.push(v2);
+        }
+        return [...new Set(variants)];
+    }
+
+    const lower = raw.toLowerCase();
+    variants.push(lower);
+
+    if (typeof hinglishWordMap !== "undefined" && hinglishWordMap) {
+        if (hinglishWordMap[lower]) {
+            variants.push(hinglishWordMap[lower]);
+        }
+        lower.split(/\s+/).forEach((tok) => {
+            if (hinglishWordMap[tok]) variants.push(hinglishWordMap[tok]);
+        });
+    }
+
+    const replacements = [
+        ["sh", "s"], ["sh", "shh"], ["ch", "c"], ["ch", "chh"],
+        ["th", "t"], ["th", "d"], ["dh", "d"],
+        ["ph", "f"], ["ph", "p"], ["gh", "g"],
+        ["kh", "k"], ["bh", "b"],
+        ["j", "z"], ["j", "jh"], ["v", "w"], ["v", "b"],
+        ["r", "ri"], ["r", "ree"], ["l", "le"], ["l", "li"],
+        ["y", "yi"], ["y", "ye"], ["t", "th"], ["d", "dh"],
+        ["n", "n'"], ["n", "n."], ["m", "m'"], ["m", "m."],
+        ["aa", "a"], ["aa", "ah"], ["ii", "i"], ["ii", "ee"],
+        ["uu", "u"], ["uu", "oo"], ["ai", "ei"], ["ai", "ay"],
+        ["au", "ou"], ["au", "ow"], ["ri", "ree"], ["ri", "rhi"],
+        ["e", "eh"], ["e", "ay"], ["o", "oh"], ["o", "oa"]
+    ];
+
+    for (const [orig, repl] of replacements) {
+        if (lower.includes(orig)) {
+            variants.push(lower.replace(orig, repl));
+        }
+        if (lower.includes(repl) && orig !== repl) {
+            variants.push(lower.replace(repl, orig));
         }
     }
-    return matrix[b.length][a.length];
+
+    if (lower.length > 2 && /^[a-z]+$/.test(lower)) {
+        variants.push(lower + "a", lower + "e", lower + "i", lower + "ee", lower + "u", lower + "oo");
+    }
+
+    return [...new Set(variants)].filter((v) => v && v.length > 0);
 }
 
 /**
@@ -38,316 +121,266 @@ function levenshteinDistance(a, b) {
  */
 function fuzzyMatchScore(text, query) {
     if (!text || !query) return { score: 0, index: -1, matched: false };
-    
-    const textLower = text.toLowerCase();
-    const queryLower = query.toLowerCase();
-    
-    // Exact match gets highest score
+
+    const textStr = String(text);
+    const textLower = textStr.toLowerCase();
+    const queryLower = String(query).toLowerCase().trim();
+    if (!queryLower) return { score: 0, index: -1, matched: false };
+
     if (textLower.includes(queryLower)) {
-        return { 
-            score: 100, 
+        return {
+            score: 100,
             index: textLower.indexOf(queryLower),
-            matched: true 
+            matched: true
         };
     }
-    
-    // Try phonetic variations
+
     const phoneticVariants = generatePhoneticVariants(queryLower);
     for (const variant of phoneticVariants) {
-        if (textLower.includes(variant)) {
-            return { 
-                score: 90, 
-                index: textLower.indexOf(variant),
-                matched: true 
+        const idx = textLower.indexOf(variant.toLowerCase());
+        if (idx >= 0) {
+            return {
+                score: 90,
+                index: idx,
+                matched: true
             };
         }
     }
-    
-    // Fuzzy match using Levenshtein distance
+
     const words = textLower.split(/\s+/);
     let bestScore = 0;
     let bestIndex = -1;
-    
+
     for (const word of words) {
         if (word.length < 2) continue;
-        
         const distance = levenshteinDistance(word, queryLower);
         const maxLen = Math.max(word.length, queryLower.length);
-        const similarity = 1 - (distance / maxLen);
-        const score = similarity * 80; // Max 80 for fuzzy matches
-        
+        const similarity = 1 - distance / maxLen;
+        const score = similarity * 80;
+
         if (score > bestScore && similarity > 0.6) {
             bestScore = score;
             bestIndex = textLower.indexOf(word);
         }
     }
-    
-    return { 
-        score: bestScore, 
+
+    return {
+        score: bestScore,
         index: bestIndex,
-        matched: bestScore > 0 
+        matched: bestScore > 0
     };
 }
 
 /**
- * Generate phonetic variants for Hinglish typing variations
- */
-function generatePhoneticVariants(query) {
-    const variants = [query];
-    
-    // Common Hinglish spelling variations
-    const replacements = [
-        ['sh', 's'], ['sh', 'shh'], ['ch', 'c'], ['ch', 'chh'],
-        ['th', 't'], ['th', 'd'], ['dh', 'd'], ['dh', 'dh'],
-        ['ph', 'f'], ['ph', 'p'], ['gh', 'g'], ['gh', 'gh'],
-        ['kh', 'k'], ['kh', 'kh'], ['bh', 'b'], ['bh', 'bh'],
-        ['j', 'z'], ['j', 'jh'], ['v', 'w'], ['v', 'b'],
-        ['r', 'ri'], ['r', 'ree'], ['l', 'le'], ['l', 'li'],
-        ['y', 'yi'], ['y', 'ye'], ['t', 'th'], ['d', 'dh'],
-        ['n', 'n\''], ['n', 'n.'], ['m', 'm\''], ['m', 'm.'],
-        // Long vowel variations
-        ['aa', 'a'], ['aa', 'ah'], ['ii', 'i'], ['ii', 'ee'],
-        ['uu', 'u'], ['uu', 'oo'], ['ai', 'ei'], ['ai', 'ay'],
-        ['au', 'ou'], ['au', 'ow'], ['ri', 'ree'], ['ri', 'rhi'],
-        ['e', 'eh'], ['e', 'ay'], ['o', 'oh'], ['o', 'oa']
-    ];
-    
-    for (const [orig, repl] of replacements) {
-        if (query.includes(orig)) {
-            variants.push(query.replace(orig, repl));
-        }
-        if (query.includes(repl) && orig !== repl) {
-            variants.push(query.replace(repl, orig));
-        }
-    }
-    
-    // Add common Hinglish endings
-    if (query.length > 2) {
-        variants.push(query + 'a');
-        variants.push(query + 'e');
-        variants.push(query + 'i');
-        variants.push(query + 'ee');
-        variants.push(query + 'u');
-        variants.push(query + 'oo');
-    }
-    
-    return [...new Set(variants)].filter(v => v.length > 0);
-}
-
-/**
- * Highlight matched text in Devanagari
+ * Highlight matched substring safely inside plain text
  */
 function highlightMatch(text, query, matchIndex) {
-    if (!text || !query || matchIndex < 0) return text;
-    
-    const queryLower = query.toLowerCase();
-    const phoneticVariants = generatePhoneticVariants(queryLower);
-    
-    // Find the actual matched substring
-    let matchLength = query.length;
-    let actualIndex = matchIndex;
-    
-    // Check for phonetic variant matches
-    for (const variant of phoneticVariants) {
-        const idx = text.toLowerCase().indexOf(variant);
-        if (idx >= 0) {
-            actualIndex = idx;
-            matchLength = variant.length;
-            break;
+    const rawText = String(text ?? "");
+    if (!rawText || !query) return escapeHtmlAttr(rawText);
+
+    const textLower = rawText.toLowerCase();
+    const queryLower = String(query).toLowerCase().trim();
+    const variants = generatePhoneticVariants(queryLower);
+
+    let startIdx = typeof matchIndex === "number" && matchIndex >= 0 ? matchIndex : -1;
+    let matchLen = 0;
+
+    if (startIdx >= 0 && startIdx < rawText.length) {
+        const candidate = variants.find((v) => textLower.startsWith(v.toLowerCase(), startIdx));
+        matchLen = candidate ? candidate.length : Math.min(queryLower.length, rawText.length - startIdx);
+    } else {
+        for (const v of variants) {
+            const idx = textLower.indexOf(v.toLowerCase());
+            if (idx >= 0) {
+                startIdx = idx;
+                matchLen = v.length;
+                break;
+            }
         }
     }
-    
-    // Create highlighted version
-    const before = text.substring(0, actualIndex);
-    const matched = text.substring(actualIndex, actualIndex + matchLength);
-    const after = text.substring(actualIndex + matchLength);
-    
+
+    if (startIdx < 0 || matchLen <= 0) {
+        return escapeHtmlAttr(rawText);
+    }
+
+    const before = escapeHtmlAttr(rawText.slice(0, startIdx));
+    const matched = escapeHtmlAttr(rawText.slice(startIdx, startIdx + matchLen));
+    const after = escapeHtmlAttr(rawText.slice(startIdx + matchLen));
+
     return `${before}<span class="match-highlight">${matched}</span>${after}`;
 }
 
 /**
- * Enhanced suggestion rendering with Devanagari and meanings
+ * Enhanced suggestion rendering with Devanagari, Roman transliteration, and meanings
  */
 function renderEnhancedSuggestions(suggestions, dropdown, dropdownId, query) {
+    if (!dropdown) return;
+
     if (!suggestions || suggestions.length === 0) {
         dropdown.innerHTML = '<div class="no-suggestions">कोई परिणाम नहीं मिला</div>';
-        dropdown.classList.add('show');
+        dropdown.classList.add("show");
         return;
     }
-    
-    let html = '';
-    
-    suggestions.forEach((item, index) => {
-        let devanagari = '';
-        let hinglish = '';
-        let meaning = '';
-        let type = '';
-        let score = 0;
-        
-        if (item.key && item.label) {
-            // Dhatu format
-            devanagari = item.key;
-            hinglish = item.key;
-            meaning = item.label;
-            type = 'धातु';
-            
-            // Calculate match score
-            const matchResult = fuzzyMatchScore(item.key + ' ' + item.label, query);
-            score = matchResult.score;
-            
-            // Highlight matches
-            if (matchResult.matched && matchResult.index >= 0) {
-                devanagari = highlightMatch(item.key, query, matchResult.index);
-            }
-        } else if (item.id) {
-            // Upasarga format
-            devanagari = item.id;
-            hinglish = item.id;
-            meaning = item.label || '';
-            type = 'उपसर्ग';
-            
-            const matchResult = fuzzyMatchScore(item.id + ' ' + (item.label || ''), query);
-            score = matchResult.score;
-            
-            if (matchResult.matched && matchResult.index >= 0) {
-                devanagari = highlightMatch(item.id, query, matchResult.index);
-            }
-        } else if (item.key) {
-            // Pratyaya format
-            devanagari = item.key;
-            hinglish = item.key;
-            meaning = `${item.real || ''} ${item.type || ''} ${item.lopa || ''}`.trim();
-            type = 'प्रत्यय';
-            
-            const matchResult = fuzzyMatchScore(item.key + ' ' + meaning, query);
-            score = matchResult.score;
-            
-            if (matchResult.matched && matchResult.index >= 0) {
-                devanagari = highlightMatch(item.key, query, matchResult.index);
-            }
+
+    const inputMap = {
+        upaSuggestions: "upasarga",
+        dhatuSuggestions: "dhatu",
+        pratSuggestions: "pratyaya"
+    };
+    const inputId = inputMap[dropdownId] || dropdownId;
+
+    const prepared = suggestions.map((item, index) => {
+        let rawValue = "";
+        let meaning = "";
+        let typeLabel = "";
+        let score = typeof item._matchScore === "number" ? item._matchScore : 0;
+
+        if (item._kind === "upasarga" || (!item.key && item.id !== undefined)) {
+            rawValue = item.id || "";
+            meaning = item.label || "";
+            typeLabel = "उपसर्ग";
+            const matchResult = fuzzyMatchScore(`${rawValue} ${meaning}`, query);
+            if (!score) score = matchResult.score;
+        } else if (item._kind === "pratyaya" || (!item.label && (item.real || item.type || item.lopa))) {
+            rawValue = item.key || "";
+            meaning = `${item.real || ""} ${item.type || ""} ${item.lopa || ""}`.trim();
+            typeLabel = "प्रत्यय";
+            const matchResult = fuzzyMatchScore(`${rawValue} ${meaning}`, query);
+            if (!score) score = matchResult.score;
+        } else {
+            rawValue = item.key || "";
+            meaning = item.label || item.clean || "";
+            typeLabel = "धातु";
+            const matchResult = fuzzyMatchScore(`${rawValue} ${meaning}`, query);
+            if (!score) score = matchResult.score;
         }
-        
-        // Sort by score (higher is better)
-        html += `
-            <div class="suggestion-item" 
-                 data-value="${devanagari.replace(/</g, '<').replace(/>/g, '>')}" 
-                 data-index="${index}" 
-                 data-score="${score}"
-                 onclick="selectSuggestion('${dropdownId}', '${devanagari.replace(/'/g, "\\'")}')">
-                <div class="suggestion-main">
-                    <div class="suggestion-devanagari">${devanagari}</div>
-                    <div class="suggestion-details">
-                        <div class="suggestion-hinglish">
-                            ${type ? `<span class="suggestion-meta">${type}</span>` : ''}
-                        </div>
-                        <div class="suggestion-meaning">${meaning}</div>
+
+        const matchRes = fuzzyMatchScore(rawValue, query);
+        const highlightedDev = highlightMatch(rawValue, query, matchRes.matched ? matchRes.index : -1);
+        const romanText = getRomanAsciiSafe(rawValue);
+
+        return {
+            index,
+            score,
+            rawValue,
+            highlightedDev,
+            romanText,
+            meaning,
+            typeLabel
+        };
+    });
+
+    prepared.sort((a, b) => b.score - a.score);
+
+    const rowsHtml = prepared
+        .map(
+            (row) => `
+        <div class="suggestion-item"
+             data-value="${escapeHtmlAttr(row.rawValue)}"
+             data-index="${row.index}"
+             data-score="${row.score}"
+             onclick="selectSuggestion('${escapeJsLiteral(inputId)}', '${escapeJsLiteral(row.rawValue)}')">
+            <div class="suggestion-main">
+                <div class="suggestion-devanagari sanskrit-text">${row.highlightedDev}</div>
+                <div class="suggestion-details">
+                    <div class="suggestion-hinglish">
+                        ${row.romanText ? `<span class="suggestion-roman">${escapeHtmlAttr(row.romanText)}</span>` : ""}
+                        ${row.typeLabel ? `<span class="suggestion-meta">${escapeHtmlAttr(row.typeLabel)}</span>` : ""}
                     </div>
+                    <div class="suggestion-meaning">${escapeHtmlAttr(row.meaning)}</div>
                 </div>
             </div>
-        `;
-    });
-    
-    // Add keyboard navigation hint
-    html += `
+        </div>
+    `
+        )
+        .join("");
+
+    const kbdHint = `
         <div class="suggestion-kbd-hint">
             <span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span>
             <span><kbd>Enter</kbd> Select</span>
             <span><kbd>Esc</kbd> Close</span>
         </div>
     `;
-    
-    dropdown.innerHTML = html;
-    dropdown.classList.add('show');
-    
-    // Re-sort items by score (for visual consistency)
-    sortSuggestionsByScore(dropdown);
+
+    dropdown.innerHTML = rowsHtml + kbdHint;
+    dropdown.classList.add("show");
 }
 
 /**
  * Sort suggestion items by their score
  */
 function sortSuggestionsByScore(dropdown) {
-    const items = Array.from(dropdown.querySelectorAll('.suggestion-item'));
+    if (!dropdown) return;
+    const items = Array.from(dropdown.querySelectorAll(".suggestion-item"));
     if (items.length <= 1) return;
-    
-    items.sort((a, b) => {
-        const scoreA = parseFloat(a.dataset.score) || 0;
-        const scoreB = parseFloat(b.dataset.score) || 0;
-        return scoreB - scoreA; // Descending order
-    });
-    
-    // Re-append sorted items (before the keyboard hint)
-    const kbdHint = dropdown.querySelector('.suggestion-kbd-hint');
-    items.forEach(item => dropdown.insertBefore(item, kbdHint));
+
+    items.sort((a, b) => (parseFloat(b.dataset.score) || 0) - (parseFloat(a.dataset.score) || 0));
+    const kbdHint = dropdown.querySelector(".suggestion-kbd-hint");
+    items.forEach((item) => dropdown.insertBefore(item, kbdHint || null));
 }
 
 /**
  * Enhanced getSuggestions with fuzzy matching
  */
 function getEnhancedSuggestions(query, type) {
-    const lowerQuery = query.toLowerCase().trim();
+    const lowerQuery = String(query || "").toLowerCase().trim();
     const maxResults = 10;
+    if (!lowerQuery) return [];
+
+    if (typeof sanskritDatabase === "undefined" || !sanskritDatabase) {
+        console.warn("sanskritDatabase not loaded yet");
+        return [];
+    }
+
     let results = [];
-    
-    if (!lowerQuery) return results;
-    
-    if (type === 'upasarga') {
+
+    if (type === "upasarga") {
         const upasargas = sanskritDatabase.upasargas || [];
-        results = upasargas.filter(u => {
-            if (!u || !u.id) return false;
-            const combined = `${u.id} ${u.label || ''}`;
-            const match = fuzzyMatchScore(combined, lowerQuery);
-            return match.matched;
-        }).map(u => ({ ...u, _matchScore: fuzzyMatchScore(`${u.id} ${u.label || ''}`, lowerQuery).score }));
-    } 
-    else if (type === 'dhatu') {
+        results = upasargas
+            .filter((u) => u && u.id)
+            .map((u) => {
+                const match = fuzzyMatchScore(`${u.id} ${u.label || ""}`, lowerQuery);
+                return { ...u, _kind: "upasarga", _matchScore: match.score, _matched: match.matched };
+            })
+            .filter((u) => u._matched);
+    } else if (type === "dhatu") {
         const dhatus = sanskritDatabase.dhatus || {};
         results = Object.entries(dhatus)
-            .filter(([key, d]) => {
-                if (!d) return false;
-                const combined = `${key} ${d.label || ''} ${d.clean || ''}`;
-                const match = fuzzyMatchScore(combined, lowerQuery);
-                return match.matched;
+            .filter(([, d]) => Boolean(d))
+            .map(([key, d]) => {
+                const match = fuzzyMatchScore(`${key} ${d.label || ""} ${d.clean || ""}`, lowerQuery);
+                return { ...d, key, label: d.label, _kind: "dhatu", _matchScore: match.score, _matched: match.matched };
             })
-            .map(([key, d]) => ({ 
-                ...d, 
-                key, 
-                label: d.label,
-                _matchScore: fuzzyMatchScore(`${key} ${d.label || ''}`, lowerQuery).score
-            }));
-    }
-    else if (type === 'pratyaya') {
-        const pratyayas = pratyayaDB || {};
+            .filter((d) => d._matched);
+    } else if (type === "pratyaya") {
+        const pratyayas = typeof pratyayaDB !== "undefined" && pratyayaDB ? pratyayaDB : {};
         results = Object.entries(pratyayas)
-            .filter(([key, p]) => {
-                if (!p) return false;
-                const combined = `${key} ${p.real || ''} ${p.type || ''}`;
-                const match = fuzzyMatchScore(combined, lowerQuery);
-                return match.matched;
+            .filter(([, p]) => Boolean(p))
+            .map(([key, p]) => {
+                const match = fuzzyMatchScore(`${key} ${p.real || ""} ${p.type || ""} ${p.lopa || ""}`, lowerQuery);
+                return { ...p, key, _kind: "pratyaya", _matchScore: match.score, _matched: match.matched };
             })
-            .map(([key, p]) => ({ 
-                ...p, 
-                key,
-                _matchScore: fuzzyMatchScore(`${key} ${p.real || ''}`, lowerQuery).score
-            }));
+            .filter((p) => p._matched);
     }
-    
-    // Sort by match score and limit results
+
     results.sort((a, b) => (b._matchScore || 0) - (a._matchScore || 0));
     return results.slice(0, maxResults);
 }
 
-// Override the original functions with enhanced versions
-const originalGetSuggestions = window.getSuggestions;
-const originalRenderSuggestions = window.renderSuggestions;
-
-window.getSuggestions = function(query, type) {
+window.getSuggestions = function (query, type) {
     return getEnhancedSuggestions(query, type);
 };
 
-window.renderSuggestions = function(suggestions, dropdown, dropdownId) {
-    const query = document.getElementById(dropdownId.replace('Suggestions', '').replace('upa', 'upasarga').replace('dhatu', 'dhatu').replace('prat', 'pratyaya'))?.value || '';
+window.renderSuggestions = function (suggestions, dropdown, dropdownId) {
+    const inputMap = {
+        upaSuggestions: "upasarga",
+        dhatuSuggestions: "dhatu",
+        pratSuggestions: "pratyaya"
+    };
+    const inputId = inputMap[dropdownId];
+    const query = inputId ? document.getElementById(inputId)?.value || "" : "";
     renderEnhancedSuggestions(suggestions, dropdown, dropdownId, query);
 };
 
-console.log('Enhanced suggestion system loaded!');
+console.log("Enhanced suggestion system loaded!");
