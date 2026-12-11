@@ -7,6 +7,189 @@
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .sg-fade-enter {
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+
+        .sg-fade-enter.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .sg-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 15px;
+            border-radius: 999px;
+            background: rgba(112, 28, 28, 0.1);
+            border: 1px solid rgba(112, 28, 28, 0.28);
+            color: #701c1c;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .sg-metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.1rem;
+            margin: 2.2rem 0;
+        }
+
+        .sg-metric-card {
+            background: #ffffff;
+            border: 1px solid rgba(112, 28, 28, 0.15);
+            border-radius: 16px;
+            padding: 1.3rem 1rem;
+            text-align: center;
+            box-shadow: 0 8px 22px rgba(112, 28, 28, 0.05);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .sg-metric-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 28px rgba(112, 28, 28, 0.12);
+        }
+
+        .sg-metric-val {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: #701c1c;
+            line-height: 1.2;
+        }
+
+        .sg-metric-lbl {
+            font-size: 0.88rem;
+            color: #5c4938;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .sg-pillars-box {
+            margin: 3rem 0;
+            padding: 2rem;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(112, 28, 28, 0.04), rgba(212, 163, 115, 0.1));
+            border: 1px solid rgba(112, 28, 28, 0.16);
+        }
+
+        .sg-pillar-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 1.2rem 0 1.4rem;
+        }
+
+        .sg-pillar-btn {
+            padding: 9px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(112, 28, 28, 0.25);
+            background: #ffffff;
+            color: #4a2c2a;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .sg-pillar-btn.active,
+        .sg-pillar-btn:hover {
+            background: #701c1c;
+            color: #fff8f0;
+            border-color: #701c1c;
+        }
+
+        .sg-pillar-panel {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 1.5rem;
+            border-left: 5px solid #701c1c;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .sg-pillar-example {
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(112, 28, 28, 0.07);
+            color: #701c1c;
+            font-weight: 700;
+            font-size: 0.94rem;
+        }
+
+        .sg-steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1.1rem;
+            margin: 1.5rem 0 3rem;
+        }
+
+        .sg-step-box {
+            background: #ffffff;
+            border: 1px solid rgba(112, 28, 28, 0.15);
+            border-radius: 16px;
+            padding: 1.3rem;
+            transition: transform 0.25s ease;
+        }
+
+        .sg-step-box:hover {
+            transform: translateY(-4px);
+        }
+
+        .sg-step-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 8px;
+            background: #701c1c;
+            color: #ffffff;
+            font-size: 0.82rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .sg-quote-switch {
+            display: inline-flex;
+            gap: 8px;
+            margin-top: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .sg-quote-btn {
+            padding: 5px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            background: rgba(255, 255, 255, 0.14);
+            color: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .sg-quote-btn.active {
+            background: #ffffff;
+            color: #701c1c;
+            border-color: #ffffff;
+        }
+
+        .formal-card,
+        .team-member-formal {
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .formal-card:hover,
+        .team-member-formal:hover {
+            transform: translateY(-4px);
+        }
+    </style>
 </head>
 <body>
     <div id="floating-sanskrit-container"></div>
@@ -14,11 +197,34 @@
     <!-- shared header placeholder -->
     <div id="site-header"></div>
 
-    <main class="about-page-container" style="margin-top: 120px;">
+    <main id="aboutMain" class="about-page-container sg-fade-enter" style="margin-top: 120px;">
         <!-- Formal Header Section -->
         <div class="about-header-formal">
+            <div class="sg-badge">
+                <i class="fa-solid fa-om"></i> पाणिनीय व्याकरण एवं संगणकीय भाषाविज्ञान
+            </div>
             <h1 data-i18n="about_hero_title">॥ अस्माकं विषयः ॥</h1>
             <div class="subtitle">SansGra • Preservation through Innovation</div>
+        </div>
+
+        <!-- Impact Metrics -->
+        <div class="sg-metrics-grid">
+            <div class="sg-metric-card">
+                <div class="sg-metric-val">~4,000</div>
+                <div class="sg-metric-lbl">अष्टाध्यायी सूत्र संरचना</div>
+            </div>
+            <div class="sg-metric-card">
+                <div class="sg-metric-val">14</div>
+                <div class="sg-metric-lbl">माहेश्वर प्रत्याहार सूत्र</div>
+            </div>
+            <div class="sg-metric-card">
+                <div class="sg-metric-val">100%</div>
+                <div class="sg-metric-lbl">शास्त्र-सम्मत प्रक्रिया</div>
+            </div>
+            <div class="sg-metric-card">
+                <div class="sg-metric-val">Real-Time</div>
+                <div class="sg-metric-lbl">सन्धि एवं पद सिद्धि</div>
+            </div>
         </div>
 
         <!-- Journey Section -->
@@ -29,7 +235,7 @@
                 <p>By leveraging contemporary software architecture, we have distilled centuries of grammatical tradition into an intuitive, interactive platform that ensures the precision of Sanskrit word formation is preserved for generations to come.</p>
             </div>
             <div class="about-visual" style="text-align: center;">
-                <i class="fa-solid fa-building-columns" style="font-size: 12rem; color: #701c1c; opacity: 0.1;"></i>
+                <i class="fa-solid fa-building-columns" style="font-size: 11rem; color: #701c1c; opacity: 0.12;"></i>
             </div>
         </section>
 
@@ -52,21 +258,80 @@
             </div>
         </div>
 
-        <!-- Vision Banner -->
+        <!-- Interactive Grammar Pillars -->
+        <section class="sg-pillars-box">
+            <div class="about-text-content">
+                <h2>पाणिनीय व्याकरण के प्रमुख स्तम्भ</h2>
+                <p>किसी भी स्तम्भ पर क्लिक करके जानें कि SansGra इंजन शास्त्रीय नियमों को किस प्रकार प्रस्तुत करता है:</p>
+            </div>
+
+            <div class="sg-pillar-buttons" id="pillarButtons">
+                <button type="button" class="sg-pillar-btn active" onclick="selectGrammarPillar('pratyahara', this)">
+                    <i class="fa-solid fa-sitemap"></i> प्रत्याहार प्रणाली
+                </button>
+                <button type="button" class="sg-pillar-btn" onclick="selectGrammarPillar('sandhi', this)">
+                    <i class="fa-solid fa-code-branch"></i> सन्धि प्रक्रिया
+                </button>
+                <button type="button" class="sg-pillar-btn" onclick="selectGrammarPillar('subanta', this)">
+                    <i class="fa-solid fa-layer-group"></i> सुबन्त एवं तिङन्त
+                </button>
+                <button type="button" class="sg-pillar-btn" onclick="selectGrammarPillar('kridanta', this)">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> कृदन्त एवं तद्धित
+                </button>
+            </div>
+
+            <div id="pillarDetailBox" class="sg-pillar-panel"></div>
+        </section>
+
+        <!-- Step-by-Step Derivation Workflow -->
+        <section>
+            <div class="about-text-content">
+                <h2>शब्द-सिद्धि की कार्यप्रणाली (Workflow)</h2>
+            </div>
+            <div class="sg-steps-grid">
+                <div class="sg-step-box">
+                    <span class="sg-step-badge">चरण 01</span>
+                    <h4 style="font-size: 1.08rem; margin-bottom: 6px; color: #2b1810;">मूल धातु / प्रातिपदिक</h4>
+                    <p style="font-size: 0.92rem; line-height: 1.65; color: #4a382d;">धातुपाठ या गणपाठ से शुद्ध मूल शब्द एवं अर्थ का चयन।</p>
+                </div>
+                <div class="sg-step-box">
+                    <span class="sg-step-badge">चरण 02</span>
+                    <h4 style="font-size: 1.08rem; margin-bottom: 6px; color: #2b1810;">सूत्र अनुप्रयोग</h4>
+                    <p style="font-size: 0.92rem; line-height: 1.65; color: #4a382d;">संज्ञा, परिभाषा और विधि सूत्रों का क्रमबद्ध संचालन।</p>
+                </div>
+                <div class="sg-step-box">
+                    <span class="sg-step-badge">चरण 03</span>
+                    <h4 style="font-size: 1.08rem; margin-bottom: 6px; color: #2b1810;">आगम, आदेश व लोप</h4>
+                    <p style="font-size: 0.92rem; line-height: 1.65; color: #4a382d;">गुण-वृद्धि, इडागम और ध्वन्यात्मक सन्धि नियमों का पालन।</p>
+                </div>
+                <div class="sg-step-box">
+                    <span class="sg-step-badge">चरण 04</span>
+                    <h4 style="font-size: 1.08rem; margin-bottom: 6px; color: #2b1810;">शुद्ध पद सिद्धि</h4>
+                    <p style="font-size: 0.92rem; line-height: 1.65; color: #4a382d;">सूत्र-संदर्भ सहित स्पष्ट और प्रमाणिक पद निर्माण।</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vision Banner with Language Toggle -->
         <section class="vision-banner-formal">
-            <blockquote data-i18n="vision_quote">
+            <blockquote id="visionQuoteBlock" data-i18n="vision_quote">
                 भाषासु मुख्या मधुरा दिव्या गीर्वाणभारती।<br>
                 तस्यां हि काव्यं मधुरं तस्मादपि सुभाषितम्॥
             </blockquote>
-            <p style="opacity: 0.8; font-size: 0.9rem; letter-spacing: 1px;">THE CORE PHILOSOPHY OF SANSGRA</p>
+            <p style="opacity: 0.85; font-size: 0.9rem; letter-spacing: 1px; margin-top: 8px;">THE CORE PHILOSOPHY OF SANSGRA</p>
+            <div class="sg-quote-switch">
+                <button type="button" class="sg-quote-btn active" onclick="setVisionQuote('sa', this)">संस्कृतम्</button>
+                <button type="button" class="sg-quote-btn" onclick="setVisionQuote('hi', this)">हिन्दी अर्थ</button>
+                <button type="button" class="sg-quote-btn" onclick="setVisionQuote('en', this)">English</button>
+            </div>
         </section>
 
         <!-- Team Section (Formal List) -->
         <section class="team-formal">
             <div class="about-text-content" style="margin-bottom: 40px;">
-                <h2 data-i18n="the_creators">Governance & Development</h2>
+                <h2 data-i18n="the_creators">Governance &amp; Development</h2>
             </div>
-            
+
             <div class="team-member-formal">
                 <div class="member-avatar-formal"><i class="fa-solid fa-scroll"></i></div>
                 <div class="member-details-formal">
@@ -99,5 +364,74 @@
     <script src="ashtadhyayi_engine.js"></script>
     <script src="animations.js"></script>
     <script src="script.js"></script>
+    <script>
+        const GRAMMAR_PILLARS_DATA = {
+            pratyahara: {
+                subtitle: "14 माहेश्वर सूत्र • 42 प्रत्याहार",
+                title: "प्रत्याहार प्रणाली (Pratyahara System)",
+                desc: "महर्षि पाणिनि के 14 माहेश्वर सूत्रों से निर्मित प्रत्याहार, वर्णों के संक्षिप्त व सुव्यवस्थित समूह बनाते हैं जिससे सूत्र संक्षेप में लिखे जा सकें।",
+                example: "उदाहरण: अच् (अ, इ, उ, ऋ, ऌ, ए, ओ, ऐ, औ) • हल् (समस्त व्यञ्जन)"
+            },
+            sandhi: {
+                subtitle: "स्वर, व्यञ्जन एवं विसर्ग सन्धि",
+                title: "सन्धि प्रक्रिया (Phonetic Sandhi)",
+                desc: "वर्णों के निकट आने पर होने वाले ध्वन्यात्मक परिवर्तनों का सूत्र-आधारित विश्लेषण और चरणबद्ध सन्धि-विच्छेद।",
+                example: "उदाहरण: प्रति + एकम् = प्रत्येकम् (इको यणचि)"
+            },
+            subanta: {
+                subtitle: "नामपद एवं क्रियापद रूप",
+                title: "सुबन्त एवं तिङन्त प्रक्रिया",
+                desc: "प्रातिपदिक से सुप् विभक्तियों और धातु से तिङ् प्रत्ययों द्वारा शुद्ध शब्द व क्रिया-रूपों का निर्माण।",
+                example: "उदाहरण: भू + लट् (प्रथम पुरुष एकवचन) = भवति"
+            },
+            kridanta: {
+                subtitle: "कृत् एवं तद्धित प्रत्यय",
+                title: "कृदन्त एवं तद्धित व्युत्पत्ति",
+                desc: "धातुओं और शब्दों में प्रत्यय जोड़कर नए अर्थपूर्ण विशेषण, संज्ञा और नाम शब्दों की शास्त्रीय रचना।",
+                example: "उदाहरण: कृ + तव्यत् = कर्तव्यम् • शिव + अण् = शैवः"
+            }
+        };
+
+        const VISION_QUOTES_DATA = {
+            sa: "भाषासु मुख्या मधुरा दिव्या गीर्वाणभारती।<br>तस्यां हि काव्यं मधुरं तस्मादपि सुभाषितम्॥",
+            hi: "समस्त भाषाओं में देववाणी संस्कृत मुख्य, मधुर और दिव्य है;<br>उसमें भी काव्य मधुर है, और काव्य से भी अधिक मधुर सुभाषित हैं।",
+            en: "Among all languages, divine Sanskrit is foremost, sweet, and celestial;<br>sweeter still is its poetry, and sweetest of all are its timeless aphorisms."
+        };
+
+        function selectGrammarPillar(key, btnEl) {
+            const item = GRAMMAR_PILLARS_DATA[key];
+            if (!item) return;
+
+            document.querySelectorAll(".sg-pillar-btn").forEach((b) => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+
+            document.getElementById("pillarDetailBox").innerHTML = `
+                <div style="font-size: 0.84rem; font-weight: 700; color: #701c1c; opacity: 0.85;">${item.subtitle}</div>
+                <h3 style="font-size: 1.35rem; margin: 4px 0 8px; color: #2b1810;">${item.title}</h3>
+                <p style="line-height: 1.75; color: #3d2c24;">${item.desc}</p>
+                <div class="sg-pillar-example">${item.example}</div>
+            `;
+        }
+
+        function setVisionQuote(langKey, btnEl) {
+            document.querySelectorAll(".sg-quote-btn").forEach((b) => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+
+            const block = document.getElementById("visionQuoteBlock");
+            if (block && VISION_QUOTES_DATA[langKey]) {
+                block.innerHTML = VISION_QUOTES_DATA[langKey];
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            selectGrammarPillar("pratyahara", document.querySelector(".sg-pillar-btn"));
+            const mainEl = document.getElementById("aboutMain");
+            if (mainEl) {
+                requestAnimationFrame(() => {
+                    mainEl.classList.add("is-visible");
+                });
+            }
+        });
+    </script>
 </body>
 </html>
