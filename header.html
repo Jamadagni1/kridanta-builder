@@ -1,31 +1,84 @@
 <!-- Shared header fragment: mini-header only -->
-<div class="mini-header">
+<style>
+    .sg-mini-header-enhance .nav-btn,
+    .sg-mini-header-enhance .mini-toggle,
+    .sg-mini-header-enhance .lang-btn,
+    .sg-mini-header-enhance .mini-menu-item {
+        transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sg-mini-header-enhance .nav-btn:hover,
+    .sg-mini-header-enhance .mini-toggle:hover {
+        transform: translateY(-1px);
+    }
+
+    .sg-mini-menu-group-label {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #fcd34d;
+        opacity: 0.78;
+        padding: 8px 12px 4px;
+        pointer-events: none;
+    }
+
+    .sg-mini-menu-divider {
+        height: 1px;
+        background: rgba(252, 211, 77, 0.2);
+        margin: 6px 8px;
+    }
+
+    .sg-mini-header-enhance .mini-menu-item.is-active {
+        background: rgba(252, 211, 77, 0.2);
+        color: #fcd34d;
+        font-weight: 800;
+        border-left: 3px solid #fcd34d;
+    }
+
+    .sg-mini-header-enhance .lang-btn.is-active-lang {
+        background: #fcd34d !important;
+        color: #451a03 !important;
+        border-color: #fcd34d !important;
+    }
+</style>
+
+<div class="mini-header sg-mini-header-enhance">
     <div class="header-nav-group" style="display: flex; gap: 8px; margin-right: 12px; flex-shrink: 0;">
-        <button class="nav-btn" onclick="history.back()" title="Go Back">
-            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <button type="button"
+                class="nav-btn"
+                onclick="history.back()"
+                title="पीछे जाएं (Go Back)"
+                aria-label="Go Back">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
         </button>
-        <button class="nav-btn" onclick="history.forward()" title="Go Forward">
-            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <button type="button"
+                class="nav-btn"
+                onclick="history.forward()"
+                title="आगे जाएं (Go Forward)"
+                aria-label="Go Forward">
+            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
         </button>
     </div>
-    <a id="miniBrand" class="mini-brand sanskrit-text" href="index.html" onclick="closeMobileMenu()">
-        <!-- Beautiful SVG Tree of Life Logo with Book roots -->
-        <svg class="header-logo" viewBox="0 0 100 100" width="36" height="36" style="flex-shrink:0; fill: #fcd34d; margin-right: 2px;">
-            <!-- Gold circle border -->
+
+    <a id="miniBrand" class="mini-brand sanskrit-text" href="index.html" onclick="sgSafeCloseMenu()">
+        <!-- Tree of Life Logo with Book roots -->
+        <svg class="header-logo" viewBox="0 0 100 100" width="36" height="36" style="flex-shrink:0; fill: #fcd34d; margin-right: 2px;" aria-hidden="true">
             <circle cx="50" cy="50" r="45" fill="none" stroke="#fcd34d" stroke-width="2.5"/>
             <circle cx="50" cy="50" r="41" fill="none" stroke="#fcd34d" stroke-width="0.7" stroke-dasharray="2,2"/>
-            
+
             <!-- Open Book at the base -->
-            <!-- Left page -->
             <path d="M 50 78 C 44 74, 34 74, 25 77 L 25 68 C 34 65, 44 65, 50 69 Z" fill="#fcd34d"/>
-            <!-- Right page -->
             <path d="M 50 78 C 56 74, 66 74, 75 77 L 75 68 C 66 65, 56 65, 50 69 Z" fill="#fcd34d"/>
-            <!-- Middle binding -->
             <rect x="48.5" y="68" width="3" height="11" rx="1.5" fill="#701c1c"/>
-            
+
             <!-- Tree trunk -->
             <path d="M 48 68 C 47 60, 43 55, 38 48 C 45 46, 47 50, 49 55 Q 50 56 51 55 C 53 50, 55 46, 62 48 C 57 55, 53 60, 52 68 Z" fill="#fcd34d"/>
-            
+
             <!-- Branches -->
             <path d="M 40 50 C 32 46, 26 50, 20 46 C 26 42, 34 43, 38 48 Z" fill="#fcd34d"/>
             <path d="M 44 45 C 36 34, 30 30, 26 24 C 32 24, 38 31, 41 38 Z" fill="#fcd34d"/>
@@ -33,7 +86,7 @@
             <path d="M 56 45 C 64 34, 70 30, 74 24 C 68 24, 62 31, 59 38 Z" fill="#fcd34d"/>
             <path d="M 49 46 C 45 36, 46 25, 42 16 C 48 20, 50 30, 50 40 Z" fill="#fcd34d"/>
             <path d="M 51 46 C 55 36, 54 25, 58 16 C 52 20, 50 30, 50 40 Z" fill="#fcd34d"/>
-            
+
             <!-- Leaves -->
             <circle cx="20" cy="46" r="3.2" fill="#fcd34d"/>
             <circle cx="24" cy="38" r="3.7" fill="#fcd34d"/>
@@ -51,43 +104,118 @@
         </svg>
         <span data-i18n="brand">Home</span>
     </a>
+
     <div class="mini-controls">
-        <button class="mini-toggle" onclick="toggleDark()"><i class="fa-solid fa-moon" id="theme-icon-mini"></i></button>
-        <div class="lang-switch">
-            <button id="langHi" class="lang-btn" onclick="setLang('hi')" data-lang="hi">हिन्दी</button>
-            <button id="langEn" class="lang-btn" onclick="setLang('en')" data-lang="en">EN</button>
-            <button id="langSa" class="lang-btn" onclick="setLang('sa')" data-lang="sa">सं</button>
+        <button type="button"
+                class="mini-toggle"
+                onclick="toggleDark()"
+                title="थीम बदलें (Light / Dark)"
+                aria-label="Toggle Dark Mode">
+            <i class="fa-solid fa-moon" id="theme-icon-mini"></i>
+        </button>
+
+        <div class="lang-switch" role="group" aria-label="Language Switcher">
+            <button type="button" id="langHi" class="lang-btn" onclick="sgSelectLang('hi')" data-lang="hi">हिन्दी</button>
+            <button type="button" id="langEn" class="lang-btn" onclick="sgSelectLang('en')" data-lang="en">EN</button>
+            <button type="button" id="langSa" class="lang-btn" onclick="sgSelectLang('sa')" data-lang="sa">सं</button>
         </div>
+
         <div class="mini-menu">
-            <button id="miniMenuBtn" class="menu-btn" aria-expanded="false" aria-controls="miniMenuDropdown" onclick="toggleMiniMenu(event)">
+            <button type="button"
+                    id="miniMenuBtn"
+                    class="menu-btn"
+                    aria-label="मेनू खोलें"
+                    aria-expanded="false"
+                    aria-controls="miniMenuDropdown"
+                    onclick="toggleMiniMenu(event)">
                 <span class="bar"></span>
                 <span class="bar"></span>
                 <span class="bar"></span>
             </button>
+
             <div id="miniMenuDropdown" class="mini-menu-dropdown" role="menu" aria-hidden="true">
                 <!-- Mobile-only settings block -->
                 <div class="mobile-menu-settings" style="display: none; padding: 10px 6px; border-bottom: 1px solid rgba(252,211,77,0.25); margin-bottom: 8px; justify-content: space-between; align-items: center; gap: 12px;">
-                    <button class="mini-toggle" onclick="toggleDark()" style="background: rgba(255,255,255,0.1); border: 1.5px solid rgba(252,211,77,0.4); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fcd34d; cursor: pointer;"><i class="fa-solid fa-moon"></i></button>
+                    <button type="button"
+                            class="mini-toggle"
+                            onclick="toggleDark()"
+                            aria-label="Toggle Dark Mode"
+                            style="background: rgba(255,255,255,0.1); border: 1.5px solid rgba(252,211,77,0.4); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: #fcd34d; cursor: pointer;">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
                     <div class="lang-switch" style="display: flex; gap: 6px;">
-                        <button class="lang-btn" onclick="setLang('hi')" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">हिन्दी</button>
-                        <button class="lang-btn" onclick="setLang('en')" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">EN</button>
-                        <button class="lang-btn" onclick="setLang('sa')" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">सं</button>
+                        <button type="button" class="lang-btn" onclick="sgSelectLang('hi')" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">हिन्दी</button>
+                        <button type="button" class="lang-btn" onclick="sgSelectLang('en')" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">EN</button>
+                        <button type="button" class="lang-btn" onclick="sgSelectLang('sa')" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">सं</button>
                     </div>
                 </div>
-                <a href="index.html" class="mini-menu-item" data-i18n="home" onclick="closeMobileMenu()">होम / Home</a>
-                <a href="learn.html" class="mini-menu-item" onclick="closeMobileMenu()">Learn Sanskrit</a>
-                <a href="search.html" class="mini-menu-item" onclick="closeMobileMenu()">Examples</a>
-                <a href="builder.html" class="mini-menu-item" onclick="closeMobileMenu()">Builder</a>
-                <a href="kridanta.html" class="mini-menu-item" onclick="closeMobileMenu()">Kridanta</a>
-                <a href="tinnanta.html" class="mini-menu-item" onclick="closeMobileMenu()">Tinnanta</a>
-                <a href="taddhitanta.html" class="mini-menu-item" onclick="closeMobileMenu()">Taddhitanta</a>
-                <a href="subanta.html" class="mini-menu-item" onclick="closeMobileMenu()">Subanta</a>
-                <a href="sutras.html" class="mini-menu-item" onclick="closeMobileMenu()">Sutras</a>
-                <a href="dhatus.html" class="mini-menu-item" onclick="closeMobileMenu()">Dhatus</a>
-                <a href="shabda_rupa.html" class="mini-menu-item" onclick="closeMobileMenu()">Shabda Rupa</a>
-                <a href="dhatu_rupa.html" class="mini-menu-item" onclick="closeMobileMenu()">Dhatu Rupa</a>
-                <a href="about.html" class="mini-menu-item" data-i18n="about" onclick="closeMobileMenu()">About Us</a>
+
+                <div class="sg-mini-menu-group-label">मुख्य (Main)</div>
+                <a href="index.html" class="mini-menu-item" data-i18n="home" onclick="sgSafeCloseMenu()">होम / Home</a>
+                <a href="learn.html" class="mini-menu-item" onclick="sgSafeCloseMenu()">Learn Sanskrit</a>
+                <a href="search.html" class="mini-menu-item" onclick="sgSafeCloseMenu()">Examples</a>
+                <a href="builder.html" class="mini-menu-item" onclick="sgSafeCloseMenu()">Builder</a>
+
+                <div class="sg-mini-menu-divider"></div>
+                <div class="sg-mini-menu-group-label">प्रक्रिया व रूपाणि (Prakriya)</div>
+                <a href="kridanta.html" class="mini-menu-item" onclick="sgSafeCloseMenu()">Kridanta</a>
+                <a href="tinnanta.html" class="mini-menu-item" onclick="sgSafeCloseMenu()">Tinnanta</a>
+                <a href="taddhitanta.html" class="mini-menu-item" onclick="sgSafeCloseMenu()">Taddhitanta</a>
+                <a href="subanta.html" class="mini-menu-item" onclick="sgSafeCloseMenu()">Subanta</a>
+                <a href="sutras.html" class="mini-menu-item" onclick="sgSafeCloseMenu()">Sutras</a>
+                <a href="dhatus.html" class="mini-menu-item" onclick="sgSafeCloseMenu()">Dhatus</a>
+                <a href="shabda_rupa.html" class="mini-menu-item" onclick="sgSafeCloseMenu()">Shabda Rupa</a>
+                <a href="dhatu_rupa.html" class="mini-menu-item" onclick="sgSafeCloseMenu()">Dhatu Rupa</a>
+
+                <div class="sg-mini-menu-divider"></div>
+                <a href="about.html" class="mini-menu-item" data-i18n="about" onclick="sgSafeCloseMenu()">About Us</a>
             </div>
         </div>
     </div>
 </div>
+
+<script>
+    function sgSafeCloseMenu() {
+        if (typeof window.closeMobileMenu === "function") {
+            window.closeMobileMenu();
+        }
+        const dd = document.getElementById("miniMenuDropdown");
+        const btn = document.getElementById("miniMenuBtn");
+        if (dd) {
+            dd.classList.remove("show", "active", "open");
+            dd.setAttribute("aria-hidden", "true");
+        }
+        if (btn) {
+            btn.setAttribute("aria-expanded", "false");
+        }
+    }
+
+    function sgHighlightActiveLang(langCode) {
+        const activeLang = langCode || (typeof window.siteLang === "string" ? window.siteLang : null) || localStorage.getItem("siteLang") || "hi";
+        document.querySelectorAll(".sg-mini-header-enhance .lang-btn").forEach((b) => {
+            b.classList.toggle("is-active-lang", b.dataset.lang === activeLang);
+        });
+    }
+
+    function sgSelectLang(langCode) {
+        if (typeof window.setLang === "function") {
+            window.setLang(langCode);
+        } else {
+            try {
+                localStorage.setItem("siteLang", langCode);
+            } catch (e) {}
+        }
+        sgHighlightActiveLang(langCode);
+    }
+
+    (function sgInitMiniHeaderState() {
+        const currentFile = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+        document.querySelectorAll("#miniMenuDropdown .mini-menu-item").forEach((link) => {
+            const hrefFile = (link.getAttribute("href") || "").split("/").pop().toLowerCase();
+            if (hrefFile && hrefFile === currentFile) {
+                link.classList.add("is-active");
+            }
+        });
+        sgHighlightActiveLang();
+    })();
+</script>
