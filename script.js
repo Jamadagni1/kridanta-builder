@@ -114,7 +114,7 @@ const hinglishWordMap = {
     "aparigraha": "अपरिग्रह", "asteya": "अस्तेय", "brahmacharya": "ब्रह्मचर्य",
     "sauch": "शौच", "santosha": "संतोष", "tap": "तप",
     "swadhyay": "स्वाध्याय", "ishwar": "ईश्वरप्रणिधान",
-    "yama": "यम", "niyam": "नियम", "pratyahar": "प्रत्याहार", "dharana": "धारणा",
+    "niyam": "नियम", "pratyahar": "प्रत्याहार", "dharana": "धारणा",
     "prakriti": "प्रकृति", "purusha": "पुरुष", "triguna": "त्रिगुण",
     "sattva": "सत्त्व", "rajas": "रजस्", "tamas": "तमस्",
     "maya": "माया", "avidya": "अविद्या", "vidya": "विद्या",
@@ -125,19 +125,18 @@ const hinglishWordMap = {
     "stithpragya": "स्थितप्रज्ञ", "sanyas": "संन्यास",
     "grihasth": "गृहस्थ", "brahmachari": "ब्रह्मचारी",
     "vanprasth": "वानप्रस्थ", "sanyasi": "संन्यासी",
-    "ashram": "आश्रम", "artha": "अर्थ", "purushartha": "पुरुषार्थ",
+    "artha": "अर्थ", "purushartha": "पुरुषार्थ",
     "varna": "वर्ण", "samskara": "संस्कार", "sanskara": "संस्कार",
     "upanayan": "उपनयन", "yajnopavit": "यज्ञोपवीत",
     "grihya": "गृह्य", "shrauta": "श्रौत", "smarta": "स्मार्त",
     "agama": "आगम", "nigama": "निगम", "pratishtha": "प्रतिष्ठा",
     "avahan": "आवाहन", "shodash": "षोडश", "upachar": "उपचार",
-    "puja": "पूजा", "archana": "अर्चना", "stotra": "स्तोत्र",
+    "archana": "अर्चना", "stotra": "स्तोत्र",
     "ashtakam": "अष्टकम", "sahasranam": "सहस्रनाम",
     "chalisa": "चालीसा", "astak": "अष्टक", "stavan": "स्तवन",
     "stuti": "स्तुति", "vandana": "वन्दना", "namavali": "नामावली",
     "kavach": "कवच", "argala": "अर्गला", "kilak": "किलक",
-    "samput": "सम्पुट", "nyas": "न्यास", "mudra": "मुद्रा",
-    "japa": "जाप", "homa": "होम", "dana": "दान",
+    "samput": "सम्पुट", "nyas": "न्यास", "dana": "दान",
     "dakshina": "दक्षिणा", "bhiksha": "भिक्षा", "naivedya": "नैवेद्य",
     "bali": "बलि", "tarpan": "तर्पण", "shraddha": "श्राद्ध",
     "pind": "पिंड", "pret": "प्रेत", "pitru": "पितृ",
@@ -361,10 +360,6 @@ async function loadDatabase() {
 }
 
 function initializeUI() {
-    setupAutocomplete("upasarga", "upaSuggestions", "upasargas");
-    setupAutocomplete("dhatu", "dhatuSuggestions", "dhatus");
-    setupAutocomplete("pratyaya", "pratSuggestions", "pratyayas");
-
     const dropdownContainer = document.getElementById("sutraDropdown");
     if (dropdownContainer && dropdownContainer.getAttribute("data-render") === "dropdown") {
         dropdownContainer.innerHTML = "";
@@ -643,8 +638,9 @@ function indexSutrasForSearch() {
     if (Array.isArray(sanskritDatabase.sutras)) {
         sanskritDatabase.sutras.forEach((s) => {
             if (!s) return;
+            if (s.id) sutraById[String(s.id).trim()] = s;
             if (!s._searchRomanNorm) {
-                const dev = `${s.name || ""} ${s.desc || ""}`.trim();
+                const dev = `${s.id ? `[${s.id}] ` : ""}${s.name || ""} ${s.desc || ""}`.trim();
                 s._searchDev = dev;
                 s._searchRomanNorm = normalizeRomanForSearch(devanagariToRomanAscii(dev));
             }
@@ -657,7 +653,7 @@ function indexSutrasForSearch() {
         if (!Array.isArray(arr)) return;
         arr.forEach((s) => {
             if (!s) return;
-            if (s.id) sutraById[s.id] = s;
+            if (s.id) sutraById[String(s.id).trim()] = s;
             if (!s._searchRomanNorm) {
                 const dev = `${s.id ? `[${s.id}] ` : ""}${s.name || ""} ${s.desc || ""}`.trim();
                 s._searchDev = dev;
@@ -909,7 +905,7 @@ function closeMobileMenu() {
     const dd = document.getElementById("miniMenuDropdown");
     const btn = document.getElementById("miniMenuBtn");
     if (dd) {
-        dd.classList.remove("show");
+        dd.classList.remove("show", "active", "open");
         dd.style.display = "";
         dd.setAttribute("aria-hidden", "true");
     }
@@ -943,10 +939,7 @@ function toggleMiniMenu(event) {
     if (!dd) return;
     const isShown = dd.classList.contains("show") || dd.style.display === "block";
     if (isShown) {
-        dd.classList.remove("show");
-        dd.style.display = "";
-        dd.setAttribute("aria-hidden", "true");
-        if (btn) btn.setAttribute("aria-expanded", "false");
+        closeMobileMenu();
     } else {
         dd.classList.add("show");
         dd.style.display = "";
@@ -1005,7 +998,7 @@ function setupSuggestionListeners() {
 
     inputs.forEach(({ id, type, dropdownId }) => {
         const input = document.getElementById(id);
-        if (!input) return;
+        if (!input || document.getElementById("dd-" + id)) return;
         input.addEventListener("input", () => handleInput(input, type, dropdownId));
         input.addEventListener("focus", () => handleInput(input, type, dropdownId));
         input.addEventListener("click", () => handleInput(input, type, dropdownId));
@@ -1063,7 +1056,7 @@ function wireAllPageInputsForSuggestions() {
 
     const allInputs = Array.from(document.querySelectorAll('input[type="text"], input[type="search"]'));
     allInputs.forEach((input) => {
-        if (!input.id) return;
+        if (!input.id || document.getElementById("dd-" + input.id)) return;
         const type = detectInputTypeFromId(input.id);
         if (!type) return;
         const dropdownId = ensureSuggestionDropdownForInput(input, type);
@@ -1110,6 +1103,12 @@ function wireAllPageInputsForSuggestions() {
 }
 
 function handleInput(input, type, dropdownId) {
+    if (input && input.id && document.getElementById("dd-" + input.id)) {
+        const dd = document.getElementById(dropdownId);
+        if (dd) dd.classList.remove("show");
+        return;
+    }
+
     const query = input.value.trim();
     const dropdown = document.getElementById(dropdownId);
     if (!dropdown) return;
@@ -1128,7 +1127,7 @@ function handleInput(input, type, dropdownId) {
         if (type === "upasarga") {
             suggestions = Array.isArray(sanskritDatabase.upasargas)
                 ? sanskritDatabase.upasargas.slice(0, 50)
-                : (suggestionData.upasargas || []).slice(0, 50);
+                : [];
         } else if (type === "dhatu") {
             suggestions = Object.entries(sanskritDatabase.dhatus || {})
                 .slice(0, 50)
@@ -1379,6 +1378,9 @@ const TRANSLATIONS = {
         prakriya_title: "Paninian Derivation Process:",
         search_title: "Search Examples",
         search_placeholder: "Search by dhatu, pratyaya, rule no. or type in Roman",
+        sutras_title: "Sutras",
+        sutras_heading: "Sutras",
+        sutras_intro: "Select a sutra group to view the sutras from the dataset.",
         footer_title: "Paninian Grammar Engine v2.0",
         footer_desc: "This engine creates derived words based on Ashtadhyayi sutras.",
         footer_copyright: "© 2026 Created by sk",
@@ -1420,6 +1422,9 @@ const TRANSLATIONS = {
         prakriya_title: "पाणिनीय सिद्धि प्रक्रिया:",
         search_title: "उदाहरण खोजें",
         search_placeholder: "धातु, प्रत्यय या सूत्र संख्या से खोजें (उदा: 1.1.1)",
+        sutras_title: "सूत्राणि",
+        sutras_heading: "सूत्राणि",
+        sutras_intro: "सूत्र समूह चुनें और अष्टाध्यायी के सूत्र देखें।",
         footer_title: "पाणिनीय व्याकरण यन्त्र v2.0",
         footer_desc: "यह यन्त्र अष्टाध्यायी के सूत्रों के आधार पर कृदन्त शब्दों की रचना करता है।",
         footer_copyright: "© 2026 sk द्वारा निर्मित",
@@ -1461,6 +1466,9 @@ const TRANSLATIONS = {
         prakriya_title: "पाणिनीय सिद्धिप्रक्रिया:",
         search_title: "उदाहरणान्वेषणम्",
         search_placeholder: "धातु, प्रत्यय वा सूत्रसङ्ख्यायाः अन्वेषणम् (उदा: 1.1.1)",
+        sutras_title: "सूत्राणि",
+        sutras_heading: "सूत्राणि",
+        sutras_intro: "सूत्रवर्गं चिनुत, अष्टाध्यायी-सूत्राणि च पश्यत।",
         footer_title: "पाणिनीय व्याकरणयन्त्रम् v2.0",
         footer_desc: "अष्टाध्यायी-सूत्रैः कृदन्तपदानि निर्मिति भवति।",
         footer_copyright: "© 2026 sk द्वारा निर्मितम्",
@@ -1470,32 +1478,70 @@ const TRANSLATIONS = {
 };
 
 function setLang(lang) {
-    try { localStorage.setItem("siteLang", lang); } catch (e) {}
-    applyTranslationsExtended(lang);
+    const safeLang = ["hi", "en", "sa"].includes(lang) ? lang : "hi";
+    window.siteLang = safeLang;
+    try { localStorage.setItem("siteLang", safeLang); } catch (e) {}
+
+    document.documentElement.setAttribute("lang", safeLang);
+    const dict = TRANSLATIONS[safeLang] || TRANSLATIONS.hi;
+
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = (el.getAttribute("data-i18n") || "").trim();
+        if (!key || dict[key] === undefined) return;
+
+        const icon = el.querySelector("i, svg");
+        if (icon) {
+            const textNode = Array.from(el.childNodes).find((n) => n.nodeType === Node.TEXT_NODE && n.textContent.trim());
+            if (textNode) textNode.textContent = " " + dict[key];
+            else el.appendChild(document.createTextNode(" " + dict[key]));
+        } else {
+            el.textContent = dict[key];
+        }
+    });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = (el.getAttribute("data-i18n-placeholder") || "").trim();
+        if (key && dict[key] !== undefined) {
+            el.setAttribute("placeholder", dict[key]);
+        }
+    });
+
     document.querySelectorAll(".lang-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-lang") === lang);
+        const isMatch = btn.getAttribute("data-lang") === safeLang;
+        btn.classList.toggle("active", isMatch);
+        btn.classList.toggle("is-active-lang", isMatch);
+        btn.setAttribute("aria-pressed", isMatch ? "true" : "false");
     });
 }
 
 function applyTranslations(lang) {
-    const map = TRANSLATIONS[lang] || TRANSLATIONS.hi;
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (map[key]) el.innerText = map[key];
-    });
-    document.querySelectorAll(".lang-btn").forEach((b) => {
-        b.classList.toggle("active", b.getAttribute("data-lang") === lang);
-    });
+    setLang(lang);
 }
 
 function applyTranslationsExtended(lang) {
-    applyTranslations(lang);
-    const map = TRANSLATIONS[lang] || TRANSLATIONS.hi;
-    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-        const key = el.getAttribute("data-i18n-placeholder");
-        if (map[key]) el.setAttribute("placeholder", map[key]);
-    });
+    let saved = lang;
+    if (!saved) {
+        try { saved = localStorage.getItem("siteLang"); } catch (e) {}
+    }
+    setLang(saved || "hi");
 }
+
+window.setLang = setLang;
+window.applyTranslations = applyTranslations;
+window.applyTranslationsExtended = applyTranslationsExtended;
+window.sgSelectLang = function (langCode) {
+    setLang(langCode);
+};
+window.sgSafeCloseMenu = function () {
+    closeMobileMenu();
+};
+
+document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".lang-btn");
+    if (!btn) return;
+    const lang = btn.getAttribute("data-lang");
+    if (lang) setLang(lang);
+});
 
 function openSearchModal() {
     const modal = document.getElementById("searchModal");
@@ -1566,7 +1612,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     initSuggestionSystem();
 
     const saved = localStorage.getItem("siteLang") || "hi";
-    applyTranslationsExtended(saved);
+    setLang(saved);
 
     if (window.location.pathname.endsWith("search.html")) {
         const urlParams = new URLSearchParams(window.location.search);
@@ -1592,8 +1638,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 function getSutraDetails(sutraId) {
     try { indexSutrasForSearch(); } catch (e) {}
-    if (sanskritDatabase && sanskritDatabase._sutraById && sanskritDatabase._sutraById[sutraId]) {
-        return sanskritDatabase._sutraById[sutraId];
+    const cleanId = String(sutraId || "").trim();
+    if (sanskritDatabase && sanskritDatabase._sutraById && sanskritDatabase._sutraById[cleanId]) {
+        return sanskritDatabase._sutraById[cleanId];
     }
     return { name: "अज्ञात सूत्र", desc: "विवरण उपलब्ध नहीं" };
 }
@@ -1620,7 +1667,7 @@ function performSearch() {
     function buildTokenMatcher(token) {
         const t = (token || "").trim();
         if (!t) return null;
-        if (/^[0-9.]+$/.test(t) && /\d/.test(t)) return { type: "sutra", raw: t };
+        if (/^[0-9.]+$/.test(t) && /\d/.test(t)) return { type: "sutra", raw: t, devForms: [], romanForms: [], highlightForms: [t] };
 
         const devForms = [];
         const romanForms = [];
@@ -1698,578 +1745,4 @@ function performSearch() {
     const RELEVANCE_THRESHOLD = 30;
 
     const matchedExamples = (sanskritDatabase.examples || [])
-        .map((item) => ({ ...item, _score: calculateRelevance(`${item.ex} ${item.sutra}`, matchers) }))
-        .filter((item) => item._score >= RELEVANCE_THRESHOLD)
-        .sort((a, b) => b._score - a._score)
-        .slice(0, MAX_PER_SECTION);
-
-    const matchedSutras = (sanskritDatabase._sutraList || [])
-        .map((s) => ({ ...s, _score: calculateRelevance(`${s.id} ${s.name} ${s.desc}`, matchers) }))
-        .filter((s) => s._score >= RELEVANCE_THRESHOLD)
-        .sort((a, b) => b._score - a._score)
-        .slice(0, MAX_PER_SECTION);
-
-    const matchedDhatus = (sanskritDatabase._dhatuList || [])
-        .map(({ key, data }) => ({ key, data, _score: calculateRelevance(`${key} ${data.label} ${data.clean}`, matchers) }))
-        .filter((d) => d._score >= RELEVANCE_THRESHOLD)
-        .sort((a, b) => b._score - a._score)
-        .slice(0, MAX_PER_SECTION);
-
-    const matchedPratyayas = (sanskritDatabase._pratyayaList || [])
-        .map(({ key, data }) => {
-            const desc = `${data.real || ""} ${data.type || ""} ${data.lopa || ""}`;
-            return { key, data, _score: calculateRelevance(`${key} ${desc}`, matchers) };
-        })
-        .filter((p) => p._score >= RELEVANCE_THRESHOLD)
-        .sort((a, b) => b._score - a._score)
-        .slice(0, MAX_PER_SECTION);
-
-    const matchedUpasargas = (sanskritDatabase._upasargaList || [])
-        .map((u) => ({ ...u, _score: calculateRelevance(`${u.id} ${u.label}`, matchers) }))
-        .filter((u) => u._score >= RELEVANCE_THRESHOLD)
-        .sort((a, b) => b._score - a._score)
-        .slice(0, MAX_PER_SECTION);
-
-    if (
-        !matchedExamples.length &&
-        !matchedSutras.length &&
-        !matchedDhatus.length &&
-        !matchedPratyayas.length &&
-        !matchedUpasargas.length
-    ) {
-        resultsDiv.innerHTML = `<p style="color:#701c1c; text-align:center; margin-top:20px; font-weight:700;">कोई सटीक परिणाम नहीं मिला।</p>`;
-        return;
-    }
-
-    const sectionHeader = (title, count) => `<div class="search-section-header">${title} <span>(${count})</span></div>`;
-    let htmlOutput = "";
-
-    if (matchedExamples.length) {
-        htmlOutput += sectionHeader('<i class="fa-solid fa-wand-magic-sparkles"></i> Examples', matchedExamples.length);
-        matchedExamples.forEach((match) => {
-            const sutraInfo = getSutraDetails(match.sutra);
-            htmlOutput += `
-                <div class="result-card">
-                    <div class="ex-text sanskrit-text">${highlightText(match.ex)}</div>
-                    <div class="su-text sanskrit-text">
-                        <i class="fa-solid fa-scroll"></i>
-                        <span><b>सूत्र:</b> [${match.sutra}] ${highlightText(sutraInfo.name || "")}</span>
-                    </div>
-                    <div class="desc-text sanskrit-text">${highlightText(sutraInfo.desc || "")}</div>
-                </div>`;
-        });
-    }
-
-    if (matchedSutras.length) {
-        htmlOutput += sectionHeader('<i class="fa-solid fa-book-open"></i> Sutras', matchedSutras.length);
-        matchedSutras.forEach((s) => {
-            const title = `${s.id ? `[${s.id}] ` : ""}${s.name || ""}`.trim();
-            htmlOutput += `
-                <div class="result-card">
-                    <div class="ex-text sanskrit-text">${highlightText(title)}</div>
-                    <div class="desc-text sanskrit-text">${highlightText(s.desc || "")}</div>
-                </div>`;
-        });
-    }
-
-    if (matchedDhatus.length) {
-        htmlOutput += sectionHeader('<i class="fa-solid fa-seedling"></i> Dhatus', matchedDhatus.length);
-        matchedDhatus.forEach(({ key, data }) => {
-            htmlOutput += `
-                <div class="result-card">
-                    <div class="ex-text sanskrit-text">${highlightText(key)}</div>
-                    <div class="desc-text sanskrit-text">${highlightText((data && data.label) || "")}</div>
-                </div>`;
-        });
-    }
-
-    if (matchedPratyayas.length) {
-        htmlOutput += sectionHeader('<i class="fa-solid fa-puzzle-piece"></i> Pratyayas', matchedPratyayas.length);
-        matchedPratyayas.forEach(({ key, data }) => {
-            const descParts = [];
-            if (data?.real) descParts.push(`real: ${data.real}`);
-            if (data?.type) descParts.push(`type: ${data.type}`);
-            if (data?.lopa) descParts.push(`it-lopa: ${data.lopa}`);
-            htmlOutput += `
-                <div class="result-card">
-                    <div class="ex-text sanskrit-text">${highlightText(key)}</div>
-                    <div class="desc-text sanskrit-text">${highlightText(descParts.join(" | "))}</div>
-                </div>`;
-        });
-    }
-
-    if (matchedUpasargas.length) {
-        htmlOutput += sectionHeader('<i class="fa-solid fa-plus-minus"></i> Upasargas', matchedUpasargas.length);
-        matchedUpasargas.forEach((u) => {
-            htmlOutput += `
-                <div class="result-card">
-                    <div class="ex-text sanskrit-text">${highlightText(u.id || "")}</div>
-                    <div class="desc-text sanskrit-text">${highlightText(u.label || "")}</div>
-                </div>`;
-        });
-    }
-
-    resultsDiv.innerHTML = htmlOutput;
-}
-
-// ==================================================
-// 7. CHAT BOX, EMAILJS & SECONDARY PAGE HELPERS
-// ==================================================
-function toggleChatBox() {
-    const chatBox = document.getElementById("chatBox");
-    if (chatBox) {
-        chatBox.classList.toggle("show");
-        if (chatBox.classList.contains("show")) {
-            const nameInp = document.getElementById("userName");
-            if (nameInp) nameInp.focus();
-        }
-    }
-}
-
-async function handleContactSubmit(event) {
-    event.preventDefault();
-    const btn = document.getElementById("submitBtn");
-    const status = document.getElementById("formStatus");
-    const form = event.target;
-
-    if (btn) {
-        btn.disabled = true;
-        btn.innerText = "Sending...";
-    }
-    if (status) {
-        status.innerText = "";
-        status.className = "form-status";
-    }
-
-    try {
-        if (window.emailjs) {
-            await emailjs.sendForm("YOUR_SERVICE_ID", "YOUR_TEMPLATE_ID", form, "YOUR_PUBLIC_KEY");
-            if (status) {
-                status.innerText = "Message sent successfully!";
-                status.classList.add("success");
-            }
-            form.reset();
-            setTimeout(() => toggleChatBox(), 2000);
-        } else if (status) {
-            status.innerText = "Email service not ready. Try again later.";
-            status.classList.add("error");
-        }
-    } catch (error) {
-        console.error("FAILED...", error);
-        if (status) {
-            status.innerText = "Failed to send message. Please try again.";
-            status.classList.add("error");
-        }
-    } finally {
-        if (btn) {
-            btn.disabled = false;
-            btn.innerText = "Send";
-        }
-    }
-}
-
-(function () {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js";
-    script.async = true;
-    document.head.appendChild(script);
-})();
-
-window.toggleChatBox = toggleChatBox;
-window.handleContactSubmit = handleContactSubmit;
-
-window.addEventListener("click", (e) => {
-    const chatBox = document.getElementById("chatBox");
-    const chatToggle = document.getElementById("chatToggle");
-    if (chatBox && chatBox.classList.contains("show")) {
-        if (!chatBox.contains(e.target) && (!chatToggle || !chatToggle.contains(e.target))) {
-            chatBox.classList.remove("show");
-        }
-    }
-});
-
-function makeSubanta() {
-    const prat = document.getElementById("subanta_pratipadika")?.value.trim() || "";
-    const upa = document.getElementById("subanta_upa")?.value.trim() || "";
-    const pratya = document.getElementById("subanta_pratyaya")?.value.trim() || "";
-    const outEl = document.getElementById("finalOutput");
-    const stepsEl = document.getElementById("prakriyaSteps");
-    if (!outEl) return alert("Result area not found");
-    outEl.textContent = `${upa ? upa + "-" : ""}${prat}${pratya ? "-" + pratya : ""}`;
-    if (stepsEl) {
-        stepsEl.innerHTML = "";
-        [
-            `प्रातिपादिक: ${prat || "(निरूपित नहीं)"}`,
-            `उपसर्ग (यदि): ${upa || "नहीं"}`,
-            `प्रत्यय: ${pratya || "(निरूपित नहीं)"}`,
-            `निष्कर्ष: प्रारम्भिक रूप प्रदर्शित किया गया`
-        ].forEach((txt) => {
-            const li = document.createElement("li");
-            li.textContent = txt;
-            stepsEl.appendChild(li);
-        });
-    }
-}
-
-function makeTaddhit() {
-    const prat = document.getElementById("taddhit_pratipadika")?.value.trim() || "";
-    const upa = document.getElementById("taddhit_upa")?.value.trim() || "";
-    const pratya = document.getElementById("taddhit_pratyaya")?.value.trim() || "";
-    const outEl = document.getElementById("finalOutput");
-    const stepsEl = document.getElementById("prakriyaSteps");
-    if (!outEl) return alert("Result area not found");
-    outEl.textContent = `${prat}${pratya ? "-" + pratya : ""}${upa ? "-" + upa : ""}`;
-    if (stepsEl) {
-        stepsEl.innerHTML = "";
-        [
-            `प्रातिपादिक: ${prat || "(निरूपित नहीं)"}`,
-            `तद्धित प्रत्यय: ${pratya || "नहीं"}`,
-            `उपसर्ग (यदि): ${upa || "नहीं"}`,
-            `निष्कर्ष: प्रारम्भिक तद्धित रूप प्रदर्शित किया गया`
-        ].forEach((txt) => {
-            const li = document.createElement("li");
-            li.textContent = txt;
-            stepsEl.appendChild(li);
-        });
-    }
-}
-
-function makeTinnanta() {
-    const upa = document.getElementById("tinnanta_upa")?.value.trim() || "";
-    const dhatu = document.getElementById("tinnanta_dhatu")?.value.trim() || "";
-    const lakar = document.getElementById("tinnanta_lakar")?.value.trim() || "";
-    const pratya = document.getElementById("tinnanta_pratyaya")?.value.trim() || "";
-    const outEl = document.getElementById("finalOutput");
-    const stepsEl = document.getElementById("prakriyaSteps");
-    if (!outEl) return alert("Result area not found");
-    outEl.textContent = `${upa ? upa + "-" : ""}${dhatu}${lakar ? "-" + lakar : ""}${pratya ? "-" + pratya : ""}`;
-    if (stepsEl) {
-        stepsEl.innerHTML = "";
-        [
-            `उपसर्ग: ${upa || "नहीं"}`,
-            `धातु: ${dhatu || "(निरूपित नहीं)"}`,
-            `लकार: ${lakar || "(निरूपित नहीं)"}`,
-            `प्रत्यय: ${pratya || "(निरूपित नहीं)"}`
-        ].forEach((txt) => {
-            const li = document.createElement("li");
-            li.textContent = txt;
-            stepsEl.appendChild(li);
-        });
-    }
-}
-
-const declensionTemplates = {
-    "अकारान्त": [
-        ["रामः", "रामौ", "रामाः"],
-        ["रामम्", "रामौ", "रामान्"],
-        ["रामेण", "रामाभ्याम्", "रामैः"],
-        ["रामाय", "रामाभ्याम्", "रामेभ्यः"],
-        ["रामात्", "रामाभ्याम्", "रामेभ्यः"],
-        ["रामस्य", "रामयोः", "रामाणाम्"],
-        ["रामे", "रामयोः", "रामेषु"],
-        ["हे राम", "हे रामौ", "हे रामाः"]
-    ],
-    "इकारान्त": [
-        ["कविः", "कवी", "कवयः"],
-        ["कविम्", "कवी", "कवीन्"],
-        ["कविना", "कविभ्याम्", "कविभिः"],
-        ["कवये", "कविभ्याम्", "कविभ्यः"],
-        ["कवेः", "कविभ्याम्", "कविभ्यः"],
-        ["कवेः", "कव्योः", "कवीनाम्"],
-        ["कवौ", "कव्योः", "कविषु"],
-        ["हे कवे", "हे कवी", "हे कवयः"]
-    ],
-    "उकारान्त": [
-        ["भानुः", "भानू", "भानवः"],
-        ["भानुम्", "भानू", "भानून्"],
-        ["भानुना", "भानुभ्याम्", "भानुभिः"],
-        ["भानवे", "भानुभ्याम्", "भानुभ्यः"],
-        ["भानोः", "भानुभ्याम्", "भानुभ्यः"],
-        ["भानोः", "भान्वोः", "भानूनाम्"],
-        ["भानौ", "भान्वोः", "भानुषु"],
-        ["हे भानो", "हे भानू", "हे भानवः"]
-    ]
-};
-
-function renderDeclensionFor(endingType) {
-    const tableRoot = document.getElementById("declensionArea");
-    if (!tableRoot) return;
-    const rows = ["प्रथमा", "द्वितीया", "तृतीया", "चतुर्थी", "पञ्चमी", "षष्ठी", "सप्तमी", "सम्बोधनम्"];
-    const cols = ["एकवचनम्", "द्विवचनम्", "बहुवचनम्"];
-    const examples = declensionTemplates[endingType] || Array(8).fill(["—", "—", "—"]);
-
-    let html = '<div class="declension-card" style="margin-top:12px;padding:12px;border-radius:8px;border:1px solid var(--border-light);background:var(--card-light);">';
-    html += '<table style="width:100%;border-collapse:collapse;">';
-    html += "<thead><tr><th>विभक्तिः</th>" + cols.map((c) => `<th style="padding:8px;border-bottom:1px solid var(--border-light);text-align:left;">${c}</th>`).join("") + "</tr></thead><tbody>";
-    for (let r = 0; r < 8; r++) {
-        const exRow = examples[r] || ["—", "—", "—"];
-        html += `<tr><td style="padding:8px;border-bottom:1px solid var(--border-light);font-weight:700">${rows[r]}</td>`;
-        for (let c = 0; c < 3; c++) {
-            html += `<td style="padding:8px;border-bottom:1px solid var(--border-light);">${exRow[c] || "—"}</td>`;
-        }
-        html += "</tr>";
-    }
-    html += "</tbody></table></div>";
-    tableRoot.innerHTML = html;
-}
-
-function renderPrakriyaSteps(steps) {
-    const el = document.getElementById("prakriyaSteps");
-    if (!el) return;
-    el.innerHTML = "";
-    (steps || []).forEach((s) => {
-        const li = document.createElement("li");
-        li.textContent = s;
-        el.appendChild(li);
-    });
-    const box = document.getElementById("prakriyaBox");
-    if (box) box.style.display = "block";
-}
-(function sgSyncCorePatch() {
-    window.setLang = function (lang) {
-        const validLang = ["hi", "en", "sa"].includes(lang) ? lang : "hi";
-        window.siteLang = validLang;
-        try {
-            localStorage.setItem("siteLang", validLang);
-        } catch (e) {}
-
-        const dict = (typeof TRANSLATIONS !== "undefined" && (TRANSLATIONS[validLang] || TRANSLATIONS.hi)) || {};
-        document.querySelectorAll("[data-i18n]").forEach((el) => {
-            const key = el.getAttribute("data-i18n");
-            if (key && dict[key] !== undefined) {
-                el.textContent = dict[key];
-            }
-        });
-
-        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-            const key = el.getAttribute("data-i18n-placeholder");
-            if (key && dict[key] !== undefined) {
-                el.setAttribute("placeholder", dict[key]);
-            }
-        });
-
-        document.querySelectorAll(".lang-btn").forEach((btn) => {
-            const isMatch = btn.getAttribute("data-lang") === validLang;
-            btn.classList.toggle("active", isMatch);
-            btn.classList.toggle("is-active-lang", isMatch);
-        });
-    };
-
-    window.applyTranslations = function (lang) {
-        window.setLang(lang);
-    };
-
-    window.applyTranslationsExtended = function (lang) {
-        let saved = lang;
-        if (!saved) {
-            try { saved = localStorage.getItem("siteLang"); } catch (e) {}
-        }
-        window.setLang(saved || "hi");
-    };
-
-    function extractAllSutrasFromDb() {
-        if (typeof sanskritDatabase === "undefined" || !sanskritDatabase) return [];
-        const out = [];
-        if (Array.isArray(sanskritDatabase.samjnaSutras)) out.push(...sanskritDatabase.samjnaSutras);
-        if (Array.isArray(sanskritDatabase.sutras)) out.push(...sanskritDatabase.sutras);
-        Object.keys(sanskritDatabase).forEach((k) => {
-            if (k.startsWith("pada_") && Array.isArray(sanskritDatabase[k])) {
-                out.push(...sanskritDatabase[k]);
-            }
-        });
-        return out;
-    }
-
-    const origIndexSutras = window.indexSutrasForSearch;
-    window.indexSutrasForSearch = function () {
-        if (typeof origIndexSutras === "function") {
-            try { origIndexSutras(); } catch (e) {}
-        }
-        if (typeof sanskritDatabase !== "undefined" && sanskritDatabase) {
-            const list = extractAllSutrasFromDb();
-            const byId = Object.create(null);
-            list.forEach((s) => {
-                if (s && s.id) byId[String(s.id).trim()] = s;
-            });
-            sanskritDatabase._sutraList = list;
-            sanskritDatabase._sutraById = byId;
-            sanskritDatabase._sutraSearchIndexed = true;
-        }
-    };
-
-    document.addEventListener("DOMContentLoaded", () => {
-        let saved = "hi";
-        try { saved = localStorage.getItem("siteLang") || "hi"; } catch (e) {}
-        setTimeout(() => window.setLang(saved), 120);
-    });
-})();
-(function sgForceLanguageSwitchFix() {
-    const FALLBACK_I18N = {
-        hi: {
-            brand: "होम",
-            home: "होम",
-            about: "हमारे बारे में",
-            hero_title: "शब्द निर्माण की प्रक्रिया!",
-            hero_subtitle: "अष्टाध्यायी के नियमों (१.१.१ - १.१.७५) के साथ शुद्ध रूप सिद्धि।",
-            label_upa: "उपसर्ग",
-            label_dhatu: "धातु (मूल)",
-            label_prat: "प्रत्यय",
-            placeholder_upa: "चुनें या टाइप करें...",
-            placeholder_dhatu: "उदा. कृ, पठ्, लिख्...",
-            placeholder_prat: "उदा. तव्यत्, क्त्वा...",
-            generate_word: "शब्द बनाओ!",
-            result_hint: "यह कैसे बना? (प्रक्रिया देखने के लिए टैप करें)",
-            prakriya_title: "पाणिनीय सिद्धि प्रक्रिया:",
-            search_title: "उदाहरण खोजें",
-            search_placeholder: "धातु, प्रत्यय या सूत्र संख्या से खोजें (उदा: 1.1.1)",
-            sutras_title: "सूत्राणि",
-            sutras_heading: "सूत्राणि",
-            sutras_intro: "सूत्र समूह चुनें और अष्टाध्यायी के सूत्र देखें।"
-        },
-        en: {
-            brand: "Home",
-            home: "Home",
-            about: "About Us",
-            hero_title: "Word Derivation Engine!",
-            hero_subtitle: "Accurate stem & form derivation following Ashtadhyayi rules (1.1.1 - 1.1.75).",
-            label_upa: "Upasarga (Prefix)",
-            label_dhatu: "Dhatu (Root)",
-            label_prat: "Pratyaya (Suffix)",
-            placeholder_upa: "Select or type...",
-            placeholder_dhatu: "e.g. कृ, पठ्, लिख्...",
-            placeholder_prat: "e.g. तव्यत्, क्त्वा...",
-            generate_word: "Generate Word!",
-            result_hint: "How was this formed? (Tap to view derivation steps)",
-            prakriya_title: "Paninian Derivation Steps:",
-            search_title: "Search Examples",
-            search_placeholder: "Search by dhatu, pratyaya, or sutra number (e.g. 1.1.1)",
-            sutras_title: "Sutras",
-            sutras_heading: "Sutras",
-            sutras_intro: "Select a sutra group to view the sutras from the dataset."
-        },
-        sa: {
-            brand: "गृहम्",
-            home: "गृहम्",
-            about: "अस्माकम् परिचयः",
-            hero_title: "शब्दनिर्माणप्रक्रिया!",
-            hero_subtitle: "अष्टाध्यायी-नियमानुसारं (१.१.१ - १.१.७५) शुद्धरूपसिद्धिः।",
-            label_upa: "उपसर्गः",
-            label_dhatu: "धातुः (मूलम्)",
-            label_prat: "प्रत्ययः",
-            placeholder_upa: "चिनुत अथवा लिखत...",
-            placeholder_dhatu: "यथा कृ, पठ्, लिख्...",
-            placeholder_prat: "यथा तव्यत्, क्त्वा...",
-            generate_word: "शब्दं रचयतु!",
-            result_hint: "एतत् कथं निष्पन्नम्? (प्रक्रियाद्रष्टुं स्पृशतु)",
-            prakriya_title: "पाणिनीय-सिद्धि-प्रक्रिया:",
-            search_title: "उदाहरणानि अन्विष्यन्ताम्",
-            search_placeholder: "धातुना, प्रत्ययेन सूत्रसङ्ख्या वा अन्विष्यताम् (यथा 1.1.1)",
-            sutras_title: "सूत्राणि",
-            sutras_heading: "सूत्राणि",
-            sutras_intro: "सूत्रवर्गं चिनुत, अष्टाध्यायी-सूत्राणि च पश्यत।"
-        }
-    };
-
-    function getMergedDict(lang) {
-        const safeLang = ["hi", "en", "sa"].includes(lang) ? lang : "hi";
-        const baseFallback = FALLBACK_I18N[safeLang] || FALLBACK_I18N.hi;
-        const globalMap =
-            typeof TRANSLATIONS !== "undefined" && TRANSLATIONS
-                ? TRANSLATIONS[safeLang] || TRANSLATIONS.hi || {}
-                : {};
-        return { ...baseFallback, ...globalMap };
-    }
-
-    function applyLanguageNow(lang) {
-        const safeLang = ["hi", "en", "sa"].includes(lang) ? lang : "hi";
-        window.siteLang = safeLang;
-        try {
-            localStorage.setItem("siteLang", safeLang);
-        } catch (e) {}
-
-        document.documentElement.setAttribute("lang", safeLang);
-        const dict = getMergedDict(safeLang);
-        let updatedCount = 0;
-
-        document.querySelectorAll("[data-i18n]").forEach((el) => {
-            const key = (el.getAttribute("data-i18n") || "").trim();
-            if (!key || dict[key] === undefined) return;
-
-            const icon = el.querySelector("i, svg");
-            if (icon && el.children.length === 1 && el.childNodes.length > 1) {
-                // आइकन सुरक्षित रखते हुए केवल टेक्स्ट नोड अपडेट करें
-                const textNode = Array.from(el.childNodes).find((n) => n.nodeType === Node.TEXT_NODE);
-                if (textNode) {
-                    textNode.textContent = " " + dict[key];
-                } else {
-                    el.appendChild(document.createTextNode(" " + dict[key]));
-                }
-            } else {
-                el.textContent = dict[key];
-            }
-            updatedCount++;
-        });
-
-        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
-            const key = (el.getAttribute("data-i18n-placeholder") || "").trim();
-            if (key && dict[key] !== undefined) {
-                el.setAttribute("placeholder", dict[key]);
-                updatedCount++;
-            }
-        });
-
-        document.querySelectorAll(".lang-btn").forEach((btn) => {
-            const btnLang = btn.getAttribute("data-lang");
-            const active = btnLang === safeLang;
-            btn.classList.toggle("active", active);
-            btn.classList.toggle("is-active-lang", active);
-            btn.setAttribute("aria-pressed", active ? "true" : "false");
-        });
-
-        console.log(`[i18n] Applied "${safeLang}" to ${updatedCount} elements.`);
-    }
-
-    window.setLang = applyLanguageNow;
-    window.applyTranslations = applyLanguageNow;
-    window.applyTranslationsExtended = function (lang) {
-        let saved = lang;
-        if (!saved) {
-            try {
-                saved = localStorage.getItem("siteLang");
-            } catch (e) {}
-        }
-        applyLanguageNow(saved || "hi");
-    };
-
-    // Event delegation: किसी भी .lang-btn क्लिक को सीधे पकड़ता है (भले ही हेडर बाद में लोड हो)
-    document.addEventListener("click", (ev) => {
-        const btn = ev.target.closest(".lang-btn");
-        if (!btn) return;
-        const lang = btn.getAttribute("data-lang");
-        if (lang) {
-            applyLanguageNow(lang);
-        }
-    });
-
-    // `#site-header` में हेडर आने पर सहेजी गई भाषा अपने-आप लागू करें
-    const headerHost = document.getElementById("site-header");
-    if (headerHost && typeof MutationObserver !== "undefined") {
-        const obs = new MutationObserver(() => {
-            let saved = "hi";
-            try {
-                saved = localStorage.getItem("siteLang") || "hi";
-            } catch (e) {}
-            applyLanguageNow(saved);
-        });
-        obs.observe(headerHost, { childList: true, subtree: true });
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-        let saved = "hi";
-        try {
-            saved = localStorage.getItem("siteLang") || "hi";
-        } catch (e) {}
-        applyLanguageNow(saved);
-        setTimeout(() => applyLanguageNow(saved), 250);
-    });
-})();
+        .map((item) => ({ ...item
