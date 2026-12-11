@@ -8,9 +8,141 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
-        input[type="text"] { width: 100%; padding: 15px; border-radius: 12px; border: 2px solid var(--border-light); font-size: clamp(16px, 3vw, 20px); font-weight: 600; outline: none; transition: 0.3s; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
-        input[type="text"]:focus { border-color: #9a3412; box-shadow: 0 0 8px rgba(154, 52, 18, 0.2); }
-        .sutra-desc p { margin-bottom: 8px; line-height: 1.6; }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid var(--border-light);
+            font-size: clamp(16px, 3vw, 20px);
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        input[type="text"]:focus {
+            border-color: #9a3412;
+            box-shadow: 0 0 0 4px rgba(154, 52, 18, 0.14);
+        }
+
+        .sutra-desc p {
+            margin-bottom: 8px;
+            line-height: 1.65;
+        }
+
+        .sg-builder-top-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed rgba(120, 53, 15, 0.22);
+        }
+
+        .sg-sutra-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #7c2d12;
+            background: rgba(154, 52, 18, 0.08);
+            padding: 5px 12px;
+            border-radius: 999px;
+        }
+
+        .sg-preset-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .sg-preset-label {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #5c4033;
+            margin-right: 4px;
+        }
+
+        .sg-preset-chip {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(120, 53, 15, 0.25);
+            background: rgba(255, 251, 235, 0.9);
+            color: #451a03;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .sg-preset-chip:hover {
+            background: #9a3412;
+            color: #ffffff;
+            border-color: #9a3412;
+            transform: translateY(-1px);
+        }
+
+        .sg-action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: stretch;
+            margin-top: 8px;
+        }
+
+        .sg-action-row .btn-generate {
+            flex: 1 1 220px;
+            margin-top: 0;
+        }
+
+        .sg-secondary-btn {
+            padding: 14px 18px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(120, 53, 15, 0.28);
+            background: #ffffff;
+            color: #451a03;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .sg-secondary-btn:hover {
+            background: #fef3c7;
+            border-color: #9a3412;
+            transform: translateY(-1px);
+        }
+
+        .sg-result-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .sg-copy-toast {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #15803d;
+            align-self: center;
+            min-height: 20px;
+        }
+
+        .result-box,
+        .sg-preset-chip,
+        .sg-secondary-btn {
+            transition: all 0.25s ease;
+        }
     </style>
 </head>
 <body>
@@ -21,14 +153,27 @@
 <div id="floating-sanskrit-container"></div>
 
 <section class="hero" style="position: relative; z-index: 10; margin-top: 10px; margin-bottom: 20px;">
-    <div class="ancient-hero" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); padding: 30px 40px; border-radius: 8px; display: inline-block; box-shadow: 0 4px 15px rgba(69, 26, 3, 0.1); border: 1px solid rgba(154, 52, 18, 0.2); border-top: 4px solid #78350f;">
-        <h1 data-i18n="hero_title" style="color: #4a2f1d; text-shadow: 0 1px 2px rgba(0,0,0,0.1); margin-bottom: 10px; font-weight: 800; font-size: clamp(2rem, 5vw, 3rem); font-family: 'Tiro Devanagari Sanskrit', serif;">शब्द निर्माण की प्रक्रिया</h1>
+    <div class="ancient-hero" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px); padding: 30px 40px; border-radius: 12px; display: inline-block; box-shadow: 0 8px 24px rgba(69, 26, 3, 0.1); border: 1px solid rgba(154, 52, 18, 0.22); border-top: 4px solid #78350f;">
+        <h1 data-i18n="hero_title" style="color: #4a2f1d; text-shadow: 0 1px 2px rgba(0,0,0,0.08); margin-bottom: 10px; font-weight: 800; font-size: clamp(2rem, 5vw, 3rem); font-family: 'Tiro Devanagari Sanskrit', serif;">शब्द निर्माण की प्रक्रिया</h1>
         <p data-i18n="hero_subtitle" style="color: #78350f; font-size: clamp(1.1rem, 2.5vw, 1.3rem); font-weight: 600;">अष्टाध्यायी के नियमों (१.१.१ - १.१.७५) के साथ शुद्ध रूप सिद्धि।</p>
     </div>
 </section>
 
 <div class="main-container" id="tool" style="position: relative; z-index: 10;">
     <div class="card premium-card">
+        <div class="sg-builder-top-meta">
+            <span class="sg-sutra-tag"><i class="fa-solid fa-book-open"></i> कृदन्त एवं पद-सिद्धि कार्यशाला</span>
+            <span style="font-size: 0.86rem; color: #78350f; font-weight: 600;">उपसर्ग + धातु + प्रत्यय संयोजन</span>
+        </div>
+
+        <div class="sg-preset-bar" aria-label="त्वरित उदाहरण">
+            <span class="sg-preset-label"><i class="fa-solid fa-wand-sparkles"></i> त्वरित उदाहरण:</span>
+            <button type="button" class="sg-preset-chip" onclick="applyBuilderPreset('प्र', 'कृ', 'ल्यप्')">प्र + कृ + ल्यप्</button>
+            <button type="button" class="sg-preset-chip" onclick="applyBuilderPreset('वि', 'ज्ञा', 'ल्यप्')">वि + ज्ञा + ल्यप्</button>
+            <button type="button" class="sg-preset-chip" onclick="applyBuilderPreset('', 'पठ्', 'तव्यत्')">पठ् + तव्यत्</button>
+            <button type="button" class="sg-preset-chip" onclick="applyBuilderPreset('', 'कृ', 'क्त्वा')">कृ + क्त्वा</button>
+        </div>
+
         <div class="input-grid">
             <div class="input-group">
                 <label class="label-upa" data-i18n="label_upa"><i class="fa-solid fa-puzzle-piece"></i> उपसर्ग</label>
@@ -36,14 +181,14 @@
                 <datalist id="upaList"></datalist>
                 <div class="suggestion-dropdown" id="upaSuggestions"></div>
             </div>
-            
+
             <div class="input-group">
                 <label class="label-dhatu" data-i18n="label_dhatu"><i class="fa-solid fa-seedling"></i> धातु (मूल)</label>
                 <input type="text" id="dhatu" class="sanskrit-text" list="dhatuList" data-i18n-placeholder="placeholder_dhatu" placeholder="उदा. कृ, पठ्, लिख्..." autocomplete="off">
                 <datalist id="dhatuList"></datalist>
                 <div class="suggestion-dropdown" id="dhatuSuggestions"></div>
             </div>
-            
+
             <div class="input-group">
                 <label class="label-prat" data-i18n="label_prat"><i class="fa-solid fa-link"></i> प्रत्यय</label>
                 <input type="text" id="pratyaya" class="sanskrit-text" list="pratList" data-i18n-placeholder="placeholder_prat" placeholder="उदा. तव्यत्, क्त्वा..." autocomplete="off">
@@ -52,11 +197,23 @@
             </div>
         </div>
 
-        <button class="btn-generate" onclick="generateKridanta()" data-i18n="generate_word">
-            <i class="fa-solid fa-bolt"></i> शब्द बनाओ!
-        </button>
+        <div class="sg-action-row">
+            <button type="button" class="btn-generate" onclick="generateKridanta()" data-i18n="generate_word">
+                <i class="fa-solid fa-bolt"></i> शब्द बनाओ!
+            </button>
+            <button type="button" class="sg-secondary-btn" onclick="resetBuilderInputs()" title="इनपुट साफ़ करें">
+                <i class="fa-solid fa-rotate-left"></i> रीसेट
+            </button>
+        </div>
 
         <div class="result-section" id="resultSection">
+            <div class="sg-result-toolbar">
+                <span id="sgCopyStatus" class="sg-copy-toast"></span>
+                <button type="button" class="sg-secondary-btn" style="padding: 8px 14px; font-size: 0.85rem;" onclick="copyGeneratedSanskritWord()">
+                    <i class="fa-regular fa-copy"></i> शब्द कॉपी करें
+                </button>
+            </div>
+
             <div class="result-box" onclick="togglePrakriya()">
                 <div class="result-text sanskrit-text" id="finalOutput"></div>
                 <div class="hint"><i class="fa-solid fa-hand-pointer"></i> <span data-i18n="result_hint">यह कैसे बना? (प्रक्रिया देखने के लिए टैप करें)</span></div>
@@ -64,8 +221,7 @@
 
             <div class="prakriya-box" id="prakriyaBox">
                 <div class="prakriya-title"><i class="fa-solid fa-list-check"></i> <span data-i18n="prakriya_title">पाणिनीय सिद्धि प्रक्रिया:</span></div>
-                <ul class="step-list sanskrit-text" id="prakriyaSteps">
-                    </ul>
+                <ul class="step-list sanskrit-text" id="prakriyaSteps"></ul>
             </div>
         </div>
     </div>
@@ -73,18 +229,17 @@
 
 <div id="searchModal" class="modal">
     <div class="modal-content">
-        <span class="close-btn" onclick="closeSearchModal()">&times;</span>
+        <span class="close-btn" onclick="closeSearchModal()" aria-label="बंद करें">&times;</span>
         <h2 style="color: var(--text-dark); margin-bottom: 5px;">
             <i class="fa-solid fa-magnifying-glass" style="color:#ec4899;"></i> <span data-i18n="search_title">उदाहरण खोजें</span>
         </h2>
         <p style="margin-bottom: 20px; font-size: 0.9em; color: var(--text-light);" data-i18n="search_placeholder">
             धातु, प्रत्यय या सूत्र संख्या से खोजें (उदा: 1.1.1)
         </p>
-        
+
         <input type="text" id="searchInput" class="sanskrit-text" placeholder="खोजें..." oninput="performSearch()" autocomplete="off">
-        
-        <div id="searchResults" class="search-results">
-            </div>
+
+        <div id="searchResults" class="search-results"></div>
     </div>
 </div>
 
@@ -95,6 +250,74 @@
 <script src="animations.js"></script>
 <script src="script.js"></script>
 <script src="enhanced_suggestions.js"></script>
+<script>
+    function applyBuilderPreset(upaVal, dhatuVal, pratVal) {
+        const upaEl = document.getElementById("upasarga");
+        const dhatuEl = document.getElementById("dhatu");
+        const pratEl = document.getElementById("pratyaya");
+
+        if (upaEl) upaEl.value = upaVal;
+        if (dhatuEl) dhatuEl.value = dhatuVal;
+        if (pratEl) pratEl.value = pratVal;
+
+        if (typeof generateKridanta === "function") {
+            generateKridanta();
+        }
+    }
+
+    function resetBuilderInputs() {
+        const upaEl = document.getElementById("upasarga");
+        const dhatuEl = document.getElementById("dhatu");
+        const pratEl = document.getElementById("pratyaya");
+        const finalEl = document.getElementById("finalOutput");
+        const stepsEl = document.getElementById("prakriyaSteps");
+        const resultSec = document.getElementById("resultSection");
+        const statusEl = document.getElementById("sgCopyStatus");
+
+        if (upaEl) upaEl.value = "";
+        if (dhatuEl) dhatuEl.value = "";
+        if (pratEl) pratEl.value = "";
+        if (finalEl) finalEl.textContent = "";
+        if (stepsEl) stepsEl.innerHTML = "";
+        if (resultSec) resultSec.style.display = "none";
+        if (statusEl) statusEl.textContent = "";
+    }
+
+    function copyGeneratedSanskritWord() {
+        const outputEl = document.getElementById("finalOutput");
+        const statusEl = document.getElementById("sgCopyStatus");
+        const text = (outputEl ? outputEl.textContent : "").trim();
+
+        if (!text) {
+            if (statusEl) statusEl.textContent = "पहले कोई शब्द बनाएं।";
+            return;
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                if (statusEl) statusEl.textContent = "कॉपी हो गया: " + text;
+            }).catch(() => {
+                fallbackCopyText(text, statusEl);
+            });
+        } else {
+            fallbackCopyText(text, statusEl);
+        }
+    }
+
+    function fallbackCopyText(text, statusEl) {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+            document.execCommand("copy");
+            if (statusEl) statusEl.textContent = "कॉपी हो गया: " + text;
+        } catch (e) {
+            if (statusEl) statusEl.textContent = "कॉपी नहीं हो सका।";
+        }
+        document.body.removeChild(temp);
+    }
+</script>
 
 </body>
 </html>
