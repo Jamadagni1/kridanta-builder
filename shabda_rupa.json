@@ -45,17 +45,17 @@
   ],
   "अकारान्त स्त्रीलिंग": [
     {
-      "word": "अकारान्त रूप (Template)",
-      "meaning": "स्त्रीलिंग अकारान्त सामान्य रूप",
+      "word": "अकारान्त स्त्रीलिंग रूप (Template)",
+      "meaning": "स्त्रीलिंग अकारान्त सामान्य रूप (टाप् प्रत्ययान्त रूप आकारान्त में जाते हैं)",
       "declension": [
-        { "vibhakti": "प्रथमा", "ekavachanam": "अः", "dvivachanam": "औ", "bahuvachanam": "आः" },
-        { "vibhakti": "द्वितीया", "ekavachanam": "अम्", "dvivachanam": "औ", "bahuvachanam": "आन्" },
-        { "vibhakti": "तृतीया", "ekavachanam": "एन", "dvivachanam": "आभ्याम्", "bahuvachanam": "ऐः" },
-        { "vibhakti": "चतुर्थी", "ekavachanam": "आय", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "पञ्चमी", "ekavachanam": "आद्, आत्", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "षष्ठी", "ekavachanam": "अस्य", "dvivachanam": "अयोः", "bahuvachanam": "आनाम्" },
-        { "vibhakti": "सप्तमी", "ekavachanam": "ए", "dvivachanam": "अयोः", "bahuvachanam": "एषु" },
-        { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे अ", "dvivachanam": "हे औ", "bahuvachanam": "हे आः" }
+        { "vibhakti": "प्रथमा", "ekavachanam": "अः / आ", "dvivachanam": "औ / ए", "bahuvachanam": "आः" },
+        { "vibhakti": "द्वितीया", "ekavachanam": "अम् / आम्", "dvivachanam": "औ / ए", "bahuvachanam": "आन् / आः" },
+        { "vibhakti": "तृतीया", "ekavachanam": "एण / अया", "dvivachanam": "आभ्याम्", "bahuvachanam": "ऐः / आभिः" },
+        { "vibhakti": "चतुर्थी", "ekavachanam": "आय / आयै", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः / आभ्यः" },
+        { "vibhakti": "पञ्चमी", "ekavachanam": "आत् / आयाः", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः / आभ्यः" },
+        { "vibhakti": "षष्ठी", "ekavachanam": "अस्य / आयाः", "dvivachanam": "अयोः / अयोः", "bahuvachanam": "आनाम्" },
+        { "vibhakti": "सप्तमी", "ekavachanam": "ए / आयाम्", "dvivachanam": "अयोः / अयोः", "bahuvachanam": "एषु / आसु" },
+        { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे अ / हे ए", "dvivachanam": "हे औ / हे ए", "bahuvachanam": "हे आः" }
       ]
     }
   ],
@@ -106,7 +106,7 @@
   "आकारान्त पुल्लिंग": [
     {
       "word": "विश्पला (Vishpala)",
-      "meaning": "विश्पला / A Vedic character",
+      "meaning": "विश्पला / A Vedic name",
       "declension": [
         { "vibhakti": "प्रथमा", "ekavachanam": "विश्पला", "dvivachanam": "विश्पले", "bahuvachanam": "विश्पलाः" },
         { "vibhakti": "द्वितीया", "ekavachanam": "विश्पलाम्", "dvivachanam": "विश्पले", "bahuvachanam": "विश्पलाः" },
@@ -116,6 +116,20 @@
         { "vibhakti": "षष्ठी", "ekavachanam": "विश्पलायाः", "dvivachanam": "विश्पलयोः", "bahuvachanam": "विश्पलानाम्" },
         { "vibhakti": "सप्तमी", "ekavachanam": "विश्पलायाम्", "dvivachanam": "विश्पलयोः", "bahuvachanam": "विश्पलासु" },
         { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे विश्पले", "dvivachanam": "हे विश्पले", "bahuvachanam": "हे विश्पलाः" }
+      ]
+    },
+    {
+      "word": "विश्वपा (Vishvapa)",
+      "meaning": "सबका रक्षक / Protector of all",
+      "declension": [
+        { "vibhakti": "प्रथमा", "ekavachanam": "विश्वपाः", "dvivachanam": "विश्वपौ", "bahuvachanam": "विश्वपाः" },
+        { "vibhakti": "द्वितीया", "ekavachanam": "विश्वपाम्", "dvivachanam": "विश्वपौ", "bahuvachanam": "विश्वपः" },
+        { "vibhakti": "तृतीया", "ekavachanam": "विश्वपा", "dvivachanam": "विश्वपाभ्याम्", "bahuvachanam": "विश्वपाभिः" },
+        { "vibhakti": "चतुर्थी", "ekavachanam": "विश्वपे", "dvivachanam": "विश्वपाभ्याम्", "bahuvachanam": "विश्वपाभ्यः" },
+        { "vibhakti": "पञ्चमी", "ekavachanam": "विश्वपः", "dvivachanam": "विश्वपाभ्याम्", "bahuvachanam": "विश्वपाभ्यः" },
+        { "vibhakti": "षष्ठी", "ekavachanam": "विश्वपः", "dvivachanam": "विश्वपोः", "bahuvachanam": "विश्वपाम्" },
+        { "vibhakti": "सप्तमी", "ekavachanam": "विश्वपि", "dvivachanam": "विश्वपोः", "bahuvachanam": "विश्वपासु" },
+        { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे विश्वपाः", "dvivachanam": "हे विश्वपौ", "bahuvachanam": "हे विश्वपाः" }
       ]
     }
   ],
@@ -165,17 +179,17 @@
   ],
   "आकारान्त नपुंसकलिंग": [
     {
-      "word": "आकारान्त रूप (Template)",
-      "meaning": "नपुंसकलिंग आकारान्त सामान्य रूप",
+      "word": "आकारान्त नपुंसक रूप (Template)",
+      "meaning": "संस्कृत में शुद्ध आकारान्त नपुंसकलिंग शब्द सामान्यतः नहीं पाए जाते; सर्वनाम/विशेषण रूप प्रसंगानुसार चलते हैं",
       "declension": [
-        { "vibhakti": "प्रथमा", "ekavachanam": "अः", "dvivachanam": "औ", "bahuvachanam": "आः" },
-        { "vibhakti": "द्वितीया", "ekavachanam": "अम्", "dvivachanam": "औ", "bahuvachanam": "आन्" },
-        { "vibhakti": "तृतीया", "ekavachanam": "एन", "dvivachanam": "आभ्याम्", "bahuvachanam": "ऐः" },
-        { "vibhakti": "चतुर्थी", "ekavachanam": "आय", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "पञ्चमी", "ekavachanam": "आद्, आत्", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "षष्ठी", "ekavachanam": "अस्य", "dvivachanam": "अयोः", "bahuvachanam": "आनाम्" },
-        { "vibhakti": "सप्तमी", "ekavachanam": "ए", "dvivachanam": "अयोः", "bahuvachanam": "एषु" },
-        { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे अ", "dvivachanam": "हे औ", "bahuvachanam": "हे आः" }
+        { "vibhakti": "प्रथमा", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "द्वितीया", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "तृतीया", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "चतुर्थी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "पञ्चमी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "षष्ठी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "सप्तमी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "सम्बोधनम्", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" }
       ]
     }
   ],
@@ -331,17 +345,17 @@
   ],
   "ईकारान्त नपुंसकलिंग": [
     {
-      "word": "ईकारान्त रूप (Template)",
-      "meaning": "नपुंसकलिंग ईकारान्त सामान्य रूप",
+      "word": "ईकारान्त नपुंसक रूप (Template)",
+      "meaning": "संस्कृत में शुद्ध ईकारान्त नपुंसकलिंग शब्द सामान्यतः नहीं पाए जाते",
       "declension": [
-        { "vibhakti": "प्रथमा", "ekavachanam": "अः", "dvivachanam": "औ", "bahuvachanam": "आः" },
-        { "vibhakti": "द्वितीया", "ekavachanam": "अम्", "dvivachanam": "औ", "bahuvachanam": "आन्" },
-        { "vibhakti": "तृतीया", "ekavachanam": "एन", "dvivachanam": "आभ्याम्", "bahuvachanam": "ऐः" },
-        { "vibhakti": "चतुर्थी", "ekavachanam": "आय", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "पञ्चमी", "ekavachanam": "आद्, आत्", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "षष्ठी", "ekavachanam": "अस्य", "dvivachanam": "अयोः", "bahuvachanam": "आनाम्" },
-        { "vibhakti": "सप्तमी", "ekavachanam": "ए", "dvivachanam": "अयोः", "bahuvachanam": "एषु" },
-        { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे अ", "dvivachanam": "हे औ", "bahuvachanam": "हे आः" }
+        { "vibhakti": "प्रथमा", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "द्वितीया", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "तृतीया", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "चतुर्थी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "पञ्चमी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "षष्ठी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "सप्तमी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "सम्बोधनम्", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" }
       ]
     }
   ],
@@ -398,7 +412,7 @@
       "declension": [
         { "vibhakti": "प्रथमा", "ekavachanam": "मधु", "dvivachanam": "मधुनी", "bahuvachanam": "मधूनि" },
         { "vibhakti": "द्वितीया", "ekavachanam": "मधु", "dvivachanam": "मधुनी", "bahuvachanam": "मधूनि" },
-        { "vibhakti": "तृतीया", "ekavachanam": "मथुना", "dvivachanam": "मधुभ्याम्", "bahuvachanam": "मधुभिः" },
+        { "vibhakti": "तृतीया", "ekavachanam": "मधुना", "dvivachanam": "मधुभ्याम्", "bahuvachanam": "मधुभिः" },
         { "vibhakti": "चतुर्थी", "ekavachanam": "मधुने", "dvivachanam": "मधुभ्याम्", "bahuvachanam": "मधुभ्यः" },
         { "vibhakti": "पञ्चमी", "ekavachanam": "मधुनः", "dvivachanam": "मधुभ्याम्", "bahuvachanam": "मधुभ्यः" },
         { "vibhakti": "षष्ठी", "ekavachanam": "मधुनः", "dvivachanam": "मधुनोः", "bahuvachanam": "मधूनाम्" },
@@ -409,17 +423,17 @@
   ],
   "ऊकारान्त पुल्लिंग": [
     {
-      "word": "ऊकारान्त रूप (Template)",
-      "meaning": "पुल्लिंग ऊकारान्त सामान्य रूप",
+      "word": "ऊकारान्त पुल्लिंग रूप (Template)",
+      "meaning": "पुल्लिंग ऊकारान्त सामान्य रूप (यथा खलपूः / वर्षभूः)",
       "declension": [
-        { "vibhakti": "प्रथमा", "ekavachanam": "अः", "dvivachanam": "औ", "bahuvachanam": "आः" },
-        { "vibhakti": "द्वितीया", "ekavachanam": "अम्", "dvivachanam": "औ", "bahuvachanam": "आन्" },
-        { "vibhakti": "तृतीया", "ekavachanam": "एन", "dvivachanam": "आभ्याम्", "bahuvachanam": "ऐः" },
-        { "vibhakti": "चतुर्थी", "ekavachanam": "आय", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "पञ्चमी", "ekavachanam": "आद्, आत्", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "षष्ठी", "ekavachanam": "अस्य", "dvivachanam": "अयोः", "bahuvachanam": "आनाम्" },
-        { "vibhakti": "सप्तमी", "ekavachanam": "ए", "dvivachanam": "अयोः", "bahuvachanam": "एषु" },
-        { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे अ", "dvivachanam": "हे औ", "bahuvachanam": "हे आः" }
+        { "vibhakti": "प्रथमा", "ekavachanam": "—ः", "dvivachanam": "—वौ", "bahuvachanam": "—वः" },
+        { "vibhakti": "द्वितीया", "ekavachanam": "—वम्", "dvivachanam": "—वौ", "bahuvachanam": "—वः" },
+        { "vibhakti": "तृतीया", "ekavachanam": "—वा", "dvivachanam": "—भ्याम्", "bahuvachanam": "—भिः" },
+        { "vibhakti": "चतुर्थी", "ekavachanam": "—वे", "dvivachanam": "—भ्याम्", "bahuvachanam": "—भ्यः" },
+        { "vibhakti": "पञ्चमी", "ekavachanam": "—वः", "dvivachanam": "—भ्याम्", "bahuvachanam": "—भ्यः" },
+        { "vibhakti": "षष्ठी", "ekavachanam": "—वः", "dvivachanam": "—्वोः", "bahuvachanam": "—ूनाम्" },
+        { "vibhakti": "सप्तमी", "ekavachanam": "—वि", "dvivachanam": "—्वोः", "bahuvachanam": "—षु" },
+        { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे —ः", "dvivachanam": "हे —वौ", "bahuvachanam": "हे —वः" }
       ]
     }
   ],
@@ -441,17 +455,17 @@
   ],
   "ऊकारान्त नपुंसकलिंग": [
     {
-      "word": "ऊकारान्त रूप (Template)",
-      "meaning": "नपुंसकलिंग ऊकारान्त सामान्य रूप",
+      "word": "ऊकारान्त नपुंसक रूप (Template)",
+      "meaning": "संस्कृत में शुद्ध ऊकारान्त नपुंसकलिंग शब्द सामान्यतः नहीं पाए जाते",
       "declension": [
-        { "vibhakti": "प्रथमा", "ekavachanam": "अः", "dvivachanam": "औ", "bahuvachanam": "आः" },
-        { "vibhakti": "द्वितीया", "ekavachanam": "अम्", "dvivachanam": "औ", "bahuvachanam": "आन्" },
-        { "vibhakti": "तृतीया", "ekavachanam": "एन", "dvivachanam": "आभ्याम्", "bahuvachanam": "ऐः" },
-        { "vibhakti": "चतुर्थी", "ekavachanam": "आय", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "पञ्चमी", "ekavachanam": "आद्, आत्", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "षष्ठी", "ekavachanam": "अस्य", "dvivachanam": "अयोः", "bahuvachanam": "आनाम्" },
-        { "vibhakti": "सप्तमी", "ekavachanam": "ए", "dvivachanam": "अयोः", "bahuvachanam": "एषु" },
-        { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे अ", "dvivachanam": "हे औ", "bahuvachanam": "हे आः" }
+        { "vibhakti": "प्रथमा", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "द्वितीया", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "तृतीया", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "चतुर्थी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "पञ्चमी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "षष्ठी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "सप्तमी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "सम्बोधनम्", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" }
       ]
     }
   ],
@@ -499,21 +513,35 @@
         { "vibhakti": "सप्तमी", "ekavachanam": "मातरि", "dvivachanam": "मात्रोः", "bahuvachanam": "मातृषु" },
         { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे मातः", "dvivachanam": "हे मातरौ", "bahuvachanam": "हे मातरः" }
       ]
+    },
+    {
+      "word": "स्वसृ (Svasri)",
+      "meaning": "बहन / Sister",
+      "declension": [
+        { "vibhakti": "प्रथमा", "ekavachanam": "स्वसा", "dvivachanam": "स्वसारौ", "bahuvachanam": "स्वसारः" },
+        { "vibhakti": "द्वितीया", "ekavachanam": "स्वसारम्", "dvivachanam": "स्वसारौ", "bahuvachanam": "स्वसॄः" },
+        { "vibhakti": "तृतीया", "ekavachanam": "स्वस्रा", "dvivachanam": "स्वसृभ्याम्", "bahuvachanam": "स्वसृभिः" },
+        { "vibhakti": "चतुर्थी", "ekavachanam": "स्वस्रे", "dvivachanam": "स्वसृभ्याम्", "bahuvachanam": "स्वसृभ्यः" },
+        { "vibhakti": "पञ्चमी", "ekavachanam": "स्वसुः", "dvivachanam": "स्वसृभ्याम्", "bahuvachanam": "स्वसृभ्यः" },
+        { "vibhakti": "षष्ठी", "ekavachanam": "स्वसुः", "dvivachanam": "स्वस्रोः", "bahuvachanam": "स्वसॄणाम्" },
+        { "vibhakti": "सप्तमी", "ekavachanam": "स्वसरि", "dvivachanam": "स्वस्रोः", "bahuvachanam": "स्वसृषु" },
+        { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे स्वसः", "dvivachanam": "हे स्वसारौ", "bahuvachanam": "हे स्वसारः" }
+      ]
     }
   ],
   "ऋकारान्त नपुंसकलिंग": [
     {
-      "word": "ऋकारान्त रूप (Template)",
-      "meaning": "नपुंसकलिंग ऋकारान्त सामान्य रूप",
+      "word": "ऋकारान्त नपुंसक रूप (Template)",
+      "meaning": "संस्कृत में शुद्ध ऋकारान्त नपुंसकलिंग शब्द सामान्यतः नहीं पाए जाते",
       "declension": [
-        { "vibhakti": "प्रथमा", "ekavachanam": "अः", "dvivachanam": "औ", "bahuvachanam": "आः" },
-        { "vibhakti": "द्वितीया", "ekavachanam": "अम्", "dvivachanam": "औ", "bahuvachanam": "आन्" },
-        { "vibhakti": "तृतीया", "ekavachanam": "एन", "dvivachanam": "आभ्याम्", "bahuvachanam": "ऐः" },
-        { "vibhakti": "चतुर्थी", "ekavachanam": "आय", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "पञ्चमी", "ekavachanam": "आद्, आत्", "dvivachanam": "आभ्याम्", "bahuvachanam": "एभ्यः" },
-        { "vibhakti": "षष्ठी", "ekavachanam": "अस्य", "dvivachanam": "अयोः", "bahuvachanam": "आनाम्" },
-        { "vibhakti": "सप्तमी", "ekavachanam": "ए", "dvivachanam": "अयोः", "bahuvachanam": "एषु" },
-        { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे अ", "dvivachanam": "हे औ", "bahuvachanam": "हे आः" }
+        { "vibhakti": "प्रथमा", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "द्वितीया", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "तृतीया", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "चतुर्थी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "पञ्चमी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "षष्ठी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "सप्तमी", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" },
+        { "vibhakti": "सम्बोधनम्", "ekavachanam": "—", "dvivachanam": "—", "bahuvachanam": "—" }
       ]
     }
   ],
@@ -576,6 +604,20 @@
         { "vibhakti": "षष्ठी", "ekavachanam": "जगतः", "dvivachanam": "जगतोः", "bahuvachanam": "जगताम्" },
         { "vibhakti": "सप्तमी", "ekavachanam": "जगति", "dvivachanam": "जगतोः", "bahuvachanam": "जगत्सु" },
         { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे जगत्, हे जगद्", "dvivachanam": "हे जगती", "bahuvachanam": "हे जगन्ति" }
+      ]
+    },
+    {
+      "word": "मनस् (Manas)",
+      "meaning": "मन / Mind",
+      "declension": [
+        { "vibhakti": "प्रथमा", "ekavachanam": "मनः", "dvivachanam": "मनसी", "bahuvachanam": "मनांसि" },
+        { "vibhakti": "द्वितीया", "ekavachanam": "मनः", "dvivachanam": "मनसी", "bahuvachanam": "मनांसि" },
+        { "vibhakti": "तृतीया", "ekavachanam": "मनसा", "dvivachanam": "मनोभ्याम्", "bahuvachanam": "मनोभिः" },
+        { "vibhakti": "चतुर्थी", "ekavachanam": "मनसे", "dvivachanam": "मनोभ्याम्", "bahuvachanam": "मनोभ्यः" },
+        { "vibhakti": "पञ्चमी", "ekavachanam": "मनसः", "dvivachanam": "मनोभ्याम्", "bahuvachanam": "मनोभ्यः" },
+        { "vibhakti": "षष्ठी", "ekavachanam": "मनसः", "dvivachanam": "मनसः / मनसोः", "bahuvachanam": "मनसाम्" },
+        { "vibhakti": "सप्तमी", "ekavachanam": "मनसि", "dvivachanam": "मनसोः", "bahuvachanam": "मनःसु" },
+        { "vibhakti": "सम्बोधनम्", "ekavachanam": "हे मनः", "dvivachanam": "हे मनसी", "bahuvachanam": "हे मनांसि" }
       ]
     }
   ]
