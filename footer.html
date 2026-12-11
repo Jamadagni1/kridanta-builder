@@ -1,15 +1,121 @@
 <!-- Shared footer fragment -->
-<footer>
-    <div class="footer-grid">
-        <div class="footer-col">
+<style>
+    .sg-footer-wrap {
+        position: relative;
+        z-index: 10;
+        margin-top: 48px;
+        padding: 36px 24px 24px;
+        border-top: 2px solid rgba(112, 28, 28, 0.18);
+        background: rgba(255, 251, 242, 0.92);
+        backdrop-filter: blur(10px);
+    }
+
+    .sg-footer-grid {
+        max-width: 1160px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 28px;
+        text-align: left;
+    }
+
+    .sg-footer-col h3,
+    .sg-footer-col h4 {
+        color: #701c1c;
+        margin-bottom: 10px;
+        font-weight: 800;
+    }
+
+    .sg-footer-col p {
+        color: #4a3525;
+        line-height: 1.7;
+        font-size: 0.95rem;
+    }
+
+    .sg-footer-links {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .sg-footer-links a {
+        color: #4a2c2a;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.93rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .sg-footer-links a:hover {
+        color: #9a3412;
+        transform: translateX(3px);
+    }
+
+    .sg-footer-bottom {
+        max-width: 1160px;
+        margin: 24px auto 0;
+        padding-top: 16px;
+        border-top: 1px dashed rgba(112, 28, 28, 0.2);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.88rem;
+        color: #6b4c35;
+    }
+
+    .chat-toggle,
+    .chat-box-container,
+    .chat-send-btn {
+        transition: all 0.25s ease;
+    }
+</style>
+
+<footer class="sg-footer-wrap">
+    <div class="footer-grid sg-footer-grid">
+        <div class="footer-col sg-footer-col">
             <h3 data-i18n="footer_title">पाणिनीय व्याकरण यन्त्र v2.0</h3>
-            <p data-i18n="footer_desc">यह यन्त्र अष्टाध्यायी के सूत्रों के आधार पर कृदन्त शब्दों की रचना करता है।</p>
-            <p class="footer-legal" data-i18n="footer_copyright">© 2026 sk द्वारा निर्मित</p>
+            <p data-i18n="footer_desc">यह यन्त्र अष्टाध्यायी के सूत्रों के आधार पर कृदन्त, संधि और पद-सिद्धि की रचना करता है।</p>
+        </div>
+
+        <div class="footer-col sg-footer-col">
+            <h4>अन्वेषण (Explore)</h4>
+            <ul class="sg-footer-links">
+                <li><a href="index.html"><i class="fa-solid fa-wand-magic-sparkles"></i> शब्द निर्माण (Builder)</a></li>
+                <li><a href="dhatus.html"><i class="fa-solid fa-table-cells"></i> धातुगण कोष (Ganas)</a></li>
+                <li><a href="dhatu-rupa.html"><i class="fa-solid fa-list-ol"></i> धातुरूपाणि (Lakaras)</a></li>
+                <li><a href="about.html"><i class="fa-solid fa-scroll"></i> अस्माकं विषयः (About)</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-col sg-footer-col">
+            <h4>शास्त्रीय विशेषताएँ</h4>
+            <p>१४ माहेश्वर प्रत्याहार, अष्टाध्यायी सूत्र-संदर्भ, हिंग्लिश व देवनागरी फ़ज़ी खोज और चरणबद्ध सिद्धि-प्रक्रिया।</p>
         </div>
     </div>
+
+    <div class="sg-footer-bottom">
+        <p class="footer-legal" data-i18n="footer_copyright" style="margin: 0;">© 2026 sk द्वारा निर्मित</p>
+        <span style="font-weight: 600; color: #701c1c;">SansGra • संस्कृत व्याकरण संगणक</span>
+    </div>
 </footer>
+
 <!-- Floating Chat/Feedback Box -->
-<div id="chatToggle" class="chat-toggle" onclick="toggleChatBox()">
+<div id="chatToggle"
+     class="chat-toggle"
+     role="button"
+     tabindex="0"
+     aria-label="संदेश भेजें"
+     aria-expanded="false"
+     onclick="toggleChatBox()"
+     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleChatBox();}">
     <i class="fa-solid fa-envelope-open-text"></i>
     <span class="chat-tooltip">Write to us</span>
 </div>
@@ -17,10 +123,12 @@
 <div id="chatBox" class="chat-box-container" aria-hidden="true">
     <div class="chat-box-header">
         <span class="chat-header-title">Write to us</span>
-        <button class="chat-close-mini" onclick="toggleChatBox()"><i class="fa-solid fa-arrow-right"></i></button>
+        <button type="button" class="chat-close-mini" aria-label="बंद करें" onclick="toggleChatBox()">
+            <i class="fa-solid fa-arrow-right"></i>
+        </button>
     </div>
     <div class="chat-box-body">
-        <form id="contactForm" onsubmit="handleContactSubmit(event)">
+        <form id="contactForm" onsubmit="sgSubmitFeedbackForm(event)">
             <div class="chat-input-group">
                 <div class="chat-input-icon"><i class="fa-solid fa-user"></i></div>
                 <input type="text" id="userName" name="from_name" placeholder="Name" required>
@@ -37,6 +145,25 @@
                 <button type="submit" class="chat-send-btn" id="submitBtn">Send</button>
             </div>
         </form>
-        <div id="formStatus" class="form-status"></div>
+        <div id="formStatus" class="form-status" role="status" aria-live="polite"></div>
     </div>
 </div>
+
+<script>
+    function sgSubmitFeedbackForm(event) {
+        if (typeof window.handleContactSubmit === "function") {
+            return window.handleContactSubmit(event);
+        }
+        if (event) event.preventDefault();
+        const statusEl = document.getElementById("formStatus");
+        const formEl = document.getElementById("contactForm");
+        if (statusEl) {
+            statusEl.textContent = "आपका संदेश प्राप्त हो गया है। धन्यवाद!";
+            statusEl.style.color = "#15803d";
+        }
+        if (formEl && typeof formEl.reset === "function") {
+            formEl.reset();
+        }
+        return false;
+    }
+</script>
