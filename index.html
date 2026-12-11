@@ -9,16 +9,154 @@
     <link rel="stylesheet" href="style.css">
     <style>
         /* टाइपिंग बॉक्स और UI सुधार */
-        input[type="text"] { 
-            width: 100%; padding: 15px; border-radius: 12px; 
-            border: 2px solid var(--border-light); 
-            font-size: clamp(16px, 3vw, 20px); font-weight: 600; 
-            outline: none; transition: 0.3s; 
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); 
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid var(--border-light);
+            font-size: clamp(16px, 3vw, 20px);
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
         }
-        input[type="text"]:focus { border-color: #9a3412; box-shadow: 0 0 8px rgba(154, 52, 18, 0.2); }
-        .sutra-desc p { margin-bottom: 8px; line-height: 1.6; }
-        .example-text { color: #4b5563; font-style: italic; border-top: 1px dashed #ddd; pt: 5px; }
+
+        input[type="text"]:focus {
+            border-color: #9a3412;
+            box-shadow: 0 0 0 4px rgba(154, 52, 18, 0.14);
+        }
+
+        .sutra-desc p {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .example-text {
+            color: #4b5563;
+            font-style: italic;
+            border-top: 1px dashed #ddd;
+            padding-top: 5px;
+        }
+
+        /* Hero Badge & Quick Search Chips */
+        .sg-home-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(112, 28, 28, 0.1);
+            border: 1px solid rgba(112, 28, 28, 0.28);
+            color: #701c1c;
+            font-weight: 700;
+            font-size: 0.86rem;
+            margin-bottom: 12px;
+        }
+
+        .hero-search-container {
+            position: relative;
+        }
+
+        .sg-search-clear-btn {
+            position: absolute;
+            right: 54px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(112, 28, 28, 0.1);
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            color: #701c1c;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease;
+        }
+
+        .sg-search-clear-btn:hover {
+            background: rgba(112, 28, 28, 0.2);
+        }
+
+        .sg-quick-search-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin: 14px auto 6px;
+            max-width: 780px;
+        }
+
+        .sg-quick-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #6b4c35;
+        }
+
+        .sg-quick-chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(112, 28, 28, 0.25);
+            background: rgba(255, 251, 240, 0.9);
+            color: #701c1c;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .sg-quick-chip:hover {
+            background: #701c1c;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        /* Granthas Filter Tabs */
+        .sg-granthas-filter {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin: 14px auto 22px;
+        }
+
+        .sg-grantha-tab {
+            padding: 6px 15px;
+            border-radius: 999px;
+            border: 1px solid rgba(112, 28, 28, 0.28);
+            background: rgba(255, 255, 255, 0.85);
+            color: #4a2c2a;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sg-grantha-tab.active,
+        .sg-grantha-tab:hover {
+            background: #701c1c;
+            color: #fef3c7;
+            border-color: #701c1c;
+        }
+
+        /* Subtle subtitle & open indicator on 3D books */
+        .sg-book-sub {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            opacity: 0.82;
+            margin-top: 6px;
+            letter-spacing: 0.03em;
+        }
+
+        .book-item.active .sg-book-sub::after {
+            content: " • प्रवेशः →";
+            font-weight: 800;
+        }
     </style>
 </head>
 <body>
@@ -27,21 +165,49 @@
     <!-- shared header placeholder (loaded dynamically) -->
     <div id="site-header"></div>
 
-<!-- small Sanskrit page title above the image removed per request -->
-
-<!-- hero removed as requested (pink heading) -->
-
-<!-- parchment image placed directly (no wrapping div); overlay text is a sibling positioned over it -->
-    <!-- New Central Search Hero (Ancient Aesthetic) -->
+    <!-- Central Search Hero (Ancient Aesthetic) -->
     <section class="central-hero">
-        <h1 class="hero-tagline" data-i18n="hero_tagline">॥ नमामि संस्कृत-मातरम् ॥</h1>
-        <div class="hero-search-container">
-            <input type="text" id="searchInput" class="hero-search-bar sanskrit-text" data-i18n-placeholder="hero_search_placeholder" placeholder="कृदन्तरूपम् अन्वेषय..." onkeydown="if(event.key==='Enter'){ performSearch(); }" oninput="performSearch()">
-            <button class="hero-search-btn" onclick="performSearch()"><i class="fa-solid fa-magnifying-glass"></i></button>
+        <div class="sg-home-badge">
+            <i class="fa-solid fa-om"></i> पाणिनीय अष्टाध्यायी संगणक यन्त्रम्
         </div>
+        <h1 class="hero-tagline" data-i18n="hero_tagline">॥ नमामि संस्कृत-मातरम् ॥</h1>
+
+        <div class="hero-search-container">
+            <input type="text"
+                   id="searchInput"
+                   class="hero-search-bar sanskrit-text"
+                   data-i18n-placeholder="hero_search_placeholder"
+                   placeholder="कृदन्तरूपम् अन्वेषय..."
+                   autocomplete="off"
+                   onkeydown="if(event.key==='Enter'){ performSearch(); }"
+                   oninput="handleHomeSearchInput()">
+            <button type="button"
+                    id="homeSearchClearBtn"
+                    class="sg-search-clear-btn"
+                    aria-label="खोज साफ़ करें"
+                    onclick="clearHomeSearch()">&times;</button>
+            <button type="button"
+                    class="hero-search-btn"
+                    aria-label="खोजें"
+                    onclick="performSearch()">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+        </div>
+
+        <div class="sg-quick-search-row" aria-label="त्वरित खोज">
+            <span class="sg-quick-label"><i class="fa-solid fa-bolt"></i> त्वरित खोज:</span>
+            <button type="button" class="sg-quick-chip sanskrit-text" onclick="triggerQuickHomeSearch('1.1.1')">1.1.1 (वृद्धि)</button>
+            <button type="button" class="sg-quick-chip sanskrit-text" onclick="triggerQuickHomeSearch('1.1.2')">1.1.2 (गुण)</button>
+            <button type="button" class="sg-quick-chip sanskrit-text" onclick="triggerQuickHomeSearch('भू')">भू</button>
+            <button type="button" class="sg-quick-chip sanskrit-text" onclick="triggerQuickHomeSearch('कृ')">कृ</button>
+            <button type="button" class="sg-quick-chip sanskrit-text" onclick="triggerQuickHomeSearch('तव्यत्')">तव्यत्</button>
+            <button type="button" class="sg-quick-chip sanskrit-text" onclick="triggerQuickHomeSearch('प्रत्येकम्')">प्रत्येकम्</button>
+        </div>
+
         <div id="searchResults" class="search-results" style="max-width:900px;margin:18px auto 0;">
             <!-- Inline search results will appear here when searching from the homepage -->
         </div>
+
         <p class="hero-subtext" data-i18n="hero_search_subtext">धातु, प्रत्यय या सूत्र संख्या से खोजें (उदा: 1.1.1)</p>
     </section>
 
@@ -49,9 +215,17 @@
     <div class="main-nav-container granthas-container" style="background: transparent; box-shadow: none; padding: 20px 0 40px; backdrop-filter: none;">
         <h2 class="section-title granthas-title" data-i18n="section_granthas">॥ ग्रन्थाः ॥</h2>
         <div class="section-divider"></div>
+
+        <div class="sg-granthas-filter" role="tablist" aria-label="ग्रन्थ श्रेणी">
+            <button type="button" class="sg-grantha-tab active" onclick="filterGranthas('all', this)">सर्वे ग्रन्थाः (11)</button>
+            <button type="button" class="sg-grantha-tab" onclick="filterGranthas('prakriya', this)">पद-प्रक्रिया</button>
+            <button type="button" class="sg-grantha-tab" onclick="filterGranthas('kosha', this)">कोष व रूपाणि</button>
+            <button type="button" class="sg-grantha-tab" onclick="filterGranthas('study', this)">अध्ययन व AI</button>
+        </div>
+
         <div class="book-nav" id="nav-menu">
             <!-- 1. Examples -->
-            <a href="search.html" class="book-item ancient-book" title="Examples">
+            <a href="search.html" class="book-item ancient-book" data-cat="kosha" title="Examples">
                 <div class="book-back"></div>
                 <div class="book-spine"></div>
                 <div class="book-pages"></div>
@@ -59,11 +233,12 @@
                     <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div><div class="corner corner-br"></div>
                     <span class="book-text sanskrit-text" data-i18n="book_examples">॥ उदाहरणम् ॥</span>
+                    <span class="sg-book-sub">Examples</span>
                 </div>
             </a>
 
             <!-- 2. Kridanta Book -->
-            <a href="kridanta.html" class="book-item ancient-book" title="Kridanta">
+            <a href="kridanta.html" class="book-item ancient-book" data-cat="prakriya" title="Kridanta">
                 <div class="book-back"></div>
                 <div class="book-spine"></div>
                 <div class="book-pages"></div>
@@ -71,11 +246,12 @@
                     <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div><div class="corner corner-br"></div>
                     <span class="book-text sanskrit-text" data-i18n="book_kridanta">॥ कृदन्तम् ॥</span>
+                    <span class="sg-book-sub">Kridanta</span>
                 </div>
             </a>
 
             <!-- 3. Tinnanta Book -->
-            <a href="tinnanta.html" class="book-item ancient-book" title="Tinnanta">
+            <a href="tinnanta.html" class="book-item ancient-book" data-cat="prakriya" title="Tinnanta">
                 <div class="book-back"></div>
                 <div class="book-spine"></div>
                 <div class="book-pages"></div>
@@ -83,11 +259,12 @@
                     <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div><div class="corner corner-br"></div>
                     <span class="book-text sanskrit-text" data-i18n="book_tinnanta">॥ तिङन्तम् ॥</span>
+                    <span class="sg-book-sub">Tinnanta</span>
                 </div>
             </a>
 
             <!-- 4. Taddhitanta Book -->
-            <a href="taddhitanta.html" class="book-item ancient-book" title="Taddhitanta">
+            <a href="taddhitanta.html" class="book-item ancient-book" data-cat="prakriya" title="Taddhitanta">
                 <div class="book-back"></div>
                 <div class="book-spine"></div>
                 <div class="book-pages"></div>
@@ -95,11 +272,12 @@
                     <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div><div class="corner corner-br"></div>
                     <span class="book-text sanskrit-text" data-i18n="book_taddhitanta">॥ तद्धितान्तम् ॥</span>
+                    <span class="sg-book-sub">Taddhitanta</span>
                 </div>
             </a>
 
             <!-- 5. Subanta Book -->
-            <a href="subanta.html" class="book-item ancient-book" title="Subanta">
+            <a href="subanta.html" class="book-item ancient-book" data-cat="prakriya" title="Subanta">
                 <div class="book-back"></div>
                 <div class="book-spine"></div>
                 <div class="book-pages"></div>
@@ -107,11 +285,12 @@
                     <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div><div class="corner corner-br"></div>
                     <span class="book-text sanskrit-text" data-i18n="book_subanta">॥ सुबन्तम् ॥</span>
+                    <span class="sg-book-sub">Subanta</span>
                 </div>
             </a>
 
-            <!-- 3. Sutras -->
-            <a href="sutras.html" class="book-item ancient-book" title="Sutras">
+            <!-- 6. Sutras -->
+            <a href="sutras.html" class="book-item ancient-book" data-cat="kosha" title="Sutras">
                 <div class="book-back"></div>
                 <div class="book-spine"></div>
                 <div class="book-pages"></div>
@@ -119,11 +298,12 @@
                     <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div><div class="corner corner-br"></div>
                     <span class="book-text sanskrit-text" data-i18n="book_sutras">॥ सूत्राणि ॥</span>
+                    <span class="sg-book-sub">Sutras</span>
                 </div>
             </a>
 
-            <!-- 4. Dhatus -->
-            <a href="dhatus.html" class="book-item ancient-book" title="Dhatus">
+            <!-- 7. Dhatus -->
+            <a href="dhatus.html" class="book-item ancient-book" data-cat="kosha" title="Dhatus">
                 <div class="book-back"></div>
                 <div class="book-spine"></div>
                 <div class="book-pages"></div>
@@ -131,11 +311,12 @@
                     <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div><div class="corner corner-br"></div>
                     <span class="book-text sanskrit-text" data-i18n="book_dhatus">॥ धातवः ॥</span>
+                    <span class="sg-book-sub">Dhatus</span>
                 </div>
             </a>
 
-            <!-- 5. Shabda Rupa -->
-            <a href="shabda_rupa.html" class="book-item ancient-book" title="Shabda Rupa">
+            <!-- 8. Shabda Rupa -->
+            <a href="shabda_rupa.html" class="book-item ancient-book" data-cat="kosha" title="Shabda Rupa">
                 <div class="book-back"></div>
                 <div class="book-spine"></div>
                 <div class="book-pages"></div>
@@ -143,11 +324,12 @@
                     <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div><div class="corner corner-br"></div>
                     <span class="book-text sanskrit-text" data-i18n="book_shabda">॥ शब्दरूपाणि ॥</span>
+                    <span class="sg-book-sub">Shabda Rupa</span>
                 </div>
             </a>
 
-            <!-- 6. Dhatu Rupa -->
-            <a href="dhatu_rupa.html" class="book-item ancient-book" title="Dhatu Rupa">
+            <!-- 9. Dhatu Rupa -->
+            <a href="dhatu_rupa.html" class="book-item ancient-book" data-cat="kosha" title="Dhatu Rupa">
                 <div class="book-back"></div>
                 <div class="book-spine"></div>
                 <div class="book-pages"></div>
@@ -155,11 +337,12 @@
                     <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div><div class="corner corner-br"></div>
                     <span class="book-text sanskrit-text" data-i18n="book_dhatu_rupa">॥ धातुरूपाणि ॥</span>
+                    <span class="sg-book-sub">Dhatu Rupa</span>
                 </div>
             </a>
 
             <!-- 10. Q&A AI Book -->
-            <a href="qna.html" class="book-item ancient-book" title="Q&A AI">
+            <a href="qna.html" class="book-item ancient-book" data-cat="study" title="Q&A AI">
                 <div class="book-back"></div>
                 <div class="book-spine"></div>
                 <div class="book-pages"></div>
@@ -167,11 +350,12 @@
                     <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div><div class="corner corner-br"></div>
                     <span class="book-text sanskrit-text" data-i18n="book_qna">॥ प्रश्नोत्तरी AI ॥</span>
+                    <span class="sg-book-sub">Q&amp;A AI</span>
                 </div>
             </a>
 
             <!-- 11. Learn Sanskrit Book -->
-            <a href="learn.html" class="book-item ancient-book" title="Learn Sanskrit">
+            <a href="learn.html" class="book-item ancient-book" data-cat="study" title="Learn Sanskrit">
                 <div class="book-back"></div>
                 <div class="book-spine"></div>
                 <div class="book-pages"></div>
@@ -179,44 +363,105 @@
                     <div class="corner corner-tl"></div><div class="corner corner-tr"></div>
                     <div class="corner corner-bl"></div><div class="corner corner-br"></div>
                     <span class="book-text sanskrit-text" data-i18n="book_learn">॥ संस्कृत-शिक्षा ॥</span>
+                    <span class="sg-book-sub">Learn Sanskrit</span>
                 </div>
             </a>
-
         </div>
     </div>
-    <!-- sutra dropdown removed in favor of a dedicated sutras.html page to avoid content displacement -->
-
-<!-- search modal moved to shared header fragment -->
 
     <!-- shared footer placeholder (loaded dynamically) -->
     <div id="site-footer"></div>
 
-<script src="ashtadhyayi_engine.js"></script>
-<script src="animations.js"></script>
-<script src="script.js"></script>
-<script>
-    // Make each book selectable: clicking brings it forward and reveals text clearly.
-    document.addEventListener('DOMContentLoaded', () => {
-        const books = Array.from(document.querySelectorAll('.book-item'));
-        books.forEach(b => {
-            b.addEventListener('click', (ev) => {
-                const isActive = b.classList.contains('active');
-                if (!isActive) {
-                    // Prevent navigation on first click/tap to allow 3D activation animation
-                    ev.preventDefault();
-                    books.forEach(x => x.classList.remove('active'));
-                    b.classList.add('active');
-                    // ensure visible on small screens
-                    b.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                }
-                // If already active, allow normal navigation to href link!
-            });
-            // keyboard accessibility
-            b.setAttribute('tabindex', '0');
-            b.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); b.click(); } });
-        });
-    });
-</script>
+    <script src="ashtadhyayi_engine.js"></script>
+    <script src="animations.js"></script>
+    <script src="script.js"></script>
+    <script>
+        function handleHomeSearchInput() {
+            const inp = document.getElementById("searchInput");
+            const clearBtn = document.getElementById("homeSearchClearBtn");
+            if (clearBtn) {
+                clearBtn.style.display = inp && inp.value.trim().length > 0 ? "flex" : "none";
+            }
+            if (typeof performSearch === "function") {
+                performSearch();
+            }
+        }
 
+        function triggerQuickHomeSearch(term) {
+            const inp = document.getElementById("searchInput");
+            if (!inp) return;
+            inp.value = term;
+            inp.focus();
+            handleHomeSearchInput();
+        }
+
+        function clearHomeSearch() {
+            const inp = document.getElementById("searchInput");
+            const res = document.getElementById("searchResults");
+            const clearBtn = document.getElementById("homeSearchClearBtn");
+            if (inp) {
+                inp.value = "";
+                inp.focus();
+            }
+            if (res) {
+                res.innerHTML = "";
+            }
+            if (clearBtn) {
+                clearBtn.style.display = "none";
+            }
+        }
+
+        function filterGranthas(category, btnEl) {
+            document.querySelectorAll(".sg-grantha-tab").forEach((t) => t.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+
+            document.querySelectorAll("#nav-menu .book-item").forEach((book) => {
+                const cat = book.dataset.cat || "all";
+                if (category === "all" || cat === category) {
+                    book.style.display = "";
+                } else {
+                    book.style.display = "none";
+                    book.classList.remove("active");
+                }
+            });
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            const books = Array.from(document.querySelectorAll(".book-item"));
+            const isTouchDevice = () =>
+                "ontouchstart" in window || navigator.maxTouchPoints > 0 || window.innerWidth < 768;
+
+            books.forEach((b) => {
+                b.addEventListener("click", (ev) => {
+                    if (isTouchDevice() && !b.classList.contains("active")) {
+                        ev.preventDefault();
+                        books.forEach((x) => x.classList.remove("active"));
+                        b.classList.add("active");
+                        b.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                    }
+                });
+
+                b.setAttribute("tabindex", "0");
+                b.addEventListener("keydown", (ev) => {
+                    if (ev.key === "Enter" || ev.key === " ") {
+                        ev.preventDefault();
+                        window.location.href = b.getAttribute("href");
+                    }
+                });
+            });
+
+            document.addEventListener("click", (ev) => {
+                if (!ev.target.closest(".book-item")) {
+                    books.forEach((x) => x.classList.remove("active"));
+                }
+            });
+
+            document.addEventListener("keydown", (ev) => {
+                if (ev.key === "Escape") {
+                    books.forEach((x) => x.classList.remove("active"));
+                }
+            });
+        });
+    </script>
 </body>
 </html>
