@@ -3,14 +3,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sanskrit Magic Builder | Ashtadhyayi Engine</title>
+    <title>कृदन्त प्रक्रिया | Kridanta Builder - SansGra</title>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
-        input[type="text"] { width: 100%; padding: 15px; border-radius: 12px; border: 2px solid var(--border-light); font-size: clamp(16px, 3vw, 20px); font-weight: 600; outline: none; transition: 0.3s; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
-        input[type="text"]:focus { border-color: #9a3412; box-shadow: 0 0 8px rgba(154, 52, 18, 0.2); }
-        .sutra-desc p { margin-bottom: 8px; line-height: 1.6; }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid var(--border-light);
+            font-size: clamp(16px, 3vw, 20px);
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        input[type="text"]:focus {
+            border-color: #9a3412;
+            box-shadow: 0 0 0 4px rgba(154, 52, 18, 0.14);
+        }
+
+        .sutra-desc p {
+            margin-bottom: 8px;
+            line-height: 1.65;
+        }
+
+        .kr-header-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: rgba(154, 52, 18, 0.1);
+            border: 1px solid rgba(154, 52, 18, 0.26);
+            color: #7c2d12;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .kr-preset-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px dashed rgba(120, 53, 15, 0.2);
+        }
+
+        .kr-preset-label {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: #5c4033;
+        }
+
+        .kr-chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(120, 53, 15, 0.26);
+            background: rgba(255, 251, 235, 0.92);
+            color: #451a03;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .kr-chip:hover {
+            background: #9a3412;
+            color: #ffffff;
+            border-color: #9a3412;
+            transform: translateY(-1px);
+        }
+
+        .kr-prat-quick {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .kr-prat-mini {
+            padding: 3px 9px;
+            border-radius: 8px;
+            border: 1px solid rgba(112, 28, 28, 0.22);
+            background: #fff8ee;
+            color: #701c1c;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .kr-prat-mini:hover {
+            background: #701c1c;
+            color: #ffffff;
+        }
+
+        .kr-action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: stretch;
+            margin-top: 10px;
+        }
+
+        .kr-action-row .btn-generate {
+            flex: 1 1 220px;
+            margin-top: 0;
+        }
+
+        .kr-sec-btn {
+            padding: 13px 18px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(120, 53, 15, 0.28);
+            background: #ffffff;
+            color: #451a03;
+            font-weight: 700;
+            font-size: 0.94rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .kr-sec-btn:hover {
+            background: #fef3c7;
+            border-color: #9a3412;
+            transform: translateY(-1px);
+        }
+
+        .kr-result-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .kr-copy-msg {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #15803d;
+        }
     </style>
 </head>
 <body>
@@ -21,51 +162,84 @@
 <div id="floating-sanskrit-container"></div>
 
 <section class="hero" style="position: relative; z-index: 10; margin-top: 10px; margin-bottom: 20px;">
-    <div class="ancient-hero" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); padding: 30px 40px; border-radius: 8px; display: inline-block; box-shadow: 0 4px 15px rgba(69, 26, 3, 0.1); border: 1px solid rgba(154, 52, 18, 0.2); border-top: 4px solid #78350f;">
-        <h1 data-i18n="hero_title" style="color: #4a2f1d; text-shadow: 0 1px 2px rgba(0,0,0,0.1); margin-bottom: 10px; font-weight: 800; font-size: clamp(2rem, 5vw, 3rem); font-family: 'Tiro Devanagari Sanskrit', serif;">कृदन्त प्रक्रिया</h1>
+    <div class="ancient-hero" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px); padding: 28px 38px; border-radius: 12px; display: inline-block; box-shadow: 0 8px 24px rgba(69, 26, 3, 0.1); border: 1px solid rgba(154, 52, 18, 0.22); border-top: 4px solid #78350f;">
+        <div class="kr-header-pill">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> धातु + कृत्-प्रत्यय = कृदन्त पदम्
+        </div>
+        <h1 data-i18n="hero_title" style="color: #4a2f1d; text-shadow: 0 1px 2px rgba(0,0,0,0.08); margin-bottom: 10px; font-weight: 800; font-size: clamp(2rem, 5vw, 3rem); font-family: 'Tiro Devanagari Sanskrit', serif;">कृदन्त प्रक्रिया</h1>
         <p data-i18n="hero_subtitle" style="color: #78350f; font-size: clamp(1.1rem, 2.5vw, 1.3rem); font-weight: 600;">अष्टाध्यायी के नियमों (१.१.१ - १.१.७५) के साथ शुद्ध रूप सिद्धि।</p>
     </div>
 </section>
 
 <div class="main-container" id="tool" style="position: relative; z-index: 10;">
     <div class="card premium-card">
-        <div class="input-grid">
-                        <div class="input-group">
-                                <label class="label-upa" data-i18n="label_upa"><i class="fa-solid fa-puzzle-piece"></i> उपसर्ग</label>
-                                <div class="field-wrap">
-                                    <input type="text" id="upasarga" class="sanskrit-text" list="upaList" data-i18n-placeholder="placeholder_upa" placeholder="चुनें या टाइप करें..." autocomplete="off">
-                                    <ul class="dropdown" id="dd-upasarga"></ul>
-                                </div>
-                                <datalist id="upaList"></datalist>
-                                <div class="suggestion-dropdown" id="upaSuggestions"></div>
-                        </div>
-            
-                        <div class="input-group">
-                                <label class="label-dhatu" data-i18n="label_dhatu"><i class="fa-solid fa-seedling"></i> धातु (मूल)</label>
-                                <div class="field-wrap">
-                                    <input type="text" id="dhatu" class="sanskrit-text" list="dhatuList" data-i18n-placeholder="placeholder_dhatu" placeholder="उदा. कृ, पठ्, लिख्..." autocomplete="off">
-                                    <ul class="dropdown" id="dd-dhatu"></ul>
-                                </div>
-                                <datalist id="dhatuList"></datalist>
-                                <div class="suggestion-dropdown" id="dhatuSuggestions"></div>
-                        </div>
-            
-                        <div class="input-group">
-                                <label class="label-prat" data-i18n="label_prat"><i class="fa-solid fa-link"></i> प्रत्यय</label>
-                                <div class="field-wrap">
-                                    <input type="text" id="pratyaya" class="sanskrit-text" list="pratList" data-i18n-placeholder="placeholder_prat" placeholder="उदा. तव्यत्, क्त्वा..." autocomplete="off">
-                                    <ul class="dropdown" id="dd-pratyaya"></ul>
-                                </div>
-                                <datalist id="pratList"></datalist>
-                                <div class="suggestion-dropdown" id="pratSuggestions"></div>
-                        </div>
+        <div class="kr-preset-bar" aria-label="त्वरित कृदन्त उदाहरण">
+            <span class="kr-preset-label"><i class="fa-solid fa-bolt"></i> त्वरित कृदन्त प्रयोग:</span>
+            <button type="button" class="kr-chip sanskrit-text" onclick="applyKridantaPreset('प्र', 'कृ', 'ल्यप्')">प्र + कृ + ल्यप्</button>
+            <button type="button" class="kr-chip sanskrit-text" onclick="applyKridantaPreset('', 'पठ्', 'तव्यत्')">पठ् + तव्यत्</button>
+            <button type="button" class="kr-chip sanskrit-text" onclick="applyKridantaPreset('', 'भू', 'अनीयर्')">भू + अनीयर्</button>
+            <button type="button" class="kr-chip sanskrit-text" onclick="applyKridantaPreset('', 'कृ', 'ण्वुल्')">कृ + ण्वुल्</button>
+            <button type="button" class="kr-chip sanskrit-text" onclick="applyKridantaPreset('', 'गम्', 'क्त्वा')">गम् + क्त्वा</button>
         </div>
 
-        <button class="btn-generate" onclick="generateKridanta()" data-i18n="generate_word">
-            <i class="fa-solid fa-bolt"></i> शब्द बनाओ!
-        </button>
+        <div class="input-grid">
+            <div class="input-group">
+                <label class="label-upa" for="upasarga" data-i18n="label_upa"><i class="fa-solid fa-puzzle-piece"></i> उपसर्ग</label>
+                <div class="field-wrap">
+                    <input type="text" id="upasarga" class="sanskrit-text" list="upaList" data-i18n-placeholder="placeholder_upa" placeholder="चुनें या टाइप करें..." autocomplete="off">
+                    <ul class="dropdown" id="dd-upasarga"></ul>
+                </div>
+                <datalist id="upaList"></datalist>
+                <div class="suggestion-dropdown" id="upaSuggestions"></div>
+            </div>
+
+            <div class="input-group">
+                <label class="label-dhatu" for="dhatu" data-i18n="label_dhatu"><i class="fa-solid fa-seedling"></i> धातु (मूल)</label>
+                <div class="field-wrap">
+                    <input type="text" id="dhatu" class="sanskrit-text" list="dhatuList" data-i18n-placeholder="placeholder_dhatu" placeholder="उदा. कृ, पठ्, लिख्..." autocomplete="off">
+                    <ul class="dropdown" id="dd-dhatu"></ul>
+                </div>
+                <datalist id="dhatuList"></datalist>
+                <div class="suggestion-dropdown" id="dhatuSuggestions"></div>
+            </div>
+
+            <div class="input-group">
+                <label class="label-prat" for="pratyaya" data-i18n="label_prat"><i class="fa-solid fa-link"></i> प्रत्यय</label>
+                <div class="field-wrap">
+                    <input type="text" id="pratyaya" class="sanskrit-text" list="pratList" data-i18n-placeholder="placeholder_prat" placeholder="उदा. तव्यत्, क्त्वा..." autocomplete="off">
+                    <ul class="dropdown" id="dd-pratyaya"></ul>
+                </div>
+                <datalist id="pratList"></datalist>
+                <div class="suggestion-dropdown" id="pratSuggestions"></div>
+                <div class="kr-prat-quick" aria-label="प्रमुख कृत् प्रत्यय">
+                    <button type="button" class="kr-prat-mini sanskrit-text" onclick="pickKridantaPratyaya('तव्यत्')">तव्यत्</button>
+                    <button type="button" class="kr-prat-mini sanskrit-text" onclick="pickKridantaPratyaya('अनीयर्')">अनीयर्</button>
+                    <button type="button" class="kr-prat-mini sanskrit-text" onclick="pickKridantaPratyaya('क्त्वा')">क्त्वा</button>
+                    <button type="button" class="kr-prat-mini sanskrit-text" onclick="pickKridantaPratyaya('ल्यप्')">ल्यप्</button>
+                    <button type="button" class="kr-prat-mini sanskrit-text" onclick="pickKridantaPratyaya('तुमुन्')">तुमुन्</button>
+                    <button type="button" class="kr-prat-mini sanskrit-text" onclick="pickKridantaPratyaya('क्त')">क्त</button>
+                    <button type="button" class="kr-prat-mini sanskrit-text" onclick="pickKridantaPratyaya('ण्वुल्')">ण्वुल्</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="kr-action-row">
+            <button type="button" class="btn-generate" onclick="generateKridanta()" data-i18n="generate_word">
+                <i class="fa-solid fa-bolt"></i> शब्द बनाओ!
+            </button>
+            <button type="button" class="kr-sec-btn" onclick="resetKridantaForm()">
+                <i class="fa-solid fa-rotate-left"></i> रीसेट
+            </button>
+        </div>
 
         <div class="result-section" id="resultSection">
+            <div class="kr-result-bar">
+                <span id="krCopyStatus" class="kr-copy-msg" role="status" aria-live="polite"></span>
+                <button type="button" class="kr-sec-btn" style="padding: 8px 14px; font-size: 0.85rem;" onclick="copyKridantaOutput()">
+                    <i class="fa-regular fa-copy"></i> रूप कॉपी करें
+                </button>
+            </div>
+
             <div class="result-box" onclick="togglePrakriya()">
                 <div class="result-text sanskrit-text" id="finalOutput"></div>
                 <div class="hint"><i class="fa-solid fa-hand-pointer"></i> <span data-i18n="result_hint">यह कैसे बना? (प्रक्रिया देखने के लिए टैप करें)</span></div>
@@ -73,8 +247,7 @@
 
             <div class="prakriya-box" id="prakriyaBox">
                 <div class="prakriya-title"><i class="fa-solid fa-list-check"></i> <span data-i18n="prakriya_title">पाणिनीय सिद्धि प्रक्रिया:</span></div>
-                <ul class="step-list sanskrit-text" id="prakriyaSteps">
-                    </ul>
+                <ul class="step-list sanskrit-text" id="prakriyaSteps"></ul>
             </div>
         </div>
     </div>
@@ -82,18 +255,17 @@
 
 <div id="searchModal" class="modal">
     <div class="modal-content">
-        <span class="close-btn" onclick="closeSearchModal()">&times;</span>
+        <span class="close-btn" onclick="closeSearchModal()" aria-label="बंद करें">&times;</span>
         <h2 style="color: var(--text-dark); margin-bottom: 5px;">
             <i class="fa-solid fa-magnifying-glass" style="color:#ec4899;"></i> <span data-i18n="search_title">उदाहरण खोजें</span>
         </h2>
         <p style="margin-bottom: 20px; font-size: 0.9em; color: var(--text-light);" data-i18n="search_placeholder">
             धातु, प्रत्यय या सूत्र संख्या से खोजें (उदा: 1.1.1)
         </p>
-        
+
         <input type="text" id="searchInput" class="sanskrit-text" placeholder="खोजें..." oninput="performSearch()" autocomplete="off">
-        
-        <div id="searchResults" class="search-results">
-            </div>
+
+        <div id="searchResults" class="search-results"></div>
     </div>
 </div>
 
@@ -103,98 +275,234 @@
 <script src="ashtadhyayi_engine.js"></script>
 <script src="animations.js"></script>
 <script src="script.js"></script>
+<script src="enhanced_suggestions.js"></script>
 <script>
-// Ensure kridanta inputs show suggestion/examples dropdown on focus/click (same behavior as builder)
-document.addEventListener('DOMContentLoaded', function() {
-    function showSuggestionsWhenReady(input, type, dd) {
-        const tryShow = () => {
-            if (typeof sanskritDatabase !== 'undefined' && sanskritDatabase) {
-                handleInput(input, type, dd);
-                return;
-            }
-            // Poll for up to 3s
-            const deadline = Date.now() + 3000;
-            const poll = setInterval(() => {
-                if (typeof sanskritDatabase !== 'undefined' && sanskritDatabase) {
-                    clearInterval(poll);
-                    handleInput(input, type, dd);
-                } else if (Date.now() > deadline) {
-                    clearInterval(poll);
-                    // Fallback: try to fetch examples.json and show a simple list
-                    fetch('examples.json').then(r => r.json()).then(j => {
-                        const items = (j && j.examples) ? j.examples.slice(0,10) : [];
-                        // split comma-separated example strings into separate suggestion items
-                        let parts = [];
-                        items.forEach(it => {
-                            const ex = it.ex || '';
-                            ex.split(/[,;]+/) .map(s => s.trim()).filter(Boolean).forEach(p => parts.push(p));
-                        });
-                        const html = parts.map(p => `<div class="suggestion-item" data-val="${p.replace(/"/g,'\"')}" >${p}</div>`).join('');
-                        if (dd) {
-                            dd.innerHTML = html || '<div class="no-suggestions">कोई परिणाम नहीं मिला</div>';
-                            dd.classList.add('show');
-                            // attach mousedown handlers
-                            dd.querySelectorAll('.suggestion-item').forEach(el => el.addEventListener('mousedown', (ev) => { ev.preventDefault(); const v = el.getAttribute('data-val'); document.getElementById(input.id).value = v; closeAllSuggestions(); }));
-                        }
-                    }).catch(() => {
-                        if (dd) { dd.innerHTML = '<div class="no-suggestions">डेटाबेस लोड हो रहा है...</div>'; dd.classList.add('show'); }
-                    });
-                }
-            }, 120);
-        };
-        // start the attempt immediately
-        tryShow();
+    function applyKridantaPreset(upa, dhatu, prat) {
+        const upaEl = document.getElementById("upasarga");
+        const dhatuEl = document.getElementById("dhatu");
+        const pratEl = document.getElementById("pratyaya");
+        if (upaEl) upaEl.value = upa;
+        if (dhatuEl) dhatuEl.value = dhatu;
+        if (pratEl) pratEl.value = prat;
+        if (typeof generateKridanta === "function") {
+            generateKridanta();
+        }
     }
 
-    ['upasarga','dhatu','pratyaya'].forEach(id => {
-        const input = document.getElementById(id);
-        if (!input) return;
-        const type = detectInputTypeFromId(input.id) || (id==='upasarga'?'upasarga':'');
-        const dd = ensureSuggestionDropdownForInput(input, type);
-        // wire new dropdown element if present
-        const dropdownEl = document.getElementById('dd-' + id) || null;
-        const renderList = (items) => {
-            if (!dropdownEl) return;
-            if (!items || items.length === 0) { dropdownEl.innerHTML = '<li class="no-results">कोई परिणाम नहीं मिला</li>'; dropdownEl.classList.add('open'); return; }
-            dropdownEl.innerHTML = items.map(it => `<li class="dropdown-item" data-val='${(it.key||it.id||it.ex||'').replace(/'/g,"\\'") }'>${(it.label||it.id||it.key||it.ex||'')}</li>`).join('');
-            dropdownEl.classList.add('open');
-            // attach selection on mousedown so it fires before input blur
-            dropdownEl.querySelectorAll('.dropdown-item').forEach(li => li.addEventListener('mousedown', (ev) => {
-                ev.preventDefault(); // prevent focus change
-                const v = ev.currentTarget.getAttribute('data-val'); input.value = v; input.focus(); dropdownEl.classList.remove('open'); closeAllSuggestions();
-            }));
-        };
+    function pickKridantaPratyaya(prat) {
+        const pratEl = document.getElementById("pratyaya");
+        if (pratEl) {
+            pratEl.value = prat;
+            pratEl.focus();
+        }
+    }
 
-        const getItems = () => {
-            if (typeof sanskritDatabase !== 'undefined' && sanskritDatabase) {
-                if (type === 'upasarga') return (sanskritDatabase.upasargas||[]).slice(0,12);
-                if (type === 'dhatu') return Object.entries(sanskritDatabase.dhatus||{}).slice(0,12).map(([k,v])=>({ key:k, label:v.label||'' }));
-                if (type === 'pratyaya') return Object.entries(pratyayaDB||{}).slice(0,12).map(([k,v])=>({ key:k, label: v.real||'' }));
-                return [];
+    function resetKridantaForm() {
+        ["upasarga", "dhatu", "pratyaya"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+        });
+        const finalEl = document.getElementById("finalOutput");
+        const stepsEl = document.getElementById("prakriyaSteps");
+        const resultSec = document.getElementById("resultSection");
+        const copyStatus = document.getElementById("krCopyStatus");
+
+        if (finalEl) finalEl.textContent = "";
+        if (stepsEl) stepsEl.innerHTML = "";
+        if (resultSec) resultSec.style.display = "none";
+        if (copyStatus) copyStatus.textContent = "";
+    }
+
+    function copyKridantaOutput() {
+        const finalEl = document.getElementById("finalOutput");
+        const statusEl = document.getElementById("krCopyStatus");
+        const text = (finalEl ? finalEl.textContent : "").trim();
+
+        if (!text) {
+            if (statusEl) statusEl.textContent = "पहले कृदन्त रूप बनाएं।";
+            return;
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => {
+                if (statusEl) statusEl.textContent = "कॉपी हो गया: " + text;
+            }).catch(() => {});
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        function escapeAttr(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function showFallbackExamples(input, dd) {
+            if (!dd) return;
+            fetch("examples.json")
+                .then((r) => r.json())
+                .then((j) => {
+                    const items = j && j.examples ? j.examples.slice(0, 12) : [];
+                    const parts = [];
+                    items.forEach((it) => {
+                        const ex = it.ex || "";
+                        ex.split(/[,;]+/)
+                            .map((s) => s.trim())
+                            .filter(Boolean)
+                            .forEach((p) => parts.push(p));
+                    });
+                    const uniqueParts = [...new Set(parts)].slice(0, 20);
+                    dd.innerHTML =
+                        uniqueParts
+                            .map((p) => `<div class="suggestion-item" data-val="${escapeAttr(p)}">${escapeAttr(p)}</div>`)
+                            .join("") || '<div class="no-suggestions">कोई परिणाम नहीं मिला</div>';
+                    dd.classList.add("show");
+                    dd.querySelectorAll(".suggestion-item").forEach((el) => {
+                        el.addEventListener("mousedown", (ev) => {
+                            ev.preventDefault();
+                            input.value = el.getAttribute("data-val") || "";
+                            dd.classList.remove("show");
+                        });
+                    });
+                })
+                .catch(() => {
+                    dd.innerHTML = '<div class="no-suggestions">डेटाबेस लोड हो रहा है...</div>';
+                    dd.classList.add("show");
+                });
+        }
+
+        function getFullItemsForType(type) {
+            if (typeof sanskritDatabase !== "undefined" && sanskritDatabase) {
+                if (type === "upasarga") {
+                    return (sanskritDatabase.upasargas || []).filter((u) => u && u.id);
+                }
+                if (type === "dhatu") {
+                    return Object.entries(sanskritDatabase.dhatus || {}).map(([k, v]) => ({
+                        key: k,
+                        label: (v && v.label) || k
+                    }));
+                }
+            }
+            if (type === "pratyaya" && typeof pratyayaDB !== "undefined" && pratyayaDB) {
+                return Object.entries(pratyayaDB).map(([k, v]) => ({
+                    key: k,
+                    label: `${k}${v && v.real ? " (" + v.real + ")" : ""}`
+                }));
             }
             return null;
-        };
+        }
 
-        input.addEventListener('focus', () => {
-            const items = getItems();
-            if (items) renderList(items);
-            else showSuggestionsWhenReady(input, type, dd);
+        ["upasarga", "dhatu", "pratyaya"].forEach((id) => {
+            const input = document.getElementById(id);
+            if (!input) return;
+
+            const type =
+                typeof detectInputTypeFromId === "function"
+                    ? detectInputTypeFromId(input.id) || id
+                    : id;
+
+            const suggestionDiv =
+                typeof ensureSuggestionDropdownForInput === "function"
+                    ? ensureSuggestionDropdownForInput(input, type)
+                    : document.getElementById(
+                          id === "upasarga" ? "upaSuggestions" : id === "dhatu" ? "dhatuSuggestions" : "pratSuggestions"
+                      );
+
+            const dropdownEl = document.getElementById("dd-" + id);
+
+            const closeBoth = () => {
+                if (dropdownEl) dropdownEl.classList.remove("open");
+                if (suggestionDiv) suggestionDiv.classList.remove("show");
+                if (typeof closeAllSuggestions === "function") closeAllSuggestions();
+            };
+
+            const renderDropdownList = (items) => {
+                if (!dropdownEl) return;
+                if (suggestionDiv) suggestionDiv.classList.remove("show");
+
+                if (!items || items.length === 0) {
+                    dropdownEl.innerHTML = '<li class="no-results">कोई परिणाम नहीं मिला</li>';
+                    dropdownEl.classList.add("open");
+                    return;
+                }
+
+                dropdownEl.innerHTML = items
+                    .slice(0, 15)
+                    .map((it) => {
+                        const val = it.key || it.id || it.ex || "";
+                        const lbl = it.label || it.id || it.key || it.ex || "";
+                        return `<li class="dropdown-item" data-val="${escapeAttr(val)}">${escapeAttr(lbl)}</li>`;
+                    })
+                    .join("");
+                dropdownEl.classList.add("open");
+
+                dropdownEl.querySelectorAll(".dropdown-item").forEach((li) => {
+                    li.addEventListener("mousedown", (ev) => {
+                        ev.preventDefault();
+                        input.value = ev.currentTarget.getAttribute("data-val") || "";
+                        input.focus();
+                        closeBoth();
+                    });
+                });
+            };
+
+            input.addEventListener("focus", () => {
+                const allItems = getFullItemsForType(type);
+                if (allItems && allItems.length) {
+                    renderDropdownList(allItems);
+                } else if (typeof handleInput === "function" && typeof sanskritDatabase !== "undefined" && sanskritDatabase) {
+                    handleInput(input, type, suggestionDiv);
+                } else {
+                    showFallbackExamples(input, suggestionDiv);
+                }
+            });
+
+            input.addEventListener("input", () => {
+                const q = input.value.trim();
+                const allItems = getFullItemsForType(type);
+
+                if (!allItems) {
+                    showFallbackExamples(input, suggestionDiv);
+                    return;
+                }
+
+                if (!q) {
+                    renderDropdownList(allItems);
+                    return;
+                }
+
+                if (typeof getEnhancedSuggestions === "function") {
+                    const enhanced = getEnhancedSuggestions(q, type);
+                    renderDropdownList(enhanced);
+                    return;
+                }
+
+                const qLower = q.toLowerCase();
+                const filtered = allItems.filter((it) =>
+                    `${it.key || it.id || ""} ${it.label || it.ex || ""}`.toLowerCase().includes(qLower)
+                );
+                renderDropdownList(filtered);
+            });
+
+            input.addEventListener("keydown", (ev) => {
+                if (ev.key === "Enter") {
+                    closeBoth();
+                    if (typeof generateKridanta === "function") {
+                        generateKridanta();
+                    }
+                } else if (ev.key === "Escape") {
+                    closeBoth();
+                }
+            });
+
+            input.addEventListener("blur", () => {
+                setTimeout(closeBoth, 160);
+            });
         });
-
-        input.addEventListener('input', () => {
-            const q = input.value.trim();
-            let items = getItems();
-            if (!items) { showSuggestionsWhenReady(input, type, dd); return; }
-            if (q === '') renderList(items);
-            else {
-                const filtered = items.filter(it => ((it.key||it.id||'') + ' ' + (it.label||it.ex||'')).toLowerCase().includes(q.toLowerCase()));
-                renderList(filtered);
-            }
-        });
-
-        input.addEventListener('blur', () => { setTimeout(()=>{ const el = document.getElementById('dd-' + id); if (el) el.classList.remove('open'); }, 150); });
     });
-});
 </script>
 
 </body>
