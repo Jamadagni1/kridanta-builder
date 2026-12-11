@@ -8,17 +8,46 @@
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
+    .sg-sutra-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sg-sutra-stat-card {
+      background: rgba(254, 243, 199, 0.36);
+      border: 1px solid rgba(154, 52, 18, 0.22);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .sg-sutra-stat-val {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #701c1c;
+      line-height: 1.2;
+    }
+
+    .sg-sutra-stat-lbl {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #5c4033;
+      margin-top: 2px;
+    }
+
     .sg-sutra-toolbar {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-bottom: 12px;
       padding: 12px 14px;
       border-radius: 12px;
       border: 1px solid var(--border-light);
-      background: rgba(254, 243, 199, 0.32);
+      background: rgba(254, 243, 199, 0.25);
     }
 
     .sg-sutra-search {
@@ -51,6 +80,50 @@
       border-radius: 8px !important;
     }
 
+    .sg-chapter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .sg-ch-pill {
+      padding: 6px 12px !important;
+      font-size: 0.82rem !important;
+      border-radius: 999px !important;
+      background: #fff8ee !important;
+      color: #5c2d16 !important;
+      border: 1px solid rgba(112, 28, 28, 0.24) !important;
+    }
+
+    .sg-ch-pill.active,
+    .sg-ch-pill:hover {
+      background: #701c1c !important;
+      color: #fcd34d !important;
+      border-color: #701c1c !important;
+    }
+
+    .sg-pratyahara-note {
+      margin-top: 8px;
+      font-size: 0.9rem;
+      color: #78350f;
+      font-weight: 600;
+    }
+
+    body.dark .sg-sutra-stat-card {
+      background: rgba(252, 211, 77, 0.06);
+      border-color: rgba(252, 211, 77, 0.22);
+    }
+
+    body.dark .sg-sutra-stat-val {
+      color: #fcd34d;
+    }
+
+    body.dark .sg-sutra-stat-lbl,
+    body.dark .sg-pratyahara-note {
+      color: #e7e5e4;
+    }
+
     body.dark .sg-sutra-toolbar {
       background: rgba(255, 255, 255, 0.03);
     }
@@ -75,11 +148,26 @@
 
   <main class="container full-width" style="position: relative; z-index: 10;">
     <section class="sutras-page">
-      <div class="sutra-hero-row" style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+      <div class="sutra-hero-row" style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
         <button type="button" class="menu-mini-btn" aria-label="मेनू" onclick="toggleMiniMenu(event)" style="background:none;border:none;font-size:20px;cursor:pointer;">☰</button>
         <h1 data-i18n="sutras_heading" style="margin:0;">Sutras</h1>
       </div>
       <p data-i18n="sutras_intro">Select a sutra group to view the sutras. This page loads sutras from the site's data and is translated based on the header language buttons.</p>
+
+      <div class="sg-sutra-stats" aria-label="अष्टाध्यायी सारांश">
+        <div class="sg-sutra-stat-card">
+          <div class="sg-sutra-stat-val">१४</div>
+          <div class="sg-sutra-stat-lbl">माहेश्वर सूत्राणि</div>
+        </div>
+        <div class="sg-sutra-stat-card">
+          <div class="sg-sutra-stat-val">८ (३२ पादाः)</div>
+          <div class="sg-sutra-stat-lbl">अष्टाध्यायी अध्यायाः</div>
+        </div>
+        <div class="sg-sutra-stat-card">
+          <div class="sg-sutra-stat-val" id="sgLoadedSutraCount">—</div>
+          <div class="sg-sutra-stat-lbl">उपलब्ध सूत्राणि (JSON)</div>
+        </div>
+      </div>
 
       <div class="sg-sutra-toolbar">
         <input type="search"
@@ -94,6 +182,19 @@
         </div>
       </div>
 
+      <div class="sg-chapter-pills" role="tablist" aria-label="अध्याय फ़िल्टर">
+        <button type="button" class="sg-ch-pill active" onclick="filterByChapter('all', this)">सभी</button>
+        <button type="button" class="sg-ch-pill" onclick="filterByChapter('prat', this)">प्रत्याहार (१४)</button>
+        <button type="button" class="sg-ch-pill" onclick="filterByChapter('1', this)">अध्याय १</button>
+        <button type="button" class="sg-ch-pill" onclick="filterByChapter('2', this)">अध्याय २</button>
+        <button type="button" class="sg-ch-pill" onclick="filterByChapter('3', this)">अध्याय ३</button>
+        <button type="button" class="sg-ch-pill" onclick="filterByChapter('4', this)">अध्याय ४</button>
+        <button type="button" class="sg-ch-pill" onclick="filterByChapter('5', this)">अध्याय ५</button>
+        <button type="button" class="sg-ch-pill" onclick="filterByChapter('6', this)">अध्याय ६</button>
+        <button type="button" class="sg-ch-pill" onclick="filterByChapter('7', this)">अध्याय ७</button>
+        <button type="button" class="sg-ch-pill" onclick="filterByChapter('8', this)">अध्याय ८</button>
+      </div>
+
       <div id="sutraList" class="sutra-list">
         <!-- sutra groups will be rendered here -->
       </div>
@@ -103,18 +204,24 @@
   <div id="site-footer"></div>
 
   <script>
-    function renderSutrasIfAvailable() {
+    let activeChapterFilter = "all";
+
+    function renderSutrasIfAvailable(forceRender) {
+      const container = document.getElementById("sutraList");
+      if (!container) return;
+      if (!forceRender && container.dataset.rendered === "1") return;
+
       if (window.sutrasData) {
         renderSutras(window.sutrasData);
       } else {
         fetch("sutras.json")
           .then((r) => (r.ok ? r.json() : Promise.reject(new Error("Failed to fetch sutras.json"))))
-          .then((data) => renderSutras(data))
+          .then((data) => {
+            window.sutrasData = data;
+            renderSutras(data);
+          })
           .catch(() => {
-            const el = document.getElementById("sutraList");
-            if (el) {
-              el.innerHTML = '<p data-i18n="sutras_error">Could not load sutras.</p>';
-            }
+            container.innerHTML = '<p data-i18n="sutras_error">Could not load sutras.</p>';
           });
       }
     }
@@ -123,9 +230,17 @@
       const container = document.getElementById("sutraList");
       if (!container) return;
       container.querySelectorAll(":scope > .sutra-card").forEach((card) => {
+        if (card.style.display === "none") return;
         card.classList.toggle("active", shouldOpen);
         card.querySelector(":scope > .sutra-card-header")?.setAttribute("aria-expanded", shouldOpen ? "true" : "false");
       });
+    }
+
+    function filterByChapter(chKey, btnEl) {
+      activeChapterFilter = chKey;
+      document.querySelectorAll(".sg-chapter-pills .sg-ch-pill").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      filterSutrasPage();
     }
 
     function filterSutrasPage() {
@@ -137,6 +252,14 @@
       const topCards = Array.from(container.querySelectorAll(":scope > .sutra-card"));
 
       topCards.forEach((topCard) => {
+        const chTag = topCard.dataset.chapter || "";
+        const chapterOk = activeChapterFilter === "all" || activeChapterFilter === chTag;
+
+        if (!chapterOk) {
+          topCard.style.display = "none";
+          return;
+        }
+
         if (!q) {
           topCard.style.display = "";
           topCard.querySelectorAll(".sutra-card, .sutra-item").forEach((sub) => {
@@ -176,9 +299,16 @@
       container.innerHTML = "";
 
       const adhyayaNames = [
-        "प्रथमोध्यायः", "द्वितीयोध्यायः", "तृतीयोध्यायः", "चतुर्थोध्यायः",
-        "पञ्चमोध्यायः", "षष्ठोध्यायः", "सप्तमोध्यायः", "अष्टमोध्यायः"
+        "प्रथमोध्यायः (संज्ञा व परिभाषा)",
+        "द्वितीयोध्यायः (समास व कारक)",
+        "तृतीयोध्यायः (कृत् व लकार)",
+        "चतुर्थोध्यायः (स्त्री व तद्धित)",
+        "पञ्चमोध्यायः (तद्धित व समासान्त)",
+        "षष्ठोध्यायः (सन्धि, अङ्ग व स्वर)",
+        "सप्तमोध्यायः (अङ्ग कार्य व सुप्/तिङ्)",
+        "अष्टमोध्यायः (त्रिपादी व संहिता/णत्व/षत्व)"
       ];
+
       const padahNames = [
         "प्रथमः पादः", "द्वितीयः पादः", "तृतीयः पादः", "चतुर्थः पादः"
       ];
@@ -194,12 +324,25 @@
         });
       }
 
+      const uniqueById = new Map();
+      allSutras.forEach((s) => {
+        if (!s) return;
+        const key = s.id ? String(s.id) : `anon_${uniqueById.size}`;
+        if (!uniqueById.has(key)) uniqueById.set(key, s);
+      });
+      const dedupedSutras = Array.from(uniqueById.values());
+
+      const countEl = document.getElementById("sgLoadedSutraCount");
+      if (countEl) {
+        countEl.textContent = String(dedupedSutras.length);
+      }
+
       const hierarchy = {};
       for (let i = 1; i <= 8; i++) {
         hierarchy[i] = { 1: [], 2: [], 3: [], 4: [] };
       }
 
-      allSutras.forEach((s) => {
+      dedupedSutras.forEach((s) => {
         if (!s || !s.id) return;
         const parts = String(s.id).split(".");
         if (parts.length === 3) {
@@ -212,24 +355,26 @@
       });
 
       const pratyaharaSutras = [
-        { name: "अइउण् (अ, इ, उ, ण्)", desc: "अइउण् इति प्रथमं माहेश्वरसूत्रम्। अत्र 'अ', 'इ', 'उ' इति त्रयः स्वराः सन्ति, 'ण्' इत्संज्ञकः अस्ति। अनेन 'अण्' प्रत्याहारः सिद्ध्यति।" },
-        { name: "ऋऌक् (ऋ, ऌ, क्)", desc: "ऋऌक् इति द्वितीयं सूत्रम्। अत्र 'ऋ', 'ऌ' इति द्वौ स्वरौ, 'क्' इत्संज्ञकः। अनेन 'अक्', 'इक्', 'उक्' इत्यादयः प्रत्याहाराः सिद्ध्यन्ति।" },
-        { name: "एओङ् (ए, ओ, ङ्)", desc: "एओङ् इति तृतीयं सूत्रम्। अत्र 'ए', 'ओ' इति संयुक्तस्वरौ, 'ङ्' इत्संज्ञकः। अनेन 'एङ्' प्रत्याहारः सिद्ध्यति।" },
-        { name: "ऐऔच् (ऐ, औ, च्)", desc: "ऐऔच् इति चतुर्थं सूत्रम्। अत्र 'ऐ', 'औ' इति स्वरौ, 'च्' इत्संज्ञकः। अनेन 'अच्', 'इच्', 'एच्', 'ऐच्' प्रत्याहाराः सिद्ध्यन्ति।" },
-        { name: "हयवरट् (ह, य, व, र, ट्)", desc: "हयवरट् इति पञ्चमं सूत्रम्। अत्र 'ह', 'य', 'व', 'र' इति व्यञ्जनानि, 'ट्' इत्संज्ञकः।" },
-        { name: "लण् (ल, ण्)", desc: "लण् इति षष्ठं सूत्रम्। अत्र 'ल' कारः, 'ण्' इत्संज्ञकः। 'हयवरट्' तथा 'लण्' इत्यनयोः मेलनेन 'यण्' प्रत्याहारः सिद्ध्यति।" },
-        { name: "ञमङणनम् (ञ, म, ङ, ण, न, म्)", desc: "ञमङणनम् इति सप्तमं सूत्रम्। अत्र वर्गाणां पञ्चमाक्षराणि (अनुनासिकाः) सन्ति, 'म्' इत्संज्ञकः।" },
-        { name: "झभञ् (झ, भ, ञ्)", desc: "झभञ् इति अष्टमं सूत्रम्। अत्र वर्गाणां चतुर्थाक्षरे 'झ', 'भ' स्तः, 'ञ्' इत्संज्ञकः। अनेन 'यञ्' प्रत्याहारः सिद्ध्यति।" },
-        { name: "घढधष् (घ, ढ, ध, ष्)", desc: "घढधष् इति नवमं सूत्रम्। अत्र वर्गाणां चतुर्थाक्षराणि 'घ', 'ढ', 'ध' सन्ति, 'ष्' इत्संज्ञकः।" },
-        { name: "जबगडदश् (ज, ब, ग, ड, द, श्)", desc: "जबगडदश् इति दशमं सूत्रम्। अत्र वर्गाणां तृतीयाक्षराणि 'ज', 'ब', 'ग', 'ड', 'द' सन्ति, 'श्' इत्संज्ञकः। अनेन 'जश्' प्रत्याहारः।" },
-        { name: "खफछठथचटतव् (ख, फ, छ, ठ, थ, च, ट, त, व्)", desc: "खफछठथचटतव् इति एकादशं सूत्रम्। अत्र वर्गाणां द्वितीयाक्षराणि तथा प्रथमाक्षराणि सन्ति, 'व्' इत्संज्ञकः।" },
-        { name: "कपय् (क, प, य्)", desc: "कपय् इति द्वादशं सूत्रम्। अत्र 'क', 'प' इति प्रथमाक्षरे, 'य्' इत्संज्ञकः। अनेन 'खय्', 'चय्', 'मय्' प्रत्याहाराः।" },
-        { name: "शषसर् (श, ष, स, र्)", desc: "शषसर् इति त्रयोदशं सूत्रम्। अत्र 'श', 'ष', 'स' इति ऊष्मवर्णाः, 'र्' इत्संज्ञकः। अनेन 'झर्', 'खर्', 'शर्' प्रत्याहाराः।" },
-        { name: "हल् (ह, ल्)", desc: "हल् इति चतुर्दशं सूत्रम्। अत्र 'ह' कारः, 'ल्' इत्संज्ञकः। अनेन 'हल्' प्रत्याहारेण सर्वाणि व्यञ्जनानि संगृहीतानि भवन्ति।" }
+        { name: "अइउण् (अ, इ, उ, ण्)", desc: "प्रथमं माहेश्वरसूत्रम्। अत्र अ, इ, उ स्वराः, ण् इत्संज्ञकः। प्रमुख प्रत्याहारः: अण् (अ, इ, उ)।" },
+        { name: "ऋऌक् (ऋ, ऌ, क्)", desc: "द्वितीयं सूत्रम्। अत्र ऋ, ऌ स्वरौ, क् इत्संज्ञकः। प्रमुख प्रत्याहाराः: अक्, इक्, उक्।" },
+        { name: "एओङ् (ए, ओ, ङ्)", desc: "तृतीयं सूत्रम्। अत्र ए, ओ संयुक्तस्वरौ, ङ् इत्संज्ञकः। प्रमुख प्रत्याहारः: एङ् (ए, ओ)।" },
+        { name: "ऐऔच् (ऐ, औ, च्)", desc: "चतुर्थं सूत्रम्। अत्र ऐ, औ स्वरौ, च् इत्संज्ञकः। प्रमुख प्रत्याहाराः: एच्, ऐच्, अच् (सर्वे स्वराः)।" },
+        { name: "हयवरट् (ह, य, व, र, ट्)", desc: "पञ्चमं सूत्रम्। अत्र ह, य, व, र व्यञ्जनानि, ट् इत्संज्ञकः।" },
+        { name: "लण् (ल, ण्)", desc: "षष्ठं सूत्रम्। अत्र ल कारः, ण् इत्संज्ञकः। हयवरट् + लण् मिलित्वा 'यण्' (य, व, र, ल) प्रत्याहारः।" },
+        { name: "ञमङणनम् (ञ, म, ङ, ण, न, म्)", desc: "सप्तमं सूत्रम्। अत्र वर्गाणां पञ्चमाक्षराणि (अनुनासिकाः), म् इत्संज्ञकः। प्रमुख प्रत्याहाराः: ञम्, अम्।" },
+        { name: "झभञ् (झ, भ, ञ्)", desc: "अष्टमं सूत्रम्। अत्र झ, भ वर्णौ, ञ् इत्संज्ञकः। प्रमुख प्रत्याहारः: यञ्।" },
+        { name: "घढधष् (घ, ढ, ध, ष्)", desc: "नवमं सूत्रम्। अत्र घ, ढ, ध वर्णौ, ष् इत्संज्ञकः। प्रमुख प्रत्याहाराः: झष्, भष्।" },
+        { name: "जबगडदश् (ज, ब, ग, ड, द, श्)", desc: "दशमं सूत्रम्। अत्र ज, ब, ग, ड, द तृतीयवर्णाः, श् इत्संज्ञकः। प्रमुख प्रत्याहारः: जश्।" },
+        { name: "खफछठथचटतव् (ख, फ, छ, ठ, थ, च, ट, त, व्)", desc: "एकादशं सूत्रम्। अत्र द्वितीय-प्रथम वर्णाः, व् इत्संज्ञकः।" },
+        { name: "कपय् (क, प, य्)", desc: "द्वादशं सूत्रम्। अत्र क, प वर्णौ, य् इत्संज्ञकः। प्रमुख प्रत्याहाराः: खय्, चय्, मय्।" },
+        { name: "शषसर् (श, ष, स, र्)", desc: "त्रयोदशं सूत्रम्। अत्र श, ष, स ऊष्मवर्णाः, र् इत्संज्ञकः। प्रमुख प्रत्याहाराः: झर्, खर्, शर्।" },
+        { name: "हल् (ह, ल्)", desc: "चतुर्दशं सूत्रम्। अत्र ह कारः, ल् इत्संज्ञकः। 'हल्' प्रत्याहारेण सर्वाणि व्यञ्जनानि गृह्यन्ते।" }
       ];
 
       const pratCard = document.createElement("div");
       pratCard.className = "sutra-card";
+      pratCard.dataset.chapter = "prat";
+
       const pratHeader = document.createElement("div");
       pratHeader.className = "sutra-card-header sanskrit-text";
       pratHeader.innerHTML =
@@ -252,6 +397,12 @@
         sutraItem.appendChild(sDesc);
         pratDesc.appendChild(sutraItem);
       });
+
+      const noteDiv = document.createElement("div");
+      noteDiv.className = "sg-pratyahara-note sanskrit-text";
+      noteDiv.textContent = "मुख्य प्रत्याहार संकेत: अच् = स्वराः | हल् = व्यञ्जनानि | यण् = य, व, र, ल | जश् = ज, ब, ग, ड, द | खर् = ख, फ, छ, ठ, थ, च, ट, त, श, ष, स।";
+      pratDesc.appendChild(noteDiv);
+
       pratCard.appendChild(pratHeader);
       pratCard.appendChild(pratDesc);
       container.appendChild(pratCard);
@@ -259,6 +410,8 @@
       for (let a = 1; a <= 8; a++) {
         const adhyayaCard = document.createElement("div");
         adhyayaCard.className = "sutra-card";
+        adhyayaCard.dataset.chapter = String(a);
+
         const aHeader = document.createElement("div");
         aHeader.className = "sutra-card-header sanskrit-text";
         aHeader.textContent = adhyayaNames[a - 1];
@@ -311,6 +464,8 @@
         container.appendChild(adhyayaCard);
       }
 
+      container.dataset.rendered = "1";
+
       if (window.applyTranslationsExtended) {
         const savedLang = localStorage.getItem("siteLang") || "hi";
         window.applyTranslationsExtended(savedLang);
@@ -351,7 +506,7 @@
     }
 
     window.addEventListener("load", () => {
-      setTimeout(renderSutrasIfAvailable, 200);
+      setTimeout(() => renderSutrasIfAvailable(false), 200);
     });
   </script>
 </body>
