@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>अन्वेषणम् | Sanskrit Search Engine</title>
+    <title>अन्वेषणम् | Sanskrit Search Engine - SansGra</title>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
@@ -13,12 +13,14 @@
             margin: 40px auto;
             padding: 20px;
             min-height: 70vh;
+            position: relative;
+            z-index: 10;
         }
 
         .search-hero {
             text-align: center;
-            margin-bottom: 50px;
-            animation: fadeInDown 0.8s ease-out;
+            margin-bottom: 36px;
+            animation: fadeInDown 0.65s ease-out;
         }
 
         .search-hero h1 {
@@ -31,54 +33,75 @@
 
         .search-box-wrapper {
             position: relative;
-            max-width: 700px;
-            margin: 0 auto 30px;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.85);
-            padding: 2px;
-            border: 1px solid transparent;
-            background-clip: padding-box;
+            max-width: 720px;
+            margin: 0 auto 18px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 3px;
+            border: 1px solid rgba(112, 28, 28, 0.14);
             backdrop-filter: blur(10px);
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            z-index: 1;
+            transition: all 0.3s ease;
+            z-index: 2;
         }
 
         .search-box-wrapper::before {
             content: '';
             position: absolute;
             inset: -2px;
-            border-radius: 14px;
+            border-radius: 15px;
             background: linear-gradient(45deg, #701c1c, #ca8a04, #701c1c);
             z-index: -1;
-            opacity: 0.3;
+            opacity: 0.25;
             filter: blur(10px);
-            transition: 0.4s;
-            animation: pulseGlow 3s infinite alternate;
+            transition: opacity 0.3s ease;
         }
 
         .search-box-wrapper:focus-within {
             transform: translateY(-2px);
-            box-shadow: 0 12px 40px rgba(112, 28, 28, 0.15);
-            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 12px 36px rgba(112, 28, 28, 0.15);
+            background: rgba(255, 255, 255, 0.99);
         }
 
         .search-box-wrapper:focus-within::before {
-            opacity: 0.8;
-            filter: blur(15px);
+            opacity: 0.7;
         }
 
         #searchInput {
             width: 100%;
-            padding: 14px 20px;
-            padding-right: 60px;
+            padding: 14px 96px 14px 20px;
             border: none;
-            border-radius: 10px;
+            border-radius: 11px;
             font-size: 1.2rem;
             outline: none;
             background: transparent;
             color: #374151;
             font-family: 'Tiro Devanagari Sanskrit', serif;
+            box-sizing: border-box;
+        }
+
+        .sg-clear-input-btn {
+            position: absolute;
+            right: 56px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(112, 28, 28, 0.1);
+            color: #701c1c;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease;
+        }
+
+        .sg-clear-input-btn:hover {
+            background: rgba(112, 28, 28, 0.2);
         }
 
         .search-icon-btn {
@@ -91,76 +114,99 @@
             background: #701c1c;
             color: #fff;
             border: none;
-            border-radius: 8px;
+            border-radius: 9px;
             cursor: pointer;
             font-size: 1.1rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: 0.3s;
+            transition: 0.25s ease;
         }
 
         .search-icon-btn:hover {
-            transform: translateY(-50%) scale(1.1);
+            transform: translateY(-50%) scale(1.06);
             background: #ca8a04;
+            color: #2b1208;
+        }
+
+        .sg-quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 22px;
+        }
+
+        .sg-quick-chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(112, 28, 28, 0.24);
+            background: rgba(255, 251, 240, 0.92);
             color: #701c1c;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sg-quick-chip:hover {
+            background: #701c1c;
+            color: #ffffff;
         }
 
         .search-filters {
             display: flex;
             justify-content: center;
-            gap: 15px;
-            margin-bottom: 40px;
+            gap: 10px;
+            margin-bottom: 32px;
             flex-wrap: wrap;
         }
 
         .filter-tag {
-            padding: 8px 20px;
+            padding: 7px 18px;
             background: #fff;
             border: 1px solid #ca8a04;
             border-radius: 20px;
             font-size: 0.9rem;
-            font-weight: 600;
+            font-weight: 700;
             color: #701c1c;
             cursor: pointer;
-            transition: 0.3s;
+            transition: 0.25s ease;
         }
 
-        .filter-tag:hover, .filter-tag.active {
+        .filter-tag:hover,
+        .filter-tag.active {
             background: #701c1c;
             color: #fcd34d;
             border-color: #701c1c;
         }
 
-        .results-container {
-            margin-top: 30px;
-        }
-
         .search-results {
             display: grid;
-            gap: 20px;
+            gap: 18px;
         }
 
         .result-card {
             background: #fff;
             border-radius: 16px;
-            padding: 25px;
+            padding: 22px 24px;
             border: 1px solid #e5e7eb;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-            transition: 0.3s;
-            animation: fadeInUp 0.5s ease-out both;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            transition: 0.25s ease;
+            animation: fadeInUp 0.4s ease-out both;
         }
 
         .result-card:hover {
-            transform: translateY(-3px);
+            transform: translateY(-2px);
             box-shadow: 0 10px 25px rgba(112, 28, 28, 0.1);
             border-color: #fcd34d;
         }
 
         .ex-text {
-            font-size: 1.6rem;
+            font-size: 1.55rem;
             color: #701c1c;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             font-weight: 700;
         }
 
@@ -172,45 +218,41 @@
         }
 
         .desc-text {
-            font-size: 1.1rem;
+            font-size: 1.08rem;
             color: #4b5563;
             line-height: 1.6;
         }
 
-        .section-header {
-            font-family: 'Tiro Devanagari Sanskrit', serif;
-            font-size: 1.8rem;
-            color: #701c1c;
-            margin: 40px 0 20px;
-            border-bottom: 2px solid #fcd34d;
-            padding-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .section-header span {
-            font-size: 1.1rem;
-            opacity: 0.6;
-            font-family: 'Baloo 2', cursive;
+        .sg-empty-state {
+            text-align: center;
+            padding: 46px 20px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px dashed rgba(112, 28, 28, 0.24);
+            border-radius: 16px;
+            color: #5c3a21;
         }
 
         @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-20px); }
+            from { opacity: 0; transform: translateY(-16px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
         @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(20px); }
+            from { opacity: 0; transform: translateY(16px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
+        body.dark .search-hero h1 { color: #fcd34d; }
+        body.dark .search-hero p { color: #e7e5e4 !important; }
         body.dark .search-box-wrapper { background: #1e1e2f; border-color: #334155; }
         body.dark #searchInput { color: #f8fafc; }
+        body.dark .sg-clear-input-btn { background: rgba(252, 211, 77, 0.15); color: #fcd34d; }
         body.dark .result-card { background: #1e1e2f; border-color: #334155; }
+        body.dark .ex-text { color: #fcd34d; }
+        body.dark .su-text { color: #fbbf24; }
         body.dark .desc-text { color: #cbd5e1; }
-        body.dark .filter-tag { background: #1e1e2f; color: #fcd34d; border-color: #444; }
-
+        body.dark .filter-tag { background: #1e1e2f; color: #fcd34d; border-color: #475569; }
+        body.dark .sg-empty-state { background: rgba(30, 30, 47, 0.75); border-color: rgba(252, 211, 77, 0.25); color: #e2e8f0; }
     </style>
 </head>
 <body class="search-page">
@@ -220,26 +262,59 @@
     <main class="search-page-container">
         <section class="search-hero">
             <h1 data-i18n="search_title">॥ अन्वेषणम् ॥</h1>
-            <p style="color: #581818; opacity: 0.8; font-weight: 600;" data-i18n="search_placeholder">धातु, प्रत्यय या सूत्र संख्या से खोजें</p>
+            <p style="color: #581818; opacity: 0.85; font-weight: 600;" data-i18n="search_placeholder">
+                धातु, प्रत्यय, हिंग्लिश या सूत्र संख्या से खोजें (उदा: 1.1.1, भू, तव्यत्, shanti)
+            </p>
         </section>
 
         <div class="search-box-wrapper">
-            <input type="text" id="searchInput" class="sanskrit-text" 
-                data-i18n-placeholder="search_input_placeholder" 
-                placeholder="अत्र लिखन्तु..." 
-                oninput="performSearch()"
-                autocomplete="off" autofocus>
-            <button class="search-icon-btn"><i class="fa-solid fa-magnifying-glass"></i></button>
+            <input type="text"
+                   id="searchInput"
+                   class="sanskrit-text"
+                   data-i18n-placeholder="search_input_placeholder"
+                   placeholder="अत्र लिखन्तु..."
+                   oninput="handleSearchPageInput()"
+                   onkeydown="if(event.key==='Enter'){ event.preventDefault(); performSearch(); }"
+                   autocomplete="off"
+                   autofocus>
+            <button type="button"
+                    id="clearSearchBtn"
+                    class="sg-clear-input-btn"
+                    aria-label="खोज साफ़ करें"
+                    onclick="clearSearchPageInput()">&times;</button>
+            <button type="button"
+                    class="search-icon-btn"
+                    aria-label="खोजें"
+                    onclick="performSearch()">
+                <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
         </div>
 
+        <div class="sg-quick-chips" aria-label="त्वरित खोज उदाहरण">
+            <span style="font-size:0.84rem;font-weight:700;color:#6b4c35;">त्वरित उदाहरण:</span>
+            <button type="button" class="sg-quick-chip" onclick="runQuickSearch('1.1.1')">1.1.1</button>
+            <button type="button" class="sg-quick-chip" onclick="runQuickSearch('1.1.2')">1.1.2</button>
+            <button type="button" class="sg-quick-chip sanskrit-text" onclick="runQuickSearch('भू')">भू</button>
+            <button type="button" class="sg-quick-chip sanskrit-text" onclick="runQuickSearch('तव्यत्')">तव्यत्</button>
+            <button type="button" class="sg-quick-chip" onclick="runQuickSearch('dharma')">dharma</button>
+            <button type="button" class="sg-quick-chip" onclick="runQuickSearch('shanti')">shanti</button>
+        </div>
 
+        <div class="search-filters" role="tablist" aria-label="परिणाम श्रेणी">
+            <button type="button" class="filter-tag active" data-section="all" onclick="filterSearchSections('all', this)">सभी</button>
+            <button type="button" class="filter-tag" data-section="examples" onclick="filterSearchSections('examples', this)">उदाहरण</button>
+            <button type="button" class="filter-tag" data-section="sutras" onclick="filterSearchSections('sutras', this)">सूत्राणि</button>
+            <button type="button" class="filter-tag" data-section="dhatus" onclick="filterSearchSections('dhatus', this)">धातवः</button>
+            <button type="button" class="filter-tag" data-section="pratyayas" onclick="filterSearchSections('pratyayas', this)">प्रत्ययाः</button>
+            <button type="button" class="filter-tag" data-section="upasargas" onclick="filterSearchSections('upasargas', this)">उपसर्गाः</button>
+        </div>
 
         <div id="searchResults" class="search-results">
-            <!-- Results will be injected here -->
-             <div style="text-align: center; padding: 50px; opacity: 0.5;">
-                <i class="fa-solid fa-feather-pointed" style="font-size: 3rem; margin-bottom: 20px; color: #701c1c;"></i>
-                <p style="font-size: 1.2rem; font-weight: 600;">प्रतीक्षा कुर्वन्तु... अन्वेषणार्थं किमपि लिखन्तु।</p>
-             </div>
+            <div class="sg-empty-state">
+                <i class="fa-solid fa-feather-pointed" style="font-size: 2.6rem; margin-bottom: 14px; color: #701c1c;"></i>
+                <p style="font-size: 1.15rem; font-weight: 700; margin: 0 0 6px;">प्रतीक्षा कुर्वन्तु... अन्वेषणार्थं किमपि लिखन्तु।</p>
+                <p style="font-size: 0.92rem; margin: 0; opacity: 0.85;">किसी सूत्र संख्या (जैसे 1.1.1), धातु, प्रत्यय या हिंग्लिश शब्द से खोज प्रारंभ करें।</p>
+            </div>
         </div>
     </main>
 
@@ -249,14 +324,91 @@
     <script src="animations.js"></script>
     <script src="script.js"></script>
     <script>
-        // Additional logic for search page
+        let activeSearchSection = "all";
 
+        function getEmptySearchHtml() {
+            return `
+                <div class="sg-empty-state">
+                    <i class="fa-solid fa-feather-pointed" style="font-size: 2.6rem; margin-bottom: 14px; color: #701c1c;"></i>
+                    <p style="font-size: 1.15rem; font-weight: 700; margin: 0 0 6px;">प्रतीक्षा कुर्वन्तु... अन्वेषणार्थं किमपि लिखन्तु।</p>
+                    <p style="font-size: 0.92rem; margin: 0; opacity: 0.85;">किसी सूत्र संख्या (जैसे 1.1.1), धातु, प्रत्यय या हिंग्लिश शब्द से खोज प्रारंभ करें।</p>
+                </div>`;
+        }
 
-        // Focus search input on page load
-        window.addEventListener('load', () => {
+        function applySectionFilterToResults() {
+            const resultsDiv = document.getElementById("searchResults");
+            if (!resultsDiv) return;
+
+            const children = Array.from(resultsDiv.children);
+            if (!children.length) return;
+
+            let currentGroup = "other";
+            children.forEach((el) => {
+                if (el.classList.contains("search-section-header")) {
+                    const txt = (el.textContent || "").toLowerCase();
+                    if (txt.includes("examples")) currentGroup = "examples";
+                    else if (txt.includes("sutras")) currentGroup = "sutras";
+                    else if (txt.includes("dhatus")) currentGroup = "dhatus";
+                    else if (txt.includes("pratyayas")) currentGroup = "pratyayas";
+                    else if (txt.includes("upasargas")) currentGroup = "upasargas";
+                    else currentGroup = "other";
+
+                    el.style.display = activeSearchSection === "all" || activeSearchSection === currentGroup ? "" : "none";
+                } else if (el.classList.contains("result-card")) {
+                    el.style.display = activeSearchSection === "all" || activeSearchSection === currentGroup ? "" : "none";
+                }
+            });
+        }
+
+        function handleSearchPageInput() {
+            const inp = document.getElementById("searchInput");
+            const clearBtn = document.getElementById("clearSearchBtn");
+            const resultsDiv = document.getElementById("searchResults");
+
+            if (!inp) return;
+            const hasText = inp.value.trim().length > 0;
+            if (clearBtn) clearBtn.style.display = hasText ? "flex" : "none";
+
+            if (!hasText) {
+                if (resultsDiv) resultsDiv.innerHTML = getEmptySearchHtml();
+                return;
+            }
+
+            if (typeof performSearch === "function") {
+                performSearch();
+                applySectionFilterToResults();
+            }
+        }
+
+        function runQuickSearch(term) {
+            const inp = document.getElementById("searchInput");
+            if (!inp) return;
+            inp.value = term;
+            inp.focus();
+            handleSearchPageInput();
+        }
+
+        function clearSearchPageInput() {
+            const inp = document.getElementById("searchInput");
+            if (inp) {
+                inp.value = "";
+                inp.focus();
+            }
+            handleSearchPageInput();
+        }
+
+        function filterSearchSections(sectionKey, btnEl) {
+            activeSearchSection = sectionKey;
+            document.querySelectorAll(".search-filters .filter-tag").forEach((b) => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+            applySectionFilterToResults();
+        }
+
+        window.addEventListener("load", () => {
             setTimeout(() => {
-                document.getElementById('searchInput').focus();
-            }, 500);
+                const inp = document.getElementById("searchInput");
+                if (inp) inp.focus();
+            }, 350);
         });
     </script>
 </body>
