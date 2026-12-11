@@ -190,7 +190,7 @@
                     <ul class="dropdown" id="dd-upasarga"></ul>
                 </div>
                 <datalist id="upaList"></datalist>
-                <div class="suggestion-dropdown" id="upaSuggestions"></div>
+                <div class="suggestion-dropdown" id="upaSuggestions" style="display:none !important;"></div>
             </div>
 
             <div class="input-group">
@@ -200,7 +200,7 @@
                     <ul class="dropdown" id="dd-dhatu"></ul>
                 </div>
                 <datalist id="dhatuList"></datalist>
-                <div class="suggestion-dropdown" id="dhatuSuggestions"></div>
+                <div class="suggestion-dropdown" id="dhatuSuggestions" style="display:none !important;"></div>
             </div>
 
             <div class="input-group">
@@ -210,7 +210,7 @@
                     <ul class="dropdown" id="dd-pratyaya"></ul>
                 </div>
                 <datalist id="pratList"></datalist>
-                <div class="suggestion-dropdown" id="pratSuggestions"></div>
+                <div class="suggestion-dropdown" id="pratSuggestions" style="display:none !important;"></div>
                 <div class="kr-prat-quick" aria-label="प्रमुख कृत् प्रत्यय">
                     <button type="button" class="kr-prat-mini sanskrit-text" onclick="pickKridantaPratyaya('तव्यत्')">तव्यत्</button>
                     <button type="button" class="kr-prat-mini sanskrit-text" onclick="pickKridantaPratyaya('अनीयर्')">अनीयर्</button>
@@ -277,6 +277,28 @@
 <script src="script.js"></script>
 <script src="enhanced_suggestions.js"></script>
 <script>
+    let cachedKridantaExamples = null;
+
+    function loadKridantaExamplesCached() {
+        if (cachedKridantaExamples) return Promise.resolve(cachedKridantaExamples);
+        return fetch("examples.json")
+            .then((r) => (r.ok ? r.json() : null))
+            .then((j) => {
+                const items = j && Array.isArray(j.examples) ? j.examples.slice(0, 15) : [];
+                const parts = [];
+                items.forEach((it) => {
+                    const ex = it.ex || "";
+                    ex.split(/[,;]+/)
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                        .forEach((p) => parts.push(p));
+                });
+                cachedKridantaExamples = [...new Set(parts)].slice(0, 20);
+                return cachedKridantaExamples;
+            })
+            .catch(() => []);
+    }
+
     function applyKridantaPreset(upa, dhatu, prat) {
         const upaEl = document.getElementById("upasarga");
         const dhatuEl = document.getElementById("dhatu");
@@ -309,7 +331,10 @@
 
         if (finalEl) finalEl.textContent = "";
         if (stepsEl) stepsEl.innerHTML = "";
-        if (resultSec) resultSec.style.display = "none";
+        if (resultSec) {
+            resultSec.classList.remove("active");
+            resultSec.style.display = "none";
+        }
         if (copyStatus) copyStatus.textContent = "";
     }
 
@@ -340,38 +365,15 @@
                 .replace(/>/g, "&gt;");
         }
 
-        function showFallbackExamples(input, dd) {
-            if (!dd) return;
-            fetch("examples.json")
-                .then((r) => r.json())
-                .then((j) => {
-                    const items = j && j.examples ? j.examples.slice(0, 12) : [];
-                    const parts = [];
-                    items.forEach((it) => {
-                        const ex = it.ex || "";
-                        ex.split(/[,;]+/)
-                            .map((s) => s.trim())
-                            .filter(Boolean)
-                            .forEach((p) => parts.push(p));
-                    });
-                    const uniqueParts = [...new Set(parts)].slice(0, 20);
-                    dd.innerHTML =
-                        uniqueParts
-                            .map((p) => `<div class="suggestion-item" data-val="${escapeAttr(p)}">${escapeAttr(p)}</div>`)
-                            .join("") || '<div class="no-suggestions">कोई परिणाम नहीं मिला</div>';
-                    dd.classList.add("show");
-                    dd.querySelectorAll(".suggestion-item").forEach((el) => {
-                        el.addEventListener("mousedown", (ev) => {
-                            ev.preventDefault();
-                            input.value = el.getAttribute("data-val") || "";
-                            dd.classList.remove("show");
-                        });
-                    });
-                })
-                .catch(() => {
-                    dd.innerHTML = '<div class="no-suggestions">डेटाबेस लोड हो रहा है...</div>';
-                    dd.classList.add("show");
-                });
+        function closeAllKridantaDropdowns(exceptId) {
+            ["upasarga", "dhatu", "pratyaya"].forEach((k) => {
+                if (k === exceptId) return;
+                document.getElementById("dd-" + k)?.classList.remove("open");
+            });
+            document.querySelectorAll(".suggestion-dropdown").forEach((el) => {
+                el.classList.remove("show");
+            });
+            if (typeof closeAllSuggestions === "function") closeAllSuggestions();
         }
 
         function getFullItemsForType(type) {
@@ -397,39 +399,32 @@
 
         ["upasarga", "dhatu", "pratyaya"].forEach((id) => {
             const input = document.getElementById(id);
-            if (!input) return;
+            const dropdownEl = document.getElementById("dd-" + id);
+            if (!input || !dropdownEl) return;
 
             const type =
                 typeof detectInputTypeFromId === "function"
                     ? detectInputTypeFromId(input.id) || id
                     : id;
 
-            const suggestionDiv =
-                typeof ensureSuggestionDropdownForInput === "function"
-                    ? ensureSuggestionDropdownForInput(input, type)
-                    : document.getElementById(
-                          id === "upasarga" ? "upaSuggestions" : id === "dhatu" ? "dhatuSuggestions" : "pratSuggestions"
-                      );
-
-            const dropdownEl = document.getElementById("dd-" + id);
-
-            const closeBoth = () => {
-                if (dropdownEl) dropdownEl.classList.remove("open");
-                if (suggestionDiv) suggestionDiv.classList.remove("show");
-                if (typeof closeAllSuggestions === "function") closeAllSuggestions();
-            };
-
             const renderDropdownList = (items) => {
-                if (!dropdownEl) return;
-                if (suggestionDiv) suggestionDiv.classList.remove("show");
+                closeAllKridantaDropdowns(id);
 
-                if (!items || items.length === 0) {
+                const seen = new Set();
+                const uniqueItems = (items || []).filter((it) => {
+                    const v = String(it?.key || it?.id || it?.ex || "").trim();
+                    if (!v || seen.has(v)) return false;
+                    seen.add(v);
+                    return true;
+                });
+
+                if (uniqueItems.length === 0) {
                     dropdownEl.innerHTML = '<li class="no-results">कोई परिणाम नहीं मिला</li>';
                     dropdownEl.classList.add("open");
                     return;
                 }
 
-                dropdownEl.innerHTML = items
+                dropdownEl.innerHTML = uniqueItems
                     .slice(0, 15)
                     .map((it) => {
                         const val = it.key || it.id || it.ex || "";
@@ -444,62 +439,59 @@
                         ev.preventDefault();
                         input.value = ev.currentTarget.getAttribute("data-val") || "";
                         input.focus();
-                        closeBoth();
+                        closeAllKridantaDropdowns(null);
                     });
                 });
             };
 
-            input.addEventListener("focus", () => {
-                const allItems = getFullItemsForType(type);
-                if (allItems && allItems.length) {
-                    renderDropdownList(allItems);
-                } else if (typeof handleInput === "function" && typeof sanskritDatabase !== "undefined" && sanskritDatabase) {
-                    handleInput(input, type, suggestionDiv);
-                } else {
-                    showFallbackExamples(input, suggestionDiv);
-                }
-            });
-
-            input.addEventListener("input", () => {
+            const openForQuery = () => {
                 const q = input.value.trim();
                 const allItems = getFullItemsForType(type);
 
-                if (!allItems) {
-                    showFallbackExamples(input, suggestionDiv);
+                if (allItems && allItems.length) {
+                    if (!q) {
+                        renderDropdownList(allItems);
+                        return;
+                    }
+                    if (typeof getEnhancedSuggestions === "function") {
+                        renderDropdownList(getEnhancedSuggestions(q, type));
+                        return;
+                    }
+                    const qLower = q.toLowerCase();
+                    renderDropdownList(
+                        allItems.filter((it) =>
+                            `${it.key || it.id || ""} ${it.label || it.ex || ""}`.toLowerCase().includes(qLower)
+                        )
+                    );
                     return;
                 }
 
-                if (!q) {
-                    renderDropdownList(allItems);
-                    return;
-                }
+                loadKridantaExamplesCached().then((parts) => {
+                    const qLower = q.toLowerCase();
+                    const filtered = qLower
+                        ? parts.filter((p) => p.toLowerCase().includes(qLower))
+                        : parts;
+                    renderDropdownList(filtered.map((p) => ({ ex: p })));
+                });
+            };
 
-                if (typeof getEnhancedSuggestions === "function") {
-                    const enhanced = getEnhancedSuggestions(q, type);
-                    renderDropdownList(enhanced);
-                    return;
-                }
-
-                const qLower = q.toLowerCase();
-                const filtered = allItems.filter((it) =>
-                    `${it.key || it.id || ""} ${it.label || it.ex || ""}`.toLowerCase().includes(qLower)
-                );
-                renderDropdownList(filtered);
-            });
+            input.addEventListener("focus", openForQuery);
+            input.addEventListener("click", openForQuery);
+            input.addEventListener("input", openForQuery);
 
             input.addEventListener("keydown", (ev) => {
                 if (ev.key === "Enter") {
-                    closeBoth();
+                    closeAllKridantaDropdowns(null);
                     if (typeof generateKridanta === "function") {
                         generateKridanta();
                     }
                 } else if (ev.key === "Escape") {
-                    closeBoth();
+                    closeAllKridantaDropdowns(null);
                 }
             });
 
             input.addEventListener("blur", () => {
-                setTimeout(closeBoth, 160);
+                setTimeout(() => closeAllKridantaDropdowns(null), 160);
             });
         });
     });
