@@ -3,39 +3,261 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dhatus - Ganas</title>
+  <title>धातवः | Dhatus - 10 Ganas | SansGra</title>
   <link rel="stylesheet" href="style.css">
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script defer src="animations.js"></script>
   <script defer src="script.js"></script>
   <style>
-    .sub-card { margin-top: 10px; margin-left: 15px; border-left: 3px solid #b45309; }
-  .gana-btn { background:none;border:1px solid var(--border-light);padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer; }
-  .gana-btn:hover { background: rgba(154,52,18,0.04); }
-  .dhatu-table th, .dhatu-table td { vertical-align: middle; }
+    .dg-toolbar-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(112, 28, 28, 0.16);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 6px 20px rgba(69, 26, 3, 0.05);
+      backdrop-filter: blur(8px);
+    }
+
+    .dg-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .dg-search-box {
+      position: relative;
+      flex: 1 1 280px;
+      max-width: 440px;
+    }
+
+    .dg-search-box input {
+      width: 100%;
+      padding: 10px 38px 10px 14px;
+      border-radius: 12px;
+      border: 2px solid #16a34a;
+      background: #ecfdf5;
+      color: #064e3b;
+      font-size: 0.96rem;
+      font-weight: 600;
+      outline: none;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .dg-search-box input:focus {
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.16);
+    }
+
+    .dg-search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #065f46;
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+    }
+
+    .dg-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(112, 28, 28, 0.18);
+    }
+
+    .dg-filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dg-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(112, 28, 28, 0.24);
+      background: #fff8ee;
+      color: #5c2d16;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .dg-pill.active,
+    .dg-pill:hover {
+      background: #701c1c;
+      color: #ffffff;
+      border-color: #701c1c;
+    }
+
+    .dg-bulk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .gana-btn {
+      background: #ffffff;
+      border: 1px solid rgba(112, 28, 28, 0.25);
+      color: #4a2c2a;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .gana-btn:hover {
+      background: rgba(154, 52, 18, 0.08);
+    }
+
+    .dg-stats-line {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #701c1c;
+      margin-bottom: 12px;
+    }
+
+    .sutra-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dg-gana-count {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(112, 28, 28, 0.1);
+      color: #701c1c;
+      white-space: nowrap;
+    }
+
+    .dg-table-scroll {
+      overflow-x: auto;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(112, 28, 28, 0.16);
+      background: #ffffff;
+    }
+
+    .dhatu-table {
+      width: 100%;
+      min-width: 860px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.94rem;
+    }
+
+    .dhatu-table th {
+      position: sticky;
+      top: 0;
+      background: #fdf3e7;
+      color: #5c1919;
+      font-weight: 800;
+      padding: 10px 9px;
+      border-bottom: 2px solid rgba(112, 28, 28, 0.2);
+      white-space: nowrap;
+    }
+
+    .dhatu-table td {
+      padding: 8px 9px;
+      border-bottom: 1px solid rgba(112, 28, 28, 0.1);
+      vertical-align: middle;
+      color: #291a12;
+    }
+
+    .dhatu-table tbody tr:hover {
+      background: rgba(254, 243, 199, 0.45);
+    }
+
+    .dhatu-table tbody tr.match {
+      background: rgba(253, 224, 71, 0.25);
+    }
+
+    .dg-tag-padi {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(22, 163, 74, 0.12);
+      color: #166534;
+    }
+
+    .dg-tag-it {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(180, 83, 9, 0.12);
+      color: #9a3412;
+    }
   </style>
 </head>
-  <body>
-    <div id="site-header"></div>
-    <div id="floating-sanskrit-container"></div>
-    <main class="container full-width" style="position: relative; z-index: 10;">
+<body>
+  <div id="site-header"></div>
+  <div id="floating-sanskrit-container"></div>
+
+  <main class="container full-width" style="position: relative; z-index: 10;">
     <section class="sutras-page">
-      <div class="sutra-hero-row" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-        <button class="menu-mini-btn" aria-hidden="true" onclick="toggleMiniMenu(event)" style="background:none;border:none;font-size:20px;">☰</button>
-        <h1 style="margin:0;">धातवः (Dhatus)</h1>
-        <!-- right-aligned search box -->
-        <div id="dhatuSearchWrapper" style="margin-left:auto;">
-          <input id="dhatuSearch" type="search" placeholder="खोजें: धातु, मूलधातु, अर्थ, Hindi या English" aria-label="Search dhatus" style="width:320px;max-width:40vw;padding:8px 10px;border-radius:10px;border:2px solid #16a34a;background:#ecfdf5;color:#064e3b;box-shadow: inset 0 1px 0 rgba(0,0,0,0.02);"> 
+      <div class="dg-toolbar-card">
+        <div class="dg-top-row">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <button type="button" class="menu-mini-btn" aria-label="मेनू" onclick="toggleMiniMenu(event)" style="background:none;border:none;font-size:20px;cursor:pointer;">☰</button>
+            <div>
+              <h1 style="margin:0;">धातवः (Dhatus)</h1>
+              <p style="margin:2px 0 0;font-size:0.92rem;color:#6b4c35;">दशसु गणेषु विभक्ताः पाणिनीय-धातवः</p>
+            </div>
+          </div>
+
+          <div id="dhatuSearchWrapper" class="dg-search-box">
+            <input id="dhatuSearch" type="search" placeholder="खोजें: धातु, मूलधातु, अर्थ, Hindi या English..." aria-label="Search dhatus" autocomplete="off">
+            <button type="button" id="dhatuSearchClear" class="dg-search-clear" aria-label="खोज साफ़ करें" onclick="clearDhatuSearch()">&times;</button>
+          </div>
+        </div>
+
+        <div class="dg-filter-bar">
+          <div class="dg-filter-pills" id="dgFilterPills">
+            <span style="font-size:0.84rem;font-weight:700;color:#5c3a21;">फ़िल्टर:</span>
+            <button type="button" class="dg-pill active" data-filter="all" onclick="setDhatuFilter('all', this)">सभी</button>
+            <button type="button" class="dg-pill" data-filter="परस्मै" onclick="setDhatuFilter('परस्मै', this)">परस्मैपद</button>
+            <button type="button" class="dg-pill" data-filter="आत्मने" onclick="setDhatuFilter('आत्मने', this)">आत्मनेपद</button>
+            <button type="button" class="dg-pill" data-filter="उभय" onclick="setDhatuFilter('उभय', this)">उभयपद</button>
+            <button type="button" class="dg-pill" data-filter="सेट्" onclick="setDhatuFilter('सेट्', this)">सेट्</button>
+            <button type="button" class="dg-pill" data-filter="अनिट्" onclick="setDhatuFilter('अनिट्', this)">अनिट्</button>
+          </div>
+
+          <div class="dg-bulk-actions">
+            <button type="button" class="gana-btn" onclick="toggleAllGanas(true)"><i class="fa-solid fa-angles-down"></i> सभी खोलें</button>
+            <button type="button" class="gana-btn" onclick="toggleAllGanas(false)"><i class="fa-solid fa-angles-up"></i> सभी बंद करें</button>
+          </div>
         </div>
       </div>
-      <p style="text-align: left;">धातुगणानुसारम्</p>
-      <div id="dhatuList" class="sutra-list" style="text-align: left;">
-      </div>
 
+      <div id="dgSummaryStats" class="dg-stats-line">लोड हो रहा है...</div>
+      <div id="dhatuList" class="sutra-list" style="text-align: left;"></div>
     </section>
   </main>
+
   <div id="site-footer"></div>
+
   <script>
     const ganas = [
       "भ्वादिगण (भू + आदि)",
@@ -50,172 +272,180 @@
       "चुरादिगण (चुर् + आदि)"
     ];
 
+    let activeQuickFilter = "all";
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeDev(str) {
+      if (!str || typeof str !== "string") return "";
+      try {
+        return str.replace(/\p{M}/gu, "").replace(/[^\u0900-\u097F]/g, "").trim();
+      } catch (e) {
+        return str.replace(/[\u093C-\u094D\u0951-\u0954]/g, "").replace(/[^\u0900-\u097F]/g, "").trim();
+      }
+    }
+
+    function normalizeForSearch(str) {
+      if (!str) return "";
+      try {
+        return str
+          .toString()
+          .replace(/\p{M}/gu, "")
+          .toLowerCase()
+          .replace(/[^\p{L}\p{N}\s]/gu, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      } catch (e) {
+        return str
+          .toString()
+          .replace(/[\u093C-\u094D\u0951-\u0954]/g, "")
+          .toLowerCase()
+          .replace(/[^\w\s\u0900-\u097F]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+    }
+
+    function parseLabelForTranslations(label) {
+      if (!label || typeof label !== "string") return { h: "", e: "" };
+      const paren = label.match(/\(([^)]+)\)/);
+      const content = paren ? paren[1].trim() : label.trim();
+
+      if (content.includes("|")) {
+        const parts = content.split("|").map((s) => s.trim());
+        const left = parts[0] ?? "";
+        const right = parts.slice(1).join("|") ?? "";
+        let h = "";
+        if (left.includes("-")) {
+          const lp = left.split("-").map((s) => s.trim());
+          h = lp[1] ?? lp[0] ?? "";
+        } else if (left.includes(";")) {
+          h = left.split(";").pop().trim();
+        } else {
+          h = left;
+        }
+        return { h, e: right };
+      }
+
+      const latinMatch = content.match(/[A-Za-z][A-Za-z ,\-]*/);
+      if (latinMatch) {
+        const e = latinMatch[0].trim();
+        const hRaw = content.slice(0, latinMatch.index).replace(/[-|;:]$/, "").trim();
+        let h = hRaw;
+        if (!h && content.includes("-")) {
+          const parts = content.split("-").map((s) => s.trim());
+          h = parts[1] ?? parts[0] ?? "";
+        } else if (h && h.includes(";")) {
+          h = h.split(";").pop().trim();
+        }
+        return { h: h || "", e: e || "" };
+      }
+
+      if (content.includes("-")) {
+        const parts = content.split("-").map((s) => s.trim());
+        return { h: parts[1] ?? parts[0] ?? "", e: "" };
+      }
+      if (content.includes(";")) {
+        const parts = content.split(";").map((s) => s.trim());
+        return { h: parts.pop() || "", e: "" };
+      }
+      return { h: content, e: "" };
+    }
+
     async function renderGanas() {
-      const container = document.getElementById('dhatuList');
+      const container = document.getElementById("dhatuList");
       if (!container) return;
-      container.innerHTML = '';
-      
-      let ganasData = {};
-      try {
-        const response = await fetch('ganas.json');
-        ganasData = await response.json();
-      } catch (err) {
-        console.error('Failed to load ganas.json', err);
-      }
-      // helper: normalize Devanagari strings by removing combining marks and non-Devanagari chars
-      function normalizeDev(str) {
-        if (!str || typeof str !== 'string') return '';
-        try {
-          // remove Unicode combining marks (diacritics) and keep Devanagari letters
-          return str.replace(/\p{M}/gu, '').replace(/[^\u0900-\u097F]/g, '').trim();
-        } catch (e) {
-          // fallback for engines without Unicode property escapes
-          return str.replace(/[\u093C-\u094D\u0951-\u0954]/g, '').replace(/[^\u0900-\u097F]/g, '').trim();
-        }
-      }
+      container.innerHTML = "";
 
-      // helper to extract Hindi/English from dhatus.json label like: "भू (सत्तायाम् - होना | to exist, to become)"
-      // Robust: handles missing '|' by looking for Latin text as English, falls back to parts around '-' or ';'.
-      function parseLabelForTranslations(label) {
-        if (!label || typeof label !== 'string') return { h: '', e: '' };
-        // prefer content inside parentheses
-        const paren = label.match(/\(([^)]+)\)/);
-        const content = paren ? paren[1].trim() : label.trim();
+      const [ganasRes, dhatusRes] = await Promise.allSettled([
+        fetch("ganas.json").then((r) => r.json()),
+        fetch("dhatus.json").then((r) => r.json())
+      ]);
 
-        // If there's an explicit pipe separator, use it.
-        if (content.includes('|')) {
-          const parts = content.split('|').map(s => s.trim());
-          const left = parts[0] ?? '';
-          const right = parts.slice(1).join('|') ?? '';
-          // Hindi: try text after '-' in left or last semicolon-separated token
-          let h = '';
-          if (left.includes('-')) {
-            const lp = left.split('-').map(s => s.trim());
-            h = lp[1] ?? lp[0] ?? '';
-          } else if (left.includes(';')) {
-            h = left.split(';').pop().trim();
-          } else {
-            h = left;
-          }
-          const e = right;
-          return { h, e };
-        }
+      const ganasData = ganasRes.status === "fulfilled" && ganasRes.value ? ganasRes.value : {};
+      const dhatusDb =
+        dhatusRes.status === "fulfilled" && dhatusRes.value && dhatusRes.value.dhatus
+          ? dhatusRes.value.dhatus
+          : {};
 
-        // No pipe — attempt to detect English (Latin letters) inside content
-        const latinMatch = content.match(/[A-Za-z][A-Za-z ,\-]*/);
-        if (latinMatch) {
-          const e = latinMatch[0].trim();
-          // Hindi is content before the latin part, cleaned of trailing separators
-          const hRaw = content.slice(0, latinMatch.index).replace(/[-|;:]$/, '').trim();
-          // If there's a '-' in the Hindi raw, prefer text after '-' as the Hindi gloss
-          let h = hRaw;
-          if (!h && content.includes('-')) {
-            const parts = content.split('-').map(s => s.trim());
-            h = parts[1] ?? parts[0] ?? '';
-          } else if (h && h.includes(';')) {
-            h = h.split(';').pop().trim();
-          }
-          return { h: h || '', e: e || '' };
-        }
+      let totalDhatuCount = 0;
 
-        // Final fallback: split on '-' or ';' heuristically
-        if (content.includes('-')) {
-          const parts = content.split('-').map(s => s.trim());
-          return { h: parts[1] ?? parts[0] ?? '', e: '' };
-        }
-        if (content.includes(';')) {
-          const parts = content.split(';').map(s => s.trim());
-          return { h: parts.pop() || '', e: '' };
-        }
-        return { h: content, e: '' };
-      }
-
-      // load dhatus.json once for fallback lookups when gana entries miss `dhatu` or have malformed keys
-      let dhatusDb = {};
-      try {
-        const dhResp = await fetch('dhatus.json');
-        const dhData = await dhResp.json();
-        dhatusDb = dhData.dhatus || {};
-      } catch (err) {
-        // non-fatal — we'll simply not be able to lookup from dhatus.json
-        // console.warn('Failed to load dhatus.json for fallback lookup', err);
-      }
-  // create a card for each gana and render that gana's table inside the card desc
-      ganas.forEach(ganaName => {
-        const item = document.createElement('div');
-        item.className = 'sutra-item sutra-card';
-
-        const header = document.createElement('div');
-        header.className = 'sutra-card-header sanskrit-text';
-        header.setAttribute('tabindex', '0');
-        header.setAttribute('role', 'button');
-        header.setAttribute('aria-expanded', 'false');
-        header.innerHTML = `<span>${ganaName}</span>`;
-
-        const desc = document.createElement('div');
-        desc.className = 'sutra-card-desc';
-
-        // build table for this gana
+      ganas.forEach((ganaName) => {
         const ganaArr = Array.isArray(ganasData[ganaName]) ? ganasData[ganaName] : [];
-  // always render the table headers so every gana shows the same layout
-  let html = '<div style="overflow:auto;">';
-  // remove hard min-width so table can shrink on small screens; container will scroll
-  html += '<table class="dhatu-table" style="width:100%;border-collapse:collapse;margin-top:10px;table-layout:fixed;">';
-  html += '<thead><tr>' +
-    '<th style="width:6%;text-align:left;border-bottom:1px solid var(--border-light);padding:8px;">S.No</th>' +
-                '<th style="width:12.5%;text-align:left;border-bottom:1px solid var(--border-light);padding:8px;">dhatuId</th>' +
-                '<th style="width:12.5%;text-align:left;border-bottom:1px solid var(--border-light);padding:8px;">muladhatu</th>' +
-                '<th style="width:12.5%;text-align:left;border-bottom:1px solid var(--border-light);padding:8px;">dhatu</th>' +
-                '<th style="width:12.5%;text-align:left;border-bottom:1px solid var(--border-light);padding:8px;">meaning</th>' +
-                '<th style="width:10%;text-align:left;border-bottom:1px solid var(--border-light);padding:8px;">Hindi</th>' +
-                '<th style="width:10%;text-align:left;border-bottom:1px solid var(--border-light);padding:8px;">English</th>' +
-                '<th style="width:12.5%;text-align:left;border-bottom:1px solid var(--border-light);padding:8px;">gana</th>' +
-                '<th style="width:12.5%;text-align:left;border-bottom:1px solid var(--border-light);padding:8px;">padi</th>' +
-                '<th style="width:12.5%;text-align:left;border-bottom:1px solid var(--border-light);padding:8px;">it</th>' +
-                '</tr></thead>';
-        html += '<tbody>';
+        totalDhatuCount += ganaArr.length;
+
+        const item = document.createElement("div");
+        item.className = "sutra-item sutra-card";
+
+        const header = document.createElement("div");
+        header.className = "sutra-card-header sanskrit-text";
+        header.setAttribute("tabindex", "0");
+        header.setAttribute("role", "button");
+        header.setAttribute("aria-expanded", "false");
+        header.innerHTML = `
+          <span>${escapeHtml(ganaName)}</span>
+          <span class="dg-gana-count" data-total="${ganaArr.length}">${ganaArr.length} धातवः</span>
+        `;
+
+        const desc = document.createElement("div");
+        desc.className = "sutra-card-desc";
+
+        let html = '<div class="dg-table-scroll">';
+        html += '<table class="dhatu-table">';
+        html +=
+          "<thead><tr>" +
+          "<th>S.No</th>" +
+          "<th>dhatuId</th>" +
+          "<th>muladhatu</th>" +
+          "<th>dhatu</th>" +
+          "<th>meaning</th>" +
+          "<th>Hindi</th>" +
+          "<th>English</th>" +
+          "<th>gana</th>" +
+          "<th>padi</th>" +
+          "<th>it</th>" +
+          "</tr></thead><tbody>";
+
         if (ganaArr.length === 0) {
-          html += `<tr><td colspan="10" style="padding:8px;color:#9ca3af;border-bottom:1px solid var(--border-light);">अस्मिन् गणे धातवः शीघ्रमेव योजयिष्यन्ते।</td></tr>`;
+          html += `<tr><td colspan="10" style="padding:12px;color:#78716c;">अस्मिन् गणे धातवः शीघ्रमेव योजयिष्यन्ते।</td></tr>`;
         } else {
           ganaArr.forEach((d, idx) => {
-            const id = d.id ?? `${ganaName}-${idx+1}`;
-            const dhatuId = d.dhatuId ?? d.id ?? `${ganaName}-${idx+1}`;
-            const mul = d.form ?? d.muladhatu ?? '';
-            const meaning = d.meaning ?? '';
-            const padi = d.padi ?? '';
-            const it = d.it ?? '';
+            const dhatuId = d.dhatuId ?? d.id ?? `${ganaName}-${idx + 1}`;
+            const mul = d.form ?? d.muladhatu ?? "";
+            const meaning = d.meaning ?? "";
+            const padi = d.padi ?? "";
+            const it = d.it ?? "";
 
-            // (Hindi/English will be computed after dh is resolved)
-
-            // compute dhatu value with multiple fallbacks:
-            // 1. standard key d.dhatu
-            // 2. any object key that contains the Devanagari character 'ध' (covers misspelled keys like 'धतु' etc)
-            // 3. lookup in dhatus.json by dhatuId
-            // 4. lookup in dhatus.json by mul (form) matching the .clean field
-            let dh = '';
-            if (d && typeof d === 'object') {
+            let dh = "";
+            if (d && typeof d === "object") {
               if (d.dhatu) dh = d.dhatu;
-              // look for keys that include the Devanagari character 'ध' (U+0927)
               if (!dh) {
                 for (const k of Object.keys(d)) {
-                  if (k.includes('\u0927')) {
-                    // prefer string values
+                  if (k.includes("\u0927")) {
                     const val = d[k];
-                    if (val && typeof val === 'string') { dh = val; break; }
+                    if (val && typeof val === "string") {
+                      dh = val;
+                      break;
+                    }
                   }
                 }
               }
             }
-            // fallback: lookup in dhatus.json by dhatuId
-            if (!dh && dhatuId && dhatusDb && typeof dhatusDb === 'object') {
-              // dhatus.json uses Devanagari keys (clean forms) as keys; some dhatuIds might match clean forms
+
+            if (!dh && dhatuId && dhatusDb && typeof dhatusDb === "object") {
               if (dhatusDb[dhatuId]) {
                 dh = dhatusDb[dhatuId].clean || dhatusDb[dhatuId].label || dhatuId;
               }
             }
-            // fallback: lookup by mul/form value against dhatusDb entries' clean field
-            if (!dh && mul && dhatusDb && typeof dhatusDb === 'object') {
-              // exact match first
+
+            if (!dh && mul && dhatusDb && typeof dhatusDb === "object") {
               if (dhatusDb[mul]) {
                 dh = dhatusDb[mul].clean || dhatusDb[mul].label || mul;
               } else {
@@ -223,167 +453,257 @@
                 for (const key in dhatusDb) {
                   const entry = dhatusDb[key];
                   if (!entry) continue;
-                  const nEntry = normalizeDev(entry.clean || entry.label || '');
+                  const nEntry = normalizeDev(entry.clean || entry.label || "");
                   if (!nEntry) continue;
-                  if (nEntry === nMul || nEntry.startsWith(nMul) || nMul.startsWith(nEntry) || (nEntry.includes(nMul) || nMul.includes(nEntry))) {
+                  if (
+                    nEntry === nMul ||
+                    nEntry.startsWith(nMul) ||
+                    nMul.startsWith(nEntry) ||
+                    nEntry.includes(nMul) ||
+                    nMul.includes(nEntry)
+                  ) {
                     dh = entry.clean || entry.label || key;
                     break;
                   }
                 }
               }
             }
-            // final fallback: use dhatuId string so cell is not empty
+
             if (!dh) dh = dhatuId;
-            // Now compute Hindi and English using dh (or dhatuId/mul) to find a label in dhatusDb
-            let hindi = d.hindi ?? '';
-            let english = d.english ?? '';
-            if ((!hindi || !english) && dhatusDb && typeof dhatusDb === 'object') {
+
+            let hindi = d.hindi ?? "";
+            let english = d.english ?? "";
+            if ((!hindi || !english) && dhatusDb && typeof dhatusDb === "object") {
               const candidates = [dh, dhatuId, mul, meaning];
-              const nCandidates = candidates.map(c => normalizeDev(c || ''));
+              const nCandidates = candidates.map((c) => normalizeDev(c || ""));
               let foundEntry = null;
               for (const key in dhatusDb) {
                 const entry = dhatusDb[key];
                 if (!entry) continue;
-                // quick exact key match
-                if (candidates.includes(key)) { foundEntry = entry; break; }
-                const nKey = normalizeDev(key || '');
-                if (nCandidates.includes(nKey)) { foundEntry = entry; break; }
+                if (candidates.includes(key)) {
+                  foundEntry = entry;
+                  break;
+                }
+                const nKey = normalizeDev(key || "");
+                if (nCandidates.includes(nKey)) {
+                  foundEntry = entry;
+                  break;
+                }
 
-                const entryClean = normalizeDev(entry.clean || '');
-                const entryLabel = normalizeDev(entry.label || '');
-                // match by cleaned variations
+                const entryClean = normalizeDev(entry.clean || "");
+                const entryLabel = normalizeDev(entry.label || "");
                 for (const nc of nCandidates) {
                   if (!nc) continue;
-                  if (entryClean === nc || entryClean.startsWith(nc) || nc.startsWith(entryClean)) { foundEntry = entry; break; }
-                  if (entryLabel.includes(nc) || nc.includes(entryLabel)) { foundEntry = entry; break; }
+                  if (entryClean === nc || entryClean.startsWith(nc) || nc.startsWith(entryClean)) {
+                    foundEntry = entry;
+                    break;
+                  }
+                  if (entryLabel.includes(nc) || nc.includes(entryLabel)) {
+                    foundEntry = entry;
+                    break;
+                  }
                 }
                 if (foundEntry) break;
 
-                // fallback: check if original label contains the mul or meaning (non-normalized)
-                const rawLabel = (entry.label || '').toString();
-                if (mul && rawLabel.includes(mul)) { foundEntry = entry; break; }
-                if (meaning && rawLabel.includes(meaning)) { foundEntry = entry; break; }
-                // small prefix match on dh (Devanagari)
-                if (dh && (rawLabel.startsWith(dh) || (entry.clean && entry.clean.startsWith && entry.clean.startsWith(dh)))) { foundEntry = entry; break; }
+                const rawLabel = (entry.label || "").toString();
+                if (mul && rawLabel.includes(mul)) {
+                  foundEntry = entry;
+                  break;
+                }
+                if (meaning && rawLabel.includes(meaning)) {
+                  foundEntry = entry;
+                  break;
+                }
+                if (
+                  dh &&
+                  (rawLabel.startsWith(dh) || (entry.clean && entry.clean.startsWith && entry.clean.startsWith(dh)))
+                ) {
+                  foundEntry = entry;
+                  break;
+                }
               }
               if (foundEntry) {
-                const parsed = parseLabelForTranslations(foundEntry.label || '');
+                const parsed = parseLabelForTranslations(foundEntry.label || "");
                 if (!hindi) hindi = parsed.h;
                 if (!english) english = parsed.e;
               }
             }
-      html += `<tr>` +
-        `<td style="padding:8px;border-bottom:1px solid var(--border-light);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${idx+1}</td>` +
-                    `<td style="padding:8px;border-bottom:1px solid var(--border-light);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${dhatuId}</td>` +
-                    `<td style="padding:8px;border-bottom:1px solid var(--border-light);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${mul}</td>` +
-                    `<td style="padding:8px;border-bottom:1px solid var(--border-light);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;">${dh}</td>` +
-                    `<td style="padding:8px;border-bottom:1px solid var(--border-light);overflow:hidden;text-overflow:ellipsis;">${meaning}</td>` +
-                    `<td style="padding:8px;border-bottom:1px solid var(--border-light);overflow:hidden;text-overflow:ellipsis;">${hindi}</td>` +
-                    `<td style="padding:8px;border-bottom:1px solid var(--border-light);overflow:hidden;text-overflow:ellipsis;">${english}</td>` +
-                    `<td style="padding:8px;border-bottom:1px solid var(--border-light);">${ganaName}</td>` +
-                    `<td style="padding:8px;border-bottom:1px solid var(--border-light);">${padi}</td>` +
-                    `<td style="padding:8px;border-bottom:1px solid var(--border-light);">${it}</td>` +
-                    `</tr>`;
+
+            const searchableBlob = normalizeForSearch(
+              [dhatuId, mul, dh, meaning, hindi, english, padi, it].join(" | ")
+            );
+            const metaBlob = normalizeForSearch(`${padi} ${it}`);
+
+            html += `<tr data-search="${escapeHtml(searchableBlob)}" data-meta="${escapeHtml(metaBlob)}">
+              <td>${idx + 1}</td>
+              <td>${escapeHtml(dhatuId)}</td>
+              <td class="sanskrit-text" style="font-weight:700;">${escapeHtml(mul)}</td>
+              <td class="sanskrit-text" style="font-weight:800;color:#701c1c;">${escapeHtml(dh)}</td>
+              <td class="sanskrit-text">${escapeHtml(meaning)}</td>
+              <td>${escapeHtml(hindi)}</td>
+              <td>${escapeHtml(english)}</td>
+              <td class="sanskrit-text">${escapeHtml(ganaName)}</td>
+              <td>${padi ? `<span class="dg-tag-padi">${escapeHtml(padi)}</span>` : ""}</td>
+              <td>${it ? `<span class="dg-tag-it">${escapeHtml(it)}</span>` : ""}</td>
+            </tr>`;
           });
         }
-        html += '</tbody></table></div>';
+
+        html += "</tbody></table></div>";
         desc.innerHTML = html;
 
-        // wire header toggles: expand only clicked item, collapse others
-        header.addEventListener('click', (ev) => {
+        header.addEventListener("click", (ev) => {
           ev.stopPropagation();
-          container.querySelectorAll('.sutra-item.active').forEach(act => {
+          container.querySelectorAll(".sutra-item.active").forEach((act) => {
             if (act !== item) {
-              act.classList.remove('active');
-              act.querySelector('.sutra-card-header')?.setAttribute('aria-expanded','false');
+              act.classList.remove("active");
+              act.querySelector(".sutra-card-header")?.setAttribute("aria-expanded", "false");
             }
           });
-          const becoming = item.classList.toggle('active');
-          header.setAttribute('aria-expanded', becoming ? 'true' : 'false');
+          const becoming = item.classList.toggle("active");
+          header.setAttribute("aria-expanded", becoming ? "true" : "false");
         });
-        header.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); header.click(); } });
+
+        header.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            header.click();
+          }
+        });
 
         item.appendChild(header);
         item.appendChild(desc);
         container.appendChild(item);
       });
+
+      const statsEl = document.getElementById("dgSummaryStats");
+      if (statsEl) {
+        statsEl.dataset.total = String(totalDhatuCount);
+        statsEl.textContent = `कुल ${ganas.length} गणों में ${totalDhatuCount} धातवः उपलब्ध हैं।`;
+      }
+
       setupDhatuSearch();
     }
 
-    window.addEventListener('load', renderGanas);
+    function applyCombinedDhatuFilters() {
+      const input = document.getElementById("dhatuSearch");
+      const clearBtn = document.getElementById("dhatuSearchClear");
+      const container = document.getElementById("dhatuList");
+      const statsEl = document.getElementById("dgSummaryStats");
+      if (!container) return;
 
-    function setupDhatuSearch() {
-      const input = document.getElementById('dhatuSearch');
-      const container = document.getElementById('dhatuList');
-      if (!input || !container) return;
-
-      // normalizer for search (handles Devanagari combining marks when supported)
-      function normalizeForSearch(str) {
-        if (!str) return '';
-        try {
-          return str.toString().replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, ' ').replace(/\s+/g,' ').trim();
-        } catch (e) {
-          return str.toString().replace(/[\u093C-\u094D\u0951-\u0954]/g, '').toLowerCase().replace(/[^\w\s\u0900-\u097F]/g, ' ').replace(/\s+/g,' ').trim();
-        }
+      const rawVal = input ? input.value : "";
+      if (clearBtn) {
+        clearBtn.style.display = rawVal.trim() ? "block" : "none";
       }
 
-      // build searchable index on all rows grouped by card
-      const cards = Array.from(container.querySelectorAll('.sutra-item'));
-      cards.forEach(card => {
-        const rows = Array.from(card.querySelectorAll('.dhatu-table tbody tr'));
-        rows.forEach(row => {
-          const cells = Array.from(row.querySelectorAll('td'));
-          if (cells.length > 1) {
-            // Index cells 1 to 6: dhatuId, muladhatu, dhatu, meaning, Hindi, English
-            const texts = cells.slice(1, 7).map(td => td.textContent || td.innerText || '').join(' | ');
-            row.dataset.search = normalizeForSearch(texts);
+      const q = normalizeForSearch(rawVal);
+      const filterNorm = activeQuickFilter === "all" ? "" : normalizeForSearch(activeQuickFilter);
+      const isFiltering = Boolean(q || filterNorm);
+
+      let totalMatchedRows = 0;
+      let visibleCardsCount = 0;
+
+      const cards = Array.from(container.querySelectorAll(".sutra-item"));
+      cards.forEach((card) => {
+        const rows = Array.from(card.querySelectorAll(".dhatu-table tbody tr[data-search]"));
+        const header = card.querySelector(".sutra-card-header");
+        const countBadge = card.querySelector(".dg-gana-count");
+        const totalInGana = countBadge ? countBadge.dataset.total || String(rows.length) : String(rows.length);
+
+        if (!isFiltering) {
+          card.style.display = "";
+          card.classList.remove("active");
+          if (header) header.setAttribute("aria-expanded", "false");
+          if (countBadge) countBadge.textContent = `${totalInGana} धातवः`;
+          rows.forEach((r) => {
+            r.style.display = "";
+            r.classList.remove("match");
+          });
+          visibleCardsCount++;
+          totalMatchedRows += rows.length;
+          return;
+        }
+
+        let matchCount = 0;
+        rows.forEach((r) => {
+          const hay = r.dataset.search || "";
+          const meta = r.dataset.meta || "";
+          const textOk = !q || hay.includes(q);
+          const filterOk = !filterNorm || meta.includes(filterNorm);
+
+          if (textOk && filterOk) {
+            r.style.display = "";
+            r.classList.add("match");
+            matchCount++;
+          } else {
+            r.style.display = "none";
+            r.classList.remove("match");
           }
         });
+
+        if (matchCount > 0) {
+          card.style.display = "";
+          card.classList.add("active");
+          if (header) header.setAttribute("aria-expanded", "true");
+          if (countBadge) countBadge.textContent = `${matchCount} / ${totalInGana}`;
+          visibleCardsCount++;
+          totalMatchedRows += matchCount;
+        } else {
+          card.style.display = "none";
+          card.classList.remove("active");
+          if (header) header.setAttribute("aria-expanded", "false");
+        }
       });
 
-      input.addEventListener('input', (ev) => {
-        const q = normalizeForSearch(ev.target.value || '');
-        
-        cards.forEach(card => {
-          const rows = Array.from(card.querySelectorAll('.dhatu-table tbody tr'));
-          const header = card.querySelector('.sutra-card-header');
-          
-          if (!q) {
-            card.style.display = '';
-            card.classList.remove('active');
-            if (header) header.setAttribute('aria-expanded', 'false');
-            rows.forEach(r => {
-              r.style.display = '';
-              r.classList.remove('match');
-            });
-            return;
-          }
+      if (statsEl) {
+        if (!isFiltering) {
+          statsEl.textContent = `कुल ${ganas.length} गणों में ${totalMatchedRows} धातवः उपलब्ध हैं।`;
+        } else {
+          statsEl.textContent = `फ़िल्टर परिणाम: ${visibleCardsCount} गणों में ${totalMatchedRows} धातु मिले।`;
+        }
+      }
+    }
 
-          let matchCount = 0;
-          rows.forEach(r => {
-            const hay = r.dataset.search || '';
-            if (hay.includes(q)) {
-              r.style.display = '';
-              r.classList.add('match');
-              matchCount++;
-            } else {
-              r.style.display = 'none';
-              r.classList.remove('match');
-            }
-          });
+    function setDhatuFilter(filterVal, btnEl) {
+      activeQuickFilter = filterVal;
+      document.querySelectorAll("#dgFilterPills .dg-pill").forEach((p) => p.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      applyCombinedDhatuFilters();
+    }
 
-          if (matchCount > 0) {
-            card.style.display = '';
-            card.classList.add('active');
-            if (header) header.setAttribute('aria-expanded', 'true');
-          } else {
-            card.style.display = 'none';
-            card.classList.remove('active');
-            if (header) header.setAttribute('aria-expanded', 'false');
-          }
-        });
+    function clearDhatuSearch() {
+      const input = document.getElementById("dhatuSearch");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      applyCombinedDhatuFilters();
+    }
+
+    function toggleAllGanas(expand) {
+      const container = document.getElementById("dhatuList");
+      if (!container) return;
+      container.querySelectorAll(".sutra-item").forEach((card) => {
+        if (card.style.display === "none") return;
+        const header = card.querySelector(".sutra-card-header");
+        if (expand) {
+          card.classList.add("active");
+          if (header) header.setAttribute("aria-expanded", "true");
+        } else {
+          card.classList.remove("active");
+          if (header) header.setAttribute("aria-expanded", "false");
+        }
       });
     }
+
+    function setupDhatuSearch() {
+      const input = document.getElementById("dhatuSearch");
+      if (!input) return;
+      input.addEventListener("input", applyCombinedDhatuFilters);
+    }
+
+    window.addEventListener("DOMContentLoaded", renderGanas);
   </script>
 </body>
 </html>
