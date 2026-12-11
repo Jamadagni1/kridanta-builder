@@ -3,587 +3,727 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Q&A AI</title>
+  <title>Q&amp;A AI | SansGra Sanskrit Assistant</title>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script defer src="script.js"></script>
   <style>
-    /* ChatGPT-like Layout */
     body {
-        margin: 0;
-        height: 100vh;
-        height: 100dvh; /* handle mobile address bar */
-        display: flex;
-        flex-direction: column;
-        overflow: hidden; /* prevent body scroll */
+      margin: 0;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
-    
+
     .chat-layout {
-        display: flex;
-        flex: 1;
-        width: 100%;
-        background-color: var(--bg-light);
-        overflow: hidden; /* prevents layout from growing past screen */
+      display: flex;
+      flex: 1;
+      width: 100%;
+      background-color: var(--bg-light);
+      overflow: hidden;
+      position: relative;
     }
 
     /* Sidebar */
     .chat-sidebar {
-        width: 260px;
-        background-color: #202123;
-        color: white;
-        display: flex;
-        flex-direction: column;
-        transition: width 0.3s;
-        flex-shrink: 0;
+      width: 265px;
+      background-color: #202123;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, width 0.25s ease;
+      flex-shrink: 0;
+      z-index: 20;
     }
-    
+
     .sidebar-header {
-        padding: 10px;
+      padding: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .new-chat-btn {
-        width: 100%;
-        padding: 12px;
-        background-color: transparent;
-        border: 1px solid rgba(255,255,255,0.2);
-        color: white;
-        border-radius: 6px;
-        text-align: left;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        transition: background 0.2s;
+      width: 100%;
+      padding: 11px 12px;
+      background-color: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: white;
+      border-radius: 8px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      transition: background 0.2s;
     }
 
     .new-chat-btn:hover {
-        background-color: rgba(255,255,255,0.1);
+      background-color: rgba(255, 255, 255, 0.12);
     }
 
     .history-list {
-        flex: 1;
-        overflow-y: auto;
-        padding: 10px;
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
     }
 
     .history-item {
-        padding: 10px;
-        margin-bottom: 5px;
-        border-radius: 6px;
-        cursor: pointer;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        font-size: 0.9em;
-        color: #ececf1;
-        display: flex;
-        align-items: center;
-        gap: 10px;
+      padding: 10px;
+      margin-bottom: 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 0.9em;
+      color: #ececf1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s;
     }
 
     .history-item:hover {
-        background-color: #2a2b32;
+      background-color: #2a2b32;
     }
 
     /* Main Chat Area */
     .chat-main {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        background-color: #ffffff;
-        position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #ffffff;
+      position: relative;
+      min-width: 0;
     }
 
     body.dark .chat-main {
-        background-color: #343541;
+      background-color: #343541;
+    }
+
+    .qna-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      border-bottom: 1px solid rgba(112, 28, 28, 0.12);
+      background: rgba(255, 251, 242, 0.9);
+      flex-shrink: 0;
+    }
+
+    body.dark .qna-top-bar {
+      background: #2b2c36;
+      border-bottom-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .qna-quick-prompts {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 8px 18px;
+      background: rgba(254, 243, 199, 0.35);
+      border-bottom: 1px solid rgba(112, 28, 28, 0.1);
+      flex-shrink: 0;
+    }
+
+    body.dark .qna-quick-prompts {
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+
+    .qna-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(112, 28, 28, 0.25);
+      background: #ffffff;
+      color: #701c1c;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .qna-chip:hover {
+      background: #701c1c;
+      color: #ffffff;
+    }
+
+    body.dark .qna-chip {
+      background: #40414f;
+      color: #fcd34d;
+      border-color: rgba(252, 211, 77, 0.28);
     }
 
     .chat-messages {
-        flex: 1;
-        overflow-y: auto;
-        padding-bottom: 120px; /* space for input area */
+      flex: 1;
+      overflow-y: auto;
+      padding-bottom: 120px;
     }
 
     .message-row {
-        padding: 24px 20%;
-        display: flex;
-        gap: 20px;
+      padding: 20px 14%;
+      display: flex;
+      gap: 18px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.04);
     }
 
     .message-row.user {
-        background-color: transparent;
+      background-color: transparent;
     }
 
     .message-row.ai {
-        background-color: #f7f7f8;
+      background-color: #f7f7f8;
     }
 
     body.dark .message-row.ai {
-        background-color: #444654;
+      background-color: #444654;
     }
 
     .avatar {
-        width: 30px;
-        height: 30px;
-        border-radius: 4px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      font-size: 0.95rem;
     }
 
     .avatar.user { background-color: #10a37f; color: white; }
-    .avatar.ai { background-color: #701c1c; color: white; }
+    .avatar.ai { background-color: #701c1c; color: #fcd34d; }
 
     .message-content {
-        flex: 1;
-        line-height: 1.6;
-        color: #374151;
-        font-size: 16px;
+      flex: 1;
+      line-height: 1.65;
+      color: #374151;
+      font-size: 16px;
+      word-break: break-word;
     }
 
     body.dark .message-content {
-        color: #d1d5db;
+      color: #e5e7eb;
     }
 
     /* Input Area */
     .chat-input-container {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        padding: 24px 20%;
-        background-image: linear-gradient(180deg, rgba(255,255,255,0) 0%, #ffffff 50%);
-        box-sizing: border-box;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 18px 14% 22px;
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 45%);
+      box-sizing: border-box;
     }
 
     body.dark .chat-input-container {
-        background-image: linear-gradient(180deg, rgba(52,53,65,0) 0%, #343541 50%);
+      background-image: linear-gradient(180deg, rgba(52, 53, 65, 0) 0%, #343541 45%);
     }
 
     .chat-input-wrapper {
-        position: relative;
-        display: flex;
-        align-items: center;
-        background-color: #ffffff;
-        border: 1px solid rgba(0,0,0,0.1);
-        border-radius: 12px;
-        box-shadow: 0 0 15px rgba(0,0,0,0.05);
+      position: relative;
+      display: flex;
+      align-items: center;
+      background-color: #ffffff;
+      border: 1.5px solid rgba(112, 28, 28, 0.18);
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
     }
 
     body.dark .chat-input-wrapper {
-        background-color: #40414f;
-        border-color: rgba(255,255,255,0.1);
+      background-color: #40414f;
+      border-color: rgba(255, 255, 255, 0.14);
     }
 
     .chat-input {
-        flex: 1;
-        padding: 16px;
-        padding-right: 50px;
-        border: none;
-        background: transparent;
-        font-size: 16px;
-        outline: none;
-        color: #374151;
+      flex: 1;
+      padding: 15px 48px 15px 16px;
+      border: none;
+      background: transparent;
+      font-size: 16px;
+      outline: none;
+      color: #374151;
     }
 
     body.dark .chat-input { color: #ececf1; }
 
     .send-btn {
-        position: absolute;
-        right: 10px;
-        bottom: 10px;
-        background: transparent;
-        border: none;
-        color: #10a37f;
-        font-size: 20px;
-        cursor: pointer;
-        padding: 5px;
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: #701c1c;
+      font-size: 19px;
+      cursor: pointer;
+      padding: 6px 8px;
+      transition: transform 0.15s ease, color 0.2s ease;
     }
 
-    .send-btn:hover { color: #0d8a6a; }
-    
+    .send-btn:hover {
+      color: #9a3412;
+      transform: scale(1.06);
+    }
+
+    body.dark .send-btn {
+      color: #fcd34d;
+    }
+
+    .mobile-history-btn {
+      display: none;
+      background: rgba(112, 28, 28, 0.1);
+      color: #701c1c;
+      border: 1px solid rgba(112, 28, 28, 0.25);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     @media (max-width: 768px) {
-        .chat-sidebar { display: none; }
-        .message-row { padding: 15px; }
-        .chat-input-container { padding: 15px; }
+      .mobile-history-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .chat-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
+
+      .chat-sidebar.mobile-open {
+        transform: translateX(0);
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.4);
+      }
+
+      .message-row { padding: 15px; }
+      .chat-input-container { padding: 14px; }
     }
   </style>
+</head>
 <body>
   <div id="site-header" style="z-index:100; flex-shrink: 0;"></div>
+
   <div class="chat-layout">
-    <aside class="chat-sidebar">
+    <aside class="chat-sidebar" id="chatSidebar">
       <div class="sidebar-header">
-        <button class="new-chat-btn" onclick="startNewChat()"><i class="fa-solid fa-plus"></i> New chat</button>
+        <button type="button" class="new-chat-btn" onclick="startNewChat()">
+          <i class="fa-solid fa-plus"></i> New chat
+        </button>
       </div>
-      <div class="history-list" id="historyList">
-        <!-- History populates here -->
-      </div>
+      <div class="history-list" id="historyList"></div>
     </aside>
 
     <main class="chat-main">
+      <div class="qna-top-bar">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <button type="button" class="mobile-history-btn" onclick="toggleMobileHistory()">
+            <i class="fa-solid fa-clock-rotate-left"></i> History
+          </button>
+          <span style="font-weight:800; color:#701c1c; font-size:0.98rem;">
+            <i class="fa-solid fa-robot"></i> SansGra व्याकरण प्रश्नोत्तरी AI
+          </span>
+        </div>
+        <button type="button"
+                onclick="clearSavedHistory()"
+                style="background:none;border:none;color:#6b4c35;font-size:0.84rem;font-weight:700;cursor:pointer;">
+          <i class="fa-regular fa-trash-can"></i> Clear History
+        </button>
+      </div>
+
+      <div class="qna-quick-prompts" aria-label="त्वरित प्रश्न">
+        <button type="button" class="qna-chip" onclick="sendQuickPrompt('पाणिनि कौन थे?')">पाणिनि कौन थे?</button>
+        <button type="button" class="qna-chip" onclick="sendQuickPrompt('शिवसूत्रों की संख्या कितनी है?')">शिवसूत्र कितने हैं?</button>
+        <button type="button" class="qna-chip" onclick="sendQuickPrompt('संधि किसे कहते हैं?')">संधि क्या है?</button>
+        <button type="button" class="qna-chip" onclick="sendQuickPrompt('कारक कितने होते हैं?')">कारक कितने होते हैं?</button>
+        <button type="button" class="qna-chip" onclick="sendQuickPrompt('लकार कितने प्रकार के होते हैं?')">लकार कितने हैं?</button>
+      </div>
+
       <div class="chat-messages" id="chatMessages">
         <div class="message-row ai">
           <div class="avatar ai"><i class="fa-solid fa-robot"></i></div>
-          <div class="message-content">Hello! I am your Sanskrit AI Assistant. Ask me anything about Panini, grammar rules, or translations.</div>
+          <div class="message-content">
+            नमस्ते! मैं आपका संस्कृत व्याकरण सहायक हूँ। पाणिनि, अष्टाध्यायी, सन्धि, समास, धातु, प्रत्यय या लकार से जुड़े प्रश्न पूछें।
+          </div>
         </div>
       </div>
-      
+
       <div class="chat-input-container">
         <div class="chat-input-wrapper">
-          <input type="text" class="chat-input" id="qnaInput" placeholder="Send a message..." onkeydown="handleEnter(event)" autocomplete="off">
-          <button class="send-btn" onclick="askQuestion()"><i class="fa-solid fa-paper-plane"></i></button>
+          <input type="text"
+                 class="chat-input"
+                 id="qnaInput"
+                 placeholder="Send a message (Hindi, Sanskrit, or Hinglish)..."
+                 onkeydown="handleEnter(event)"
+                 autocomplete="off">
+          <button type="button" class="send-btn" aria-label="भेजें" onclick="askQuestion()">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
         </div>
       </div>
     </main>
   </div>
 
   <script>
-    let qaData = [];
+    const FALLBACK_QA = [
+      { q: "पाणिनि कौन थे?", a: "महर्षि पाणिनि संस्कृत के महानतम व्याकरणाचार्य और 'अष्टाध्यायी' के रचयिता थे।" },
+      { q: "शिवसूत्रों की संख्या कितनी है?", a: "माहेश्वर (शिव) सूत्रों की संख्या 14 है (अइउण् से हल् तक)।" },
+      { q: "संधि किसे कहते हैं?", a: "दो निकटवर्ती वर्णों के परस्पर मेल से होने वाले ध्वन्यात्मक परिवर्तन को संधि कहते हैं।" },
+      { q: "कारक कितने होते हैं?", a: "संस्कृत में 6 प्रमुख कारक होते हैं: कर्ता, कर्म, करण, सम्प्रदान, अपादान और अधिकरण।" },
+      { q: "लकार कितने प्रकार के होते हैं?", a: "संस्कृत में 10 लकार होते हैं (लट्, लिट्, लुट्, लृट्, लेट्, लोट्, लङ्, लिङ्, लुङ्, लृङ्)।" }
+    ];
 
-    // Hinglish to Sanskrit/Devanagari word mapping for common casual spellings
+    let qaData = [...FALLBACK_QA];
+
     const hinglishMap = {
-        // Panini related
-        'panini': 'पाणिनि', 'pāṇini': 'पाणिनि', 'paniniji': 'पाणिनिजी', 'paninidas': 'पाणिनिदास',
-        'ashtadhyayi': 'अष्टाध्यायी', 'ashtadhyaya': 'अष्टाध्यायी', 'astadhyayi': 'अष्टाध्यायी',
-        'mahabhashya': 'महाभाष्य', 'mahabhashyam': 'महाभाष्यम्',
-        'katyayana': 'कात्यायन', 'katyayanaji': 'कात्यायनजी',
-        'shalatura': 'शलातुर', 'shalatoor': 'शलातुर',
-        // Grammar terms (Sanskrit)
-        'sutra': 'सूत्र', 'sutram': 'सूत्रम्', 'sutras': 'सूत्राणि',
-        'sandhi': 'संधि', 'sandhih': 'संधिः',
-        'samasa': 'समास', 'samāsā': 'समासः',
-        'dhatu': 'धातु', 'dhatuh': 'धातुः', 'root': 'धातु',
-        'pratyaya': 'प्रत्यय', 'pratyayah': 'प्रत्ययः', 'suffix': 'प्रत्यय',
-        'upasarga': 'उपसर्ग', 'upasargah': 'उपसर्गः', 'prefix': 'उपसर्ग',
-        'karaka': 'कारक', 'karakam': 'कारकम्', 'case': 'कारक',
-        'kart': 'कर्ता', 'karta': 'कर्ता', 'subject': 'कर्ता',
-        'karma': 'कर्म', 'karmam': 'कर्मम्', 'object': 'कर्म',
-        'karana': 'करण', 'karanam': 'करणम्', 'instrument': 'करण',
-        'sampradan': 'सम्प्रदान', 'sampradāna': 'सम्प्रदान', 'dative': 'सम्प्रदान',
-        'apadan': 'अपादान', 'apādāna': 'अपादान', 'ablative': 'अपादान',
-        'sambandh': 'संबंध', 'sambandha': 'संबंध', 'genitive': 'संबंध',
-        'adhikaran': 'अधिकरण', 'adhikaraṇa': 'अधिकरण', 'locative': 'अधिकरण',
-        'ling': 'लिंग', 'lingam': 'लिंगम्', 'gender': 'लिंग',
-        'vachan': 'वचन', 'vachanam': 'वचनम्', 'number': 'वचन',
-        'vibhakti': 'विभक्ति', 'case ending': 'विभक्ति',
-        'lakar': 'लकार', 'lakāra': 'लकार', 'tense': 'लकार',
-        'lat': 'लट्', 'lṭ': 'लट्', 'present': 'वर्तमान',
-        'lang': 'लङ्', 'lṅ': 'लङ्', 'past': 'भूत',
-        'lrit': 'लृट्', 'lṛṭ': 'लृट्', 'future': 'भविष्यत',
-        'vidhi': 'विधि', 'vidhih': 'विधिः', 'rule': 'विधि',
-        'nishedh': 'निषेध', 'niṣedha': 'निषेध', 'prohibition': 'निषेध',
-        'samjna': 'संज्ञा', 'saṃjñā': 'संज्ञा', 'noun': 'संज्ञा',
-        'sarvnam': 'सर्वनाम', 'sarvanāma': 'सर्वनाम', 'pronoun': 'सर्वनाम',
-        'visheshan': 'विशेषण', 'viśeṣaṇa': 'विशेषण', 'adjective': 'विशेषण',
-        'avyay': 'अव्यय', 'avyayam': 'अव्ययम्', 'indeclinable': 'अव्यय',
-        'tatpurush': 'तत्पुरुष', 'tatpuruṣa': 'तत्पुरुष',
-        'dvandv': 'द्वंद्व', 'dvandva': 'द्वंद्व',
-        'bahuvrihi': 'बहुव्रीहि', 'bahuvrīhi': 'बहुव्रीहि',
-        'karmadharay': 'कर्मधारय', 'karmadhāraya': 'कर्मधारय',
-        'dviguh': 'द्विगु', 'dvigu': 'द्विगु',
-        // Common words
-        'kya': 'क्या', 'kya hai': 'क्या है',
-        'kaise': 'कैसे', 'kaisa': 'कैसा',
-        'kyun': 'क्यों', 'kyon': 'क्यों', 'karan': 'कारण',
-        'kab': 'कब', 'kitna': 'कितना', 'kitne': 'कितने',
-        'kaun': 'कौन', 'kaha': 'कहाँ', 'kahan': 'कहाँ',
-        'hai': 'है', 'hain': 'हैं', 'tha': 'था', 'thi': 'थी',
-        'ka': 'का', 'ki': 'की', 'ke': 'के',
-        'mein': 'में', 'me': 'में',
-        'se': 'से', 'ko': 'को', 'par': 'पर', 'ke liye': 'के लिए',
-        'aur': 'और', 'ya': 'या', 'lekin': 'लेकिन', 'parantu': 'परन्तु',
-        'kya aap': 'क्या आप',
-        // Time
-        'kal': 'कल', 'aaj': 'आज', 'parso': 'पर्सो',
-        'subah': 'सुबह', 'dopahar': 'दोपहर', 'shaam': 'शाम', 'raat': 'रात',
-        // Numbers
-        'ek': 'एक', 'do': 'दो', 'teen': 'तीन', 'char': 'चार', 'panch': 'पाँच',
-        'chh': 'छः', 'sat': 'सात', 'aath': 'आठ', 'nau': 'नौ', 'das': 'दस',
-        // Common verbs
-        'karna': 'करना', 'kare': 'करे', 'karega': 'करेगा',
-        'hona': 'होना', 'hoga': 'होगा', 'hai': 'है',
-        'janna': 'जानना', 'jane': 'जाने', 'janta': 'जानता',
-        'bata': 'बताए', 'bataye': 'बताए', 'batao': 'बताओ',
-        'puchna': 'पूछना', 'puchte': 'पूछते',
-        'dekhna': 'देखना', 'dekho': 'देखो',
-        'sunna': 'सुनना', 'suno': 'सुनो',
-        // Pronouns
-        'main': 'मैं', 'mein': 'मैं',
-        'aap': 'आप', 'tum': 'तुम', 'tu': 'तू',
-        'woh': 'वह', 've': 'वे', 'ye': 'ये', 'is': 'इस',
-        'mera': 'मेरा', 'meri': 'मेरी', 'mere': 'मेरे',
-        'tera': 'तेरा', 'teri': 'तेरी', 'tere': 'तेरे',
-        'uska': 'उसका', 'uski': 'उसकी', 'uske': 'उसके',
-        // Questions
-        'sawal': 'सवाल', 'sawaal': 'सवाल', 'question': 'प्रश्न',
-        'jawab': 'जवाब', 'javab': 'जवाब', 'answer': 'उत्तर',
-        'matlab': 'मतलब', 'meaning': 'अर्थ',
-        'vyakaran': 'व्याकरण', 'vyakarana': 'व्याकरण', 'grammar': 'व्याकरण',
-        'sanskrit': 'संस्कृत', 'samskrit': 'संस्कृत',
-        'paniniye': 'पाणिनीय', 'paniniya': 'पाणिनीय',
-        // Common transliterations
-        'sh': 'श', 'shri': 'श्री', 'shree': 'श्री',
-        'ri': 'री', 'di': 'दी', 'ki': 'की',
-        'v': 'व', 'b': 'ब', 'm': 'म',
-        // Devanagari common
-        'kah': 'कः', 'kim': 'किम्', 'kaha': 'कहाँ',
-        'katham': 'कथम्', 'kasmin': 'कस्मिन्',
-        'sati': 'सति',
-        // Sanskrit words (common spellings)
-        'namah': 'नमः', 'namo': 'नमो',
-        'swami': 'स्वामी', 'swamiji': 'स्वामीजी',
-        'pandit': 'पण्डित', 'panditji': 'पण्डितजी',
-        'acharya': 'आचार्य', 'acharyaji': 'आचार्यजी',
-        'bhagwan': 'भगवान', 'bhagavan': 'भगवान्',
-        'dev': 'देव', 'deva': 'देवः', 'devi': 'देवी',
-        'rishi': 'ऋषि', 'rsi': 'ऋषि',
-        'muni': 'मुनि', 'muniji': 'मुनिजी',
-        'yogi': 'योगी', 'yogin': 'योगिन्',
-        'sadhu': 'साधु', 'sadhuji': 'साधुजी',
-        'mantra': 'मन्त्र', 'mantram': 'मन्त्रम्',
-        'stotra': 'स्तोत्र', 'stotram': 'स्तोत्रम्',
-        'bhajan': 'भजन', 'bhajanam': 'भजनम्',
-        'kirtan': 'कीर्तन', 'kirtanam': 'कीर्तनम्',
-        'yajna': 'यज्ञ', 'yajnam': 'यज्ञम्', 'hawan': 'हवन',
-        'homa': 'होम', 'homam': 'होमम्',
-        'tirth': 'तीर्थ', 'tirtha': 'तीर्थ', 'tirthyatra': 'तीर्थयात्रा',
-        'darshan': 'दर्शन', 'darshanam': 'दर्शनम्',
-        'prasad': 'प्रसाद', 'prasadam': 'प्रसादम्',
-        'aarti': 'आरती', 'arti': 'आरती',
-        'pooja': 'पूजा', 'puja': 'पूजा', 'pujaji': 'पूजाजी',
-        'bhakti': 'भक्ति', 'bhaktih': 'भक्तिः',
-        'prem': 'प्रेम', 'priya': 'प्रिय',
-        'shanti': 'शान्ति', 'shantih': 'शान्तिः',
-        'sukha': 'सुख', 'dukh': 'दुख', 'dukkha': 'दुःख',
-        'moksh': 'मोक्ष', 'moksha': 'मोक्ष', 'nirvan': 'निर्वाण', 'nirvana': 'निर्वाण',
-        'karma': 'कर्म', 'karmam': 'कर्मम्',
-        'dharma': 'धर्म', 'dharmah': 'धर्मः',
-        'artha': 'अर्थ', 'kam': 'काम',
-        // Letters/alphabets
-        'swar': 'स्वर', 'vowel': 'स्वर',
-        'vyanjan': 'व्यंजन', 'consonant': 'व्यंजन',
-        'maatra': 'मात्रा', 'matra': 'मात्रा',
-        'varn': 'वर्ण', 'varnam': 'वर्णम्',
-        'akshar': 'अक्षर', 'aksharam': 'अक्षरम्',
-        // Grammar concepts
-        'sandhi vigrah': 'संधि विग्रह', 'vigrah': 'विग्रह', 'split': 'विग्रह',
-        'pratyay vigrah': 'प्रत्यय विग्रह',
-        'dhatu gan': 'धातु गण', 'gan': 'गण', 'group': 'गण',
-        'dhatu path': 'धातुपाठ', 'dhatupath': 'धातुपाठ',
-        'gan path': 'गणपाठ', 'ganpath': 'गणपाठ',
-        // Dhatu categories
-        'parasmaipadi': 'परasmaipada', 'parasmai': 'परasmaipada',
-        'atmanepadi': 'आत्मनेपदी', 'atmane': 'आत्मनेपदी',
-        'ubhay': 'उभय', 'ubhaya': 'उभय',
-        // Tenses
-        'vartman': 'वर्तमान', 'bhavishy': 'भविष्यत', 'bhut': 'भूत',
-        // Cases
-        'nominative': 'प्रथमा', 'accusative': 'द्वितीया',
-        'instrumental': 'तृतीया', 'dative': 'चतुर्थी',
-        'ablative': 'पञ्चमी', 'genitive': 'षष्ठी',
-        'locative': 'सप्तमी', 'vocative': 'सम्बोधन',
-        // Numbers
-        'ekvachan': 'एकवचन', 'ekavachan': 'एकवचन', 'singular': 'एकवचन',
-        'dvivachan': 'द्विवचन', 'dwi': 'द्वि', 'dual': 'द्विवचन',
-        'bahuvachan': 'बहुवचन', 'bahu': 'बहु', 'plural': 'बहुवचन',
-        // Persons
-        'prathama': 'प्रथम', 'first': 'प्रथम',
-        'madhyama': 'मध्यम', 'second': 'मध्यम',
-        'uttama': 'उत्तम', 'third': 'उत्तम',
-        // Moods
-        'vidhi': 'विधि', 'ashirvad': 'आशीर्वाद', 'blessing': 'आशीर्वाद',
-        'prayog': 'प्रयोग', 'usage': 'प्रयोग',
-        // Other
-        'sandhi vigrah': 'संधि विग्रह',
-        'sutra meaning': 'सूत्रार्थ',
-        'panini sutra': 'पाणिनीय सूत्र',
-        'ashtadhyayi sutra': 'अष्टाध्यायी सूत्र',
-        'shiva sutra': 'शिवसूत्र',
-        'maheshwar sutra': 'माहेश्वरसूत्र',
-        'shiva sutrani': 'शिवसूत्राणि',
-        // Common question patterns
-        'kya hai': 'क्या है', 'kya h': 'क्या है',
-        'ka matlab': 'का मतलब', 'matlab kya': 'मतलब क्या',
-        'kise': 'किसे', 'kisko': 'किसको',
-        'kiske': 'किसके', 'kiski': 'किसकी',
-        'isme': 'इसमें', 'ismein': 'इसमें',
-        'usme': 'उसमें', 'usmein': 'उसमें',
-        'isme kya': 'इसमें क्या',
+      // Panini related
+      "panini": "पाणिनि", "pāṇini": "पाणिनि", "paniniji": "पाणिनिजी", "paninidas": "पाणिनिदास",
+      "ashtadhyayi": "अष्टाध्यायी", "ashtadhyaya": "अष्टाध्यायी", "astadhyayi": "अष्टाध्यायी",
+      "mahabhashya": "महाभाष्य", "mahabhashyam": "महाभाष्यम्",
+      "katyayana": "कात्यायन", "katyayanaji": "कात्यायनजी",
+      "shalatura": "शलातुर", "shalatoor": "शलातुर",
+      // Grammar terms
+      "sutra": "सूत्र", "sutram": "सूत्रम्", "sutras": "सूत्राणि",
+      "sandhi": "संधि", "sandhih": "संधिः",
+      "samasa": "समास", "samāsā": "समासः",
+      "dhatu": "धातु", "dhatuh": "धातुः", "root": "धातु",
+      "pratyaya": "प्रत्यय", "pratyayah": "प्रत्ययः", "suffix": "प्रत्यय",
+      "upasarga": "उपसर्ग", "upasargah": "उपसर्गः", "prefix": "उपसर्ग",
+      "karaka": "कारक", "karakam": "कारकम्", "case": "कारक",
+      "kart": "कर्ता", "karta": "कर्ता", "subject": "कर्ता",
+      "karma": "कर्म", "karmam": "कर्मम्", "object": "कर्म",
+      "karana": "करण", "karanam": "करणम्", "instrument": "करण",
+      "sampradan": "सम्प्रदान", "sampradāna": "सम्प्रदान", "dative": "सम्प्रदान",
+      "apadan": "अपादान", "apādāna": "अपादान", "ablative": "अपादान",
+      "sambandh": "संबंध", "sambandha": "संबंध", "genitive": "संबंध",
+      "adhikaran": "अधिकरण", "adhikaraṇa": "अधिकरण", "locative": "अधिकरण",
+      "ling": "लिंग", "lingam": "लिंगम्", "gender": "लिंग",
+      "vachan": "वचन", "vachanam": "वचनम्", "number": "वचन",
+      "vibhakti": "विभक्ति", "case ending": "विभक्ति",
+      "lakar": "लकार", "lakāra": "लकार", "tense": "लकार",
+      "lat": "लट्", "lṭ": "लट्", "present": "वर्तमान",
+      "lang": "लङ्", "lṅ": "लङ्", "past": "भूत",
+      "lrit": "लृट्", "lṛṭ": "लृट्", "future": "भविष्यत",
+      "vidhi": "विधि", "vidhih": "विधिः", "rule": "विधि",
+      "nishedh": "निषेध", "niṣedha": "निषेध", "prohibition": "निषेध",
+      "samjna": "संज्ञा", "saṃjñā": "संज्ञा", "noun": "संज्ञा",
+      "sarvnam": "सर्वनाम", "sarvanāma": "सर्वनाम", "pronoun": "सर्वनाम",
+      "visheshan": "विशेषण", "viśeṣaṇa": "विशेषण", "adjective": "विशेषण",
+      "avyay": "अव्यय", "avyayam": "अव्ययम्", "indeclinable": "अव्यय",
+      "tatpurush": "तत्पुरुष", "tatpuruṣa": "तत्पुरुष",
+      "dvandv": "द्वंद्व", "dvandva": "द्वंद्व",
+      "bahuvrihi": "बहुव्रीहि", "bahuvrīhi": "बहुव्रीहि",
+      "karmadharay": "कर्मधारय", "karmadhāraya": "कर्मधारय",
+      "dviguh": "द्विगु", "dvigu": "द्विगु",
+      // Common words
+      "kya": "क्या", "kya hai": "क्या है", "kya h": "क्या है", "kya aap": "क्या आप",
+      "kaise": "कैसे", "kaisa": "कैसा",
+      "kyun": "क्यों", "kyon": "क्यों", "karan": "कारण",
+      "kab": "कब", "kitna": "कितना", "kitne": "कितने",
+      "kaun": "कौन", "kaha": "कहाँ", "kahan": "कहाँ",
+      "hai": "है", "hain": "हैं", "tha": "था", "thi": "थी",
+      "ka": "का", "ki": "की", "ke": "के",
+      "mein": "में", "me": "में",
+      "se": "से", "ko": "को", "par": "पर", "ke liye": "के लिए",
+      "aur": "और", "ya": "या", "lekin": "लेकिन", "parantu": "परन्तु",
+      // Time & numbers
+      "kal": "कल", "aaj": "आज", "parso": "पर्सो",
+      "subah": "सुबह", "dopahar": "दोपहर", "shaam": "शाम", "raat": "रात",
+      "ek": "एक", "do": "दो", "teen": "तीन", "char": "चार", "panch": "पाँच",
+      "chh": "छः", "sat": "सात", "aath": "आठ", "nau": "नौ", "das": "दस",
+      // Verbs & pronouns
+      "karna": "करना", "kare": "करे", "karega": "करेगा",
+      "hona": "होना", "hoga": "होगा",
+      "janna": "जानना", "jane": "जाने", "janta": "जानता",
+      "bata": "बताए", "bataye": "बताए", "batao": "बताओ",
+      "puchna": "पूछना", "puchte": "पूछते",
+      "dekhna": "देखना", "dekho": "देखो",
+      "sunna": "सुनना", "suno": "सुनो",
+      "main": "मैं", "aap": "आप", "tum": "तुम", "tu": "तू",
+      "woh": "वह", "ve": "वे", "ye": "ये", "is": "इस",
+      "mera": "मेरा", "meri": "मेरी", "mere": "मेरे",
+      "tera": "तेरा", "teri": "तेरी", "tere": "तेरे",
+      "uska": "उसका", "uski": "उसकी", "uske": "उसके",
+      // Questions & grammar
+      "sawal": "सवाल", "sawaal": "सवाल", "question": "प्रश्न",
+      "jawab": "जवाब", "javab": "जवाब", "answer": "उत्तर",
+      "matlab": "मतलब", "meaning": "अर्थ", "ka matlab": "का मतलब", "matlab kya": "मतलब क्या",
+      "vyakaran": "व्याकरण", "vyakarana": "व्याकरण", "grammar": "व्याकरण",
+      "sanskrit": "संस्कृत", "samskrit": "संस्कृत",
+      "paniniye": "पाणिनीय", "paniniya": "पाणिनीय",
+      "shri": "श्री", "shree": "श्री",
+      "kah": "कः", "kim": "किम्", "katham": "कथम्", "kasmin": "कस्मिन्", "sati": "सति",
+      "namah": "नमः", "namo": "नमो",
+      "swami": "स्वामी", "swamiji": "स्वामीजी",
+      "pandit": "पण्डित", "panditji": "पण्डितजी",
+      "acharya": "आचार्य", "acharyaji": "आचार्यजी",
+      "bhagwan": "भगवान", "bhagavan": "भगवान्",
+      "dev": "देव", "deva": "देवः", "devi": "देवी",
+      "rishi": "ऋषि", "rsi": "ऋषि",
+      "muni": "मुनि", "muniji": "मुनिजी",
+      "yogi": "योगी", "yogin": "योगिन्",
+      "sadhu": "साधु", "sadhuji": "साधुजी",
+      "mantra": "मन्त्र", "mantram": "मन्त्रम्",
+      "stotra": "स्तोत्र", "stotram": "स्तोत्रम्",
+      "bhajan": "भजन", "bhajanam": "भजनम्",
+      "kirtan": "कीर्तन", "kirtanam": "कीर्तनम्",
+      "yajna": "यज्ञ", "yajnam": "यज्ञम्", "hawan": "हवन",
+      "homa": "होम", "homam": "होमम्",
+      "tirth": "तीर्थ", "tirtha": "तीर्थ", "tirthyatra": "तीर्थयात्रा",
+      "darshan": "दर्शन", "darshanam": "दर्शनम्",
+      "prasad": "प्रसाद", "prasadam": "प्रसादम्",
+      "aarti": "आरती", "arti": "आरती",
+      "pooja": "पूजा", "puja": "पूजा", "pujaji": "पूजाजी",
+      "bhakti": "भक्ति", "bhaktih": "भक्तिः",
+      "prem": "प्रेम", "priya": "प्रिय",
+      "shanti": "शान्ति", "shantih": "शान्तिः",
+      "sukha": "सुख", "dukh": "दुख", "dukkha": "दुःख",
+      "moksh": "मोक्ष", "moksha": "मोक्ष", "nirvan": "निर्वाण", "nirvana": "निर्वाण",
+      "karma": "कर्म", "karmam": "कर्मम्",
+      "dharma": "धर्म", "dharmah": "धर्मः",
+      "artha": "अर्थ", "kam": "काम",
+      "swar": "स्वर", "vowel": "स्वर",
+      "vyanjan": "व्यंजन", "consonant": "व्यंजन",
+      "maatra": "मात्रा", "matra": "मात्रा",
+      "varn": "वर्ण", "varnam": "वर्णम्",
+      "akshar": "अक्षर", "aksharam": "अक्षरम्",
+      "sandhi vigrah": "संधि विग्रह", "vigrah": "विग्रह", "split": "विग्रह",
+      "pratyay vigrah": "प्रत्यय विग्रह",
+      "dhatu gan": "धातु गण", "gan": "गण", "group": "गण",
+      "dhatu path": "धातुपाठ", "dhatupath": "धातुपाठ",
+      "gan path": "गणपाठ", "ganpath": "गणपाठ",
+      "parasmaipadi": "परस्मैपद", "parasmai": "परस्मैपद",
+      "atmanepadi": "आत्मनेपदी", "atmane": "आत्मनेपदी",
+      "ubhay": "उभय", "ubhaya": "उभय",
+      "vartman": "वर्तमान", "bhavishy": "भविष्यत", "bhut": "भूत",
+      "nominative": "प्रथमा", "accusative": "द्वितीया",
+      "instrumental": "तृतीया", "dative": "चतुर्थी",
+      "ablative": "पञ्चमी", "genitive": "षष्ठी",
+      "locative": "सप्तमी", "vocative": "सम्बोधन",
+      "ekvachan": "एकवचन", "ekavachan": "एकवचन", "singular": "एकवचन",
+      "dvivachan": "द्विवचन", "dwi": "द्वि", "dual": "द्विवचन",
+      "bahuvachan": "बहुवचन", "bahu": "बहु", "plural": "बहुवचन",
+      "prathama": "प्रथम", "first": "प्रथम",
+      "madhyama": "मध्यम", "second": "मध्यम",
+      "uttama": "उत्तम", "third": "उत्तम",
+      "ashirvad": "आशीर्वाद", "blessing": "आशीर्वाद",
+      "prayog": "प्रयोग", "usage": "प्रयोग",
+      "sutra meaning": "सूत्रार्थ",
+      "panini sutra": "पाणिनीय सूत्र",
+      "ashtadhyayi sutra": "अष्टाध्यायी सूत्र",
+      "shiva sutra": "शिवसूत्र",
+      "maheshwar sutra": "माहेश्वरसूत्र",
+      "shiva sutrani": "शिवसूत्राणि",
+      "kise": "किसे", "kisko": "किसको",
+      "kiske": "किसके", "kiski": "किसकी",
+      "isme": "इसमें", "ismein": "इसमें",
+      "usme": "उसमें", "usmein": "उसमें",
+      "isme kya": "इसमें क्या"
     };
 
-    // Normalize Hinglish/mixed query to standard form
     function normalizeQuery(query) {
-        if (!query) return "";
+      if (!query) return "";
+      let normalized = query.toLowerCase().trim();
+      normalized = normalized.replace(/[।॥\.\?\!\,]/g, " ");
+      normalized = normalized.replace(/\s+/g, " ").trim();
 
-        let normalized = query.toLowerCase().trim();
+      const tokens = normalized.split(" ");
+      const mappedTokens = tokens.map((token) => {
+        if (hinglishMap[token]) return hinglishMap[token];
+        for (const [key, value] of Object.entries(hinglishMap)) {
+          if (token.length > 2 && (token.includes(key) || key.includes(token))) {
+            return value;
+          }
+        }
+        return token;
+      });
 
-        // Replace common punctuation/spaces
-        normalized = normalized.replace(/[।॥\.\?\!\,]/g, ' '); // Devanagari dandas and punctuation
-        normalized = normalized.replace(/[?.!,]/g, ' ');
-        normalized = normalized.replace(/\s+/g, ' ').trim();
-
-        // Tokenize and map each word
-        const tokens = normalized.split(' ');
-        const mappedTokens = tokens.map(token => {
-            // Check exact match in map
-            if (hinglishMap[token]) {
-                return hinglishMap[token];
-            }
-            // Check partial matches for compound words
-            for (let [key, value] of Object.entries(hinglishMap)) {
-                if (token.includes(key) || key.includes(token)) {
-                    return value;
-                }
-            }
-            return token;
-        });
-
-        // Rejoin - try both original order and Devanagari
-        let result = mappedTokens.join(' ');
-        return result;
+      return mappedTokens.join(" ");
     }
 
-    // Calculate similarity score between two strings
     function similarityScore(str1, str2) {
-        const s1 = str1.toLowerCase().trim();
-        const s2 = str2.toLowerCase().trim();
+      const s1 = String(str1 || "").toLowerCase().trim();
+      const s2 = String(str2 || "").toLowerCase().trim();
+      if (!s1 || !s2) return 0;
+      if (s1 === s2) return 100;
+      if (s1.includes(s2) || s2.includes(s1)) return 80;
 
-        // Exact match
-        if (s1 === s2) return 100;
+      const words1 = new Set(s1.split(/\s+/).filter((w) => w.length > 1));
+      const words2 = new Set(s2.split(/\s+/).filter((w) => w.length > 1));
+      if (words1.size === 0 || words2.size === 0) return 0;
 
-        // Contains match
-        if (s1.includes(s2) || s2.includes(s1)) return 80;
-
-        // Word-level overlap
-        const words1 = new Set(s1.split(/\s+/).filter(w => w.length > 1));
-        const words2 = new Set(s2.split(/\s+/).filter(w => w.length > 1));
-        if (words1.size === 0 || words2.size === 0) return 0;
-
-        const common = new Set([...words1].filter(x => words2.has(x)));
-        const score = (common.size / Math.max(words1.size, words2.size)) * 60;
-        return score;
+      const common = new Set([...words1].filter((x) => words2.has(x)));
+      return (common.size / Math.max(words1.size, words2.size)) * 60;
     }
 
-    // Load the QA Data
     async function loadQA() {
       try {
-        const res = await fetch('qa_data.json');
-        qaData = await res.json();
+        const res = await fetch("qa_data.json");
+        if (res.ok) {
+          const parsed = await res.json();
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            qaData = parsed;
+          }
+        }
       } catch (err) {
-        console.error("Failed to load QA Data", err);
+        console.warn("Using fallback QA dataset:", err);
       }
+      renderSavedHistory();
     }
 
     function findAnswer(question) {
-        if (!question || !question.trim()) {
-            return "कृपया एक प्रश्न पूछें। Please ask a question.";
+      if (!question || !question.trim()) {
+        return "कृपया एक प्रश्न पूछें। Please ask a question.";
+      }
+
+      const normalizedQuery = normalizeQuery(question);
+      let bestMatch = null;
+      let bestScore = 0;
+
+      for (const item of qaData) {
+        if (!item || !item.q || !item.a) continue;
+        const score1 = similarityScore(question, item.q);
+        const score2 = similarityScore(normalizedQuery, item.q);
+        const score3 = similarityScore(normalizedQuery, normalizeQuery(item.q));
+        const maxScore = Math.max(score1, score2, score3);
+
+        if (maxScore > bestScore) {
+          bestScore = maxScore;
+          bestMatch = item;
         }
+      }
 
-        const normalizedQuery = normalizeQuery(question);
-        let bestMatch = null;
-        let bestScore = 0;
+      if (bestMatch && bestScore >= 20) {
+        return bestMatch.a;
+      }
 
-        for(let item of qaData) {
-            // Compare with original question
-            const score1 = similarityScore(question, item.q);
-            // Compare with normalized query
-            const score2 = similarityScore(normalizedQuery, item.q);
-            // Also compare normalized query with normalized version of item
-            const normalizedItemQ = normalizeQuery(item.q);
-            const score3 = similarityScore(normalizedQuery, normalizedItemQ);
-
-            const maxScore = Math.max(score1, score2, score3);
-
-            if (maxScore > bestScore) {
-                bestScore = maxScore;
-                bestMatch = item;
-            }
-        }
-
-        // Threshold: require at least 25% similarity or some word overlap
-        if (bestScore >= 25 || bestScore > 0) {
-            return bestMatch.a;
-        }
-
-        return "I'm sorry, I don't have an answer for that yet. Could you try asking something else about Sanskrit grammar or Panini?";
+      return "क्षमा करें, इस विषय का सीधा उत्तर अभी डेटाबेस में नहीं मिला। कृपया पाणिनि, संधि, समास, लकार, या कारक से जुड़ा कोई अन्य प्रश्न पूछें।";
     }
 
     function appendMessage(sender, text) {
-        const msgContainer = document.getElementById('chatMessages');
-        const isUser = sender === 'user';
-        
-        const row = document.createElement('div');
-        row.className = `message-row ${isUser ? 'user' : 'ai'}`;
-        
-        const avatar = document.createElement('div');
-        avatar.className = `avatar ${isUser ? 'user' : 'ai'}`;
-        avatar.innerHTML = isUser ? '<i class="fa-solid fa-user"></i>' : '<i class="fa-solid fa-robot"></i>';
-        
-        const content = document.createElement('div');
-        content.className = 'message-content';
-        content.innerText = text;
-        
-        row.appendChild(avatar);
-        row.appendChild(content);
-        msgContainer.appendChild(row);
-        
-        // Scroll to bottom
-        msgContainer.scrollTop = msgContainer.scrollHeight;
+      const msgContainer = document.getElementById("chatMessages");
+      if (!msgContainer) return;
+      const isUser = sender === "user";
+
+      const row = document.createElement("div");
+      row.className = `message-row ${isUser ? "user" : "ai"}`;
+
+      const avatar = document.createElement("div");
+      avatar.className = `avatar ${isUser ? "user" : "ai"}`;
+      avatar.innerHTML = isUser ? '<i class="fa-solid fa-user"></i>' : '<i class="fa-solid fa-robot"></i>';
+
+      const content = document.createElement("div");
+      content.className = "message-content";
+      content.innerText = text;
+
+      row.appendChild(avatar);
+      row.appendChild(content);
+      msgContainer.appendChild(row);
+      msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
+
+    function saveHistoryItemToStorage(question) {
+      try {
+        const existing = JSON.parse(localStorage.getItem("sansgra_qna_history") || "[]");
+        const updated = [question, ...existing.filter((q) => q !== question)].slice(0, 25);
+        localStorage.setItem("sansgra_qna_history", JSON.stringify(updated));
+      } catch (e) {}
+    }
+
+    function renderSavedHistory() {
+      const historyList = document.getElementById("historyList");
+      if (!historyList) return;
+      historyList.innerHTML = "";
+
+      try {
+        const items = JSON.parse(localStorage.getItem("sansgra_qna_history") || "[]");
+        items.forEach((question) => {
+          const item = document.createElement("div");
+          item.className = "history-item";
+          item.innerHTML = `<i class="fa-regular fa-message"></i> <span></span>`;
+          item.querySelector("span").textContent = question;
+          item.onclick = function () {
+            const inp = document.getElementById("qnaInput");
+            if (inp) {
+              inp.value = question;
+              inp.focus();
+            }
+            const sb = document.getElementById("chatSidebar");
+            if (sb) sb.classList.remove("mobile-open");
+          };
+          historyList.appendChild(item);
+        });
+      } catch (e) {}
+    }
+
+    function clearSavedHistory() {
+      try {
+        localStorage.removeItem("sansgra_qna_history");
+      } catch (e) {}
+      renderSavedHistory();
     }
 
     function addToHistory(question) {
-        const historyList = document.getElementById('historyList');
-        const item = document.createElement('div');
-        item.className = 'history-item';
-        item.innerHTML = `<i class="fa-regular fa-message"></i> ${question}`;
-        
-        // When clicking a history item, it puts the question back into the chat
-        item.onclick = function() {
-            document.getElementById('qnaInput').value = question;
-        };
-        
-        // Prepend so latest is on top
-        historyList.insertBefore(item, historyList.firstChild);
+      saveHistoryItemToStorage(question);
+      renderSavedHistory();
+    }
+
+    function toggleMobileHistory() {
+      const sb = document.getElementById("chatSidebar");
+      if (sb) sb.classList.toggle("mobile-open");
+    }
+
+    function sendQuickPrompt(promptText) {
+      const input = document.getElementById("qnaInput");
+      if (!input) return;
+      input.value = promptText;
+      askQuestion();
     }
 
     function askQuestion() {
-        const input = document.getElementById('qnaInput');
-        const text = input.value.trim();
-        if(!text) return;
-        
-        // 1. Show User Message
-        appendMessage('user', text);
-        
-        // 2. Add to History
-        addToHistory(text);
-        
-        // 3. Clear Input
-        input.value = '';
-        
-        // 4. Show AI answer...
-        setTimeout(() => {
-            const answer = findAnswer(text);
-            appendMessage('ai', answer);
-        }, 300);
+      const input = document.getElementById("qnaInput");
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendMessage("user", text);
+      addToHistory(text);
+      input.value = "";
+
+      setTimeout(() => {
+        const answer = findAnswer(text);
+        appendMessage("ai", answer);
+      }, 220);
     }
 
     function handleEnter(e) {
-        if(e.key === 'Enter') {
-            askQuestion();
-        }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        askQuestion();
+      }
     }
 
     function startNewChat() {
-        const msgContainer = document.getElementById('chatMessages');
-        msgContainer.innerHTML = `
+      const msgContainer = document.getElementById("chatMessages");
+      if (!msgContainer) return;
+      msgContainer.innerHTML = `
         <div class="message-row ai">
           <div class="avatar ai"><i class="fa-solid fa-robot"></i></div>
-          <div class="message-content">Hello! I am your Sanskrit AI Assistant. Ask me anything about Panini, grammar rules, or translations.</div>
+          <div class="message-content">
+            नया सत्र आरम्भ! पाणिनि, व्याकरण नियमों, सन्धि, समास या अनुवाद के बारे में पूछें।
+          </div>
         </div>`;
     }
 
-    window.addEventListener('load', loadQA);
+    window.addEventListener("load", loadQA);
   </script>
 </body>
 </html>
