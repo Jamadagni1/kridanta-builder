@@ -2103,3 +2103,173 @@ function renderPrakriyaSteps(steps) {
         setTimeout(() => window.setLang(saved), 120);
     });
 })();
+(function sgForceLanguageSwitchFix() {
+    const FALLBACK_I18N = {
+        hi: {
+            brand: "होम",
+            home: "होम",
+            about: "हमारे बारे में",
+            hero_title: "शब्द निर्माण की प्रक्रिया!",
+            hero_subtitle: "अष्टाध्यायी के नियमों (१.१.१ - १.१.७५) के साथ शुद्ध रूप सिद्धि।",
+            label_upa: "उपसर्ग",
+            label_dhatu: "धातु (मूल)",
+            label_prat: "प्रत्यय",
+            placeholder_upa: "चुनें या टाइप करें...",
+            placeholder_dhatu: "उदा. कृ, पठ्, लिख्...",
+            placeholder_prat: "उदा. तव्यत्, क्त्वा...",
+            generate_word: "शब्द बनाओ!",
+            result_hint: "यह कैसे बना? (प्रक्रिया देखने के लिए टैप करें)",
+            prakriya_title: "पाणिनीय सिद्धि प्रक्रिया:",
+            search_title: "उदाहरण खोजें",
+            search_placeholder: "धातु, प्रत्यय या सूत्र संख्या से खोजें (उदा: 1.1.1)",
+            sutras_title: "सूत्राणि",
+            sutras_heading: "सूत्राणि",
+            sutras_intro: "सूत्र समूह चुनें और अष्टाध्यायी के सूत्र देखें।"
+        },
+        en: {
+            brand: "Home",
+            home: "Home",
+            about: "About Us",
+            hero_title: "Word Derivation Engine!",
+            hero_subtitle: "Accurate stem & form derivation following Ashtadhyayi rules (1.1.1 - 1.1.75).",
+            label_upa: "Upasarga (Prefix)",
+            label_dhatu: "Dhatu (Root)",
+            label_prat: "Pratyaya (Suffix)",
+            placeholder_upa: "Select or type...",
+            placeholder_dhatu: "e.g. कृ, पठ्, लिख्...",
+            placeholder_prat: "e.g. तव्यत्, क्त्वा...",
+            generate_word: "Generate Word!",
+            result_hint: "How was this formed? (Tap to view derivation steps)",
+            prakriya_title: "Paninian Derivation Steps:",
+            search_title: "Search Examples",
+            search_placeholder: "Search by dhatu, pratyaya, or sutra number (e.g. 1.1.1)",
+            sutras_title: "Sutras",
+            sutras_heading: "Sutras",
+            sutras_intro: "Select a sutra group to view the sutras from the dataset."
+        },
+        sa: {
+            brand: "गृहम्",
+            home: "गृहम्",
+            about: "अस्माकम् परिचयः",
+            hero_title: "शब्दनिर्माणप्रक्रिया!",
+            hero_subtitle: "अष्टाध्यायी-नियमानुसारं (१.१.१ - १.१.७५) शुद्धरूपसिद्धिः।",
+            label_upa: "उपसर्गः",
+            label_dhatu: "धातुः (मूलम्)",
+            label_prat: "प्रत्ययः",
+            placeholder_upa: "चिनुत अथवा लिखत...",
+            placeholder_dhatu: "यथा कृ, पठ्, लिख्...",
+            placeholder_prat: "यथा तव्यत्, क्त्वा...",
+            generate_word: "शब्दं रचयतु!",
+            result_hint: "एतत् कथं निष्पन्नम्? (प्रक्रियाद्रष्टुं स्पृशतु)",
+            prakriya_title: "पाणिनीय-सिद्धि-प्रक्रिया:",
+            search_title: "उदाहरणानि अन्विष्यन्ताम्",
+            search_placeholder: "धातुना, प्रत्ययेन सूत्रसङ्ख्या वा अन्विष्यताम् (यथा 1.1.1)",
+            sutras_title: "सूत्राणि",
+            sutras_heading: "सूत्राणि",
+            sutras_intro: "सूत्रवर्गं चिनुत, अष्टाध्यायी-सूत्राणि च पश्यत।"
+        }
+    };
+
+    function getMergedDict(lang) {
+        const safeLang = ["hi", "en", "sa"].includes(lang) ? lang : "hi";
+        const baseFallback = FALLBACK_I18N[safeLang] || FALLBACK_I18N.hi;
+        const globalMap =
+            typeof TRANSLATIONS !== "undefined" && TRANSLATIONS
+                ? TRANSLATIONS[safeLang] || TRANSLATIONS.hi || {}
+                : {};
+        return { ...baseFallback, ...globalMap };
+    }
+
+    function applyLanguageNow(lang) {
+        const safeLang = ["hi", "en", "sa"].includes(lang) ? lang : "hi";
+        window.siteLang = safeLang;
+        try {
+            localStorage.setItem("siteLang", safeLang);
+        } catch (e) {}
+
+        document.documentElement.setAttribute("lang", safeLang);
+        const dict = getMergedDict(safeLang);
+        let updatedCount = 0;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+            const key = (el.getAttribute("data-i18n") || "").trim();
+            if (!key || dict[key] === undefined) return;
+
+            const icon = el.querySelector("i, svg");
+            if (icon && el.children.length === 1 && el.childNodes.length > 1) {
+                // आइकन सुरक्षित रखते हुए केवल टेक्स्ट नोड अपडेट करें
+                const textNode = Array.from(el.childNodes).find((n) => n.nodeType === Node.TEXT_NODE);
+                if (textNode) {
+                    textNode.textContent = " " + dict[key];
+                } else {
+                    el.appendChild(document.createTextNode(" " + dict[key]));
+                }
+            } else {
+                el.textContent = dict[key];
+            }
+            updatedCount++;
+        });
+
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+            const key = (el.getAttribute("data-i18n-placeholder") || "").trim();
+            if (key && dict[key] !== undefined) {
+                el.setAttribute("placeholder", dict[key]);
+                updatedCount++;
+            }
+        });
+
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+            const btnLang = btn.getAttribute("data-lang");
+            const active = btnLang === safeLang;
+            btn.classList.toggle("active", active);
+            btn.classList.toggle("is-active-lang", active);
+            btn.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        console.log(`[i18n] Applied "${safeLang}" to ${updatedCount} elements.`);
+    }
+
+    window.setLang = applyLanguageNow;
+    window.applyTranslations = applyLanguageNow;
+    window.applyTranslationsExtended = function (lang) {
+        let saved = lang;
+        if (!saved) {
+            try {
+                saved = localStorage.getItem("siteLang");
+            } catch (e) {}
+        }
+        applyLanguageNow(saved || "hi");
+    };
+
+    // Event delegation: किसी भी .lang-btn क्लिक को सीधे पकड़ता है (भले ही हेडर बाद में लोड हो)
+    document.addEventListener("click", (ev) => {
+        const btn = ev.target.closest(".lang-btn");
+        if (!btn) return;
+        const lang = btn.getAttribute("data-lang");
+        if (lang) {
+            applyLanguageNow(lang);
+        }
+    });
+
+    // `#site-header` में हेडर आने पर सहेजी गई भाषा अपने-आप लागू करें
+    const headerHost = document.getElementById("site-header");
+    if (headerHost && typeof MutationObserver !== "undefined") {
+        const obs = new MutationObserver(() => {
+            let saved = "hi";
+            try {
+                saved = localStorage.getItem("siteLang") || "hi";
+            } catch (e) {}
+            applyLanguageNow(saved);
+        });
+        obs.observe(headerHost, { childList: true, subtree: true });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        let saved = "hi";
+        try {
+            saved = localStorage.getItem("siteLang") || "hi";
+        } catch (e) {}
+        applyLanguageNow(saved);
+        setTimeout(() => applyLanguageNow(saved), 250);
+    });
+})();
