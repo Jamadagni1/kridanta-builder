@@ -1,8 +1,3 @@
-document.addEventListener('DOMContentLoaded', () => {
-    initFloatingSanskrit();
-    initTypingPlaceholder();
-});
-
 const SEARCH_PLACEHOLDERS = {
     hi: [
         "उदाहरण खोजें...",
@@ -42,129 +37,195 @@ const SEARCH_PLACEHOLDERS = {
     ]
 };
 
+const MAHESWARA_SUTRAS = [
+    "अइउण्", "ऋऌक्", "एओङ्", "ऐऔच्",
+    "हयवरट्", "लण्", "ञमङणनम्", "झभञ्",
+    "घढधष्", "जबगडदश्", "खफछठथचटतव्", "कपय्",
+    "शषसर्", "हल्"
+];
+
+const SANSKRIT_UPASARGAS = [
+    "प्र", "परा", "अप", "सम्", "अनु", "अव", "निस्", "निर्",
+    "दुस्", "दुर्", "वि", "आङ्", "नि", "अधि", "अपि", "अति",
+    "सु", "उत्", "अभि", "प्रति", "परि", "उप"
+];
+
+const SANSKRIT_VARNAS_AND_SYMBOLS = [
+    "अ", "इ", "उ", "ण्", "ऋ", "ऌ", "क्", "ए", "ओ", "ङ्", "ऐ", "औ", "च्",
+    "ह", "य", "व", "र", "ट्", "ल", "ञ", "म", "ङ", "ण", "न", "म्",
+    "झ", "भ", "ञ्", "घ", "ढ", "ध", "ष्", "ज", "ब", "ग", "ड", "द", "श्",
+    "ख", "फ", "छ", "ठ", "थ", "च", "ट", "त", "व्", "क", "प", "य्",
+    "श", "ष", "स", "र्", "ल्", "ॐ", "॥", "श्र"
+];
+
+let typingTimerId = null;
+
+function getCurrentSiteLang() {
+    try {
+        return localStorage.getItem("siteLang") || "hi";
+    } catch (e) {
+        return "hi";
+    }
+}
+
 function initTypingPlaceholder() {
-    const searchInput = document.getElementById('searchInput');
+    const searchInput = document.getElementById("searchInput");
     if (!searchInput) return;
+
+    if (typingTimerId) {
+        clearTimeout(typingTimerId);
+        typingTimerId = null;
+    }
 
     let phraseIndex = 0;
     let charIndex = 0;
     let isDeleting = false;
-    let typingSpeed = 80;
+    let lastLang = getCurrentSiteLang();
+
+    function scheduleNext(fn, delay) {
+        typingTimerId = setTimeout(fn, delay);
+    }
 
     function type() {
-        const inputEl = document.getElementById('searchInput');
+        const inputEl = document.getElementById("searchInput");
         if (!inputEl) return;
-        const lang = localStorage.getItem('siteLang') || 'hi';
-        const phrases = SEARCH_PLACEHOLDERS[lang] || SEARCH_PLACEHOLDERS['hi'];
-        
+
+        // यदि उपयोगकर्ता पहले से कुछ लिख रहा है, तो placeholder एनिमेशन को रोकें/संभालें
+        if (inputEl.value.trim().length > 0) {
+            scheduleNext(type, 500);
+            return;
+        }
+
+        const currentLang = getCurrentSiteLang();
+        if (currentLang !== lastLang) {
+            lastLang = currentLang;
+            phraseIndex = 0;
+            charIndex = 0;
+            isDeleting = false;
+        }
+
+        const phrases = SEARCH_PLACEHOLDERS[currentLang] || SEARCH_PLACEHOLDERS.hi;
+        if (!phrases.length) return;
+
         if (phraseIndex >= phrases.length) {
             phraseIndex = 0;
         }
 
         const currentPhrase = phrases[phraseIndex];
 
-        if (isDeleting) {
-            inputEl.setAttribute('placeholder', currentPhrase.substring(0, charIndex));
-            charIndex--;
-            typingSpeed = 35;
+        if (!isDeleting) {
+            charIndex = Math.min(currentPhrase.length, charIndex + 1);
+            inputEl.setAttribute("placeholder", currentPhrase.slice(0, charIndex));
+
+            if (charIndex >= currentPhrase.length) {
+                isDeleting = true;
+                scheduleNext(type, 2100);
+            } else {
+                scheduleNext(type, 70);
+            }
         } else {
-            inputEl.setAttribute('placeholder', currentPhrase.substring(0, charIndex + 1));
-            charIndex++;
-            typingSpeed = 75;
+            charIndex = Math.max(0, charIndex - 1);
+            inputEl.setAttribute("placeholder", currentPhrase.slice(0, charIndex));
+
+            if (charIndex === 0) {
+                isDeleting = false;
+                phraseIndex = (phraseIndex + 1) % phrases.length;
+                scheduleNext(type, 380);
+            } else {
+                scheduleNext(type, 35);
+            }
         }
-
-        let delay = typingSpeed;
-
-        if (!isDeleting && charIndex === currentPhrase.length) {
-            delay = 2200; // Pause when phrase is fully typed
-            isDeleting = true;
-        } else if (isDeleting && charIndex === 0) {
-            isDeleting = false;
-            phraseIndex = (phraseIndex + 1) % phrases.length;
-            delay = 400; // Pause before typing next phrase
-        }
-
-        setTimeout(type, delay);
     }
 
-    setTimeout(type, 600);
+    scheduleNext(type, 500);
 }
 
 function initFloatingSanskrit() {
-    const container = document.getElementById('floating-sanskrit-container');
+    const container = document.getElementById("floating-sanskrit-container");
     if (!container) return;
 
+    container.innerHTML = "";
+
     const words = [
-        'अइउण्', 'ऋऌक्', 'एओङ्', 'ऐऔच्', 'हयवरट्', 'लण्', 'ञमङणनम्', 'झभञ्', 'घढधष्', 'जबगडदश्', 'खफछठथचटतव्', 'कपय्', 'शषसर्', 'हल्',
-        'अ', 'इ', 'उ', 'ण्', 'ऋ', 'ऌ', 'क्', 'ए', 'ओ', 'ङ्', 'ऐ', 'औ', 'च्', 
-        'ह', 'य', 'व', 'र', 'ट्', 'ल', 'ण्', 'ञ', 'म', 'ङ', 'ण', 'न', 'म्', 
-        'झ', 'भ', 'ञ्', 'घ', 'ढ', 'ध', 'ष्', 'ज', 'ब', 'ग', 'ड', 'द', 'श्', 
-        'ख', 'फ', 'छ', 'ठ', 'थ', 'च', 'ट', 'त', 'व्', 'क', 'प', 'य्', 
-        'श', 'ष', 'स', 'र्', 'ह', 'ल्', 'ॐ', '॥', 'श्र', 'प्र', 'वि', 'अनु', 'प्रति',
-        'सं', 'अधि', 'अति', 'नि', 'सु', 'उत', 'अभि', 'परि', 'उप', 'आ'
+        ...MAHESWARA_SUTRAS,
+        ...SANSKRIT_UPASARGAS,
+        ...SANSKRIT_VARNAS_AND_SYMBOLS
     ];
 
-    const wordCount = 150;
+    const isSmallScreen = window.innerWidth < 768;
+    const wordCount = isSmallScreen ? 85 : 140;
+    const burstCount = isSmallScreen ? 24 : 36;
 
-    // Initial burst from center for "Woooow" factor
-    for (let i = 0; i < 40; i++) {
-        setTimeout(() => createFloatingWord(container, words, true), i * 30);
-    }
+    const fragment = document.createDocumentFragment();
 
-    // Steady flow
     for (let i = 0; i < wordCount; i++) {
-        createFloatingWord(container, words, false);
+        const el = createFloatingWordElement(words, false);
+        fragment.appendChild(el);
+    }
+    container.appendChild(fragment);
+
+    for (let i = 0; i < burstCount; i++) {
+        setTimeout(() => {
+            const activeContainer = document.getElementById("floating-sanskrit-container");
+            if (!activeContainer) return;
+            const burstEl = createFloatingWordElement(words, true);
+            activeContainer.appendChild(burstEl);
+
+            const lifeMs = parseFloat(burstEl.style.animationDuration || "4") * 1000;
+            setTimeout(() => {
+                if (burstEl.parentNode) burstEl.remove();
+            }, lifeMs + 100);
+        }, i * 35);
     }
 }
 
-function createFloatingWord(container, words, isBurst) {
-    const wordEl = document.createElement('div');
-    wordEl.className = 'floating-word';
+function createFloatingWordElement(words, isBurst) {
+    const wordEl = document.createElement("div");
+    wordEl.className = "floating-word";
+    wordEl.textContent = words[Math.floor(Math.random() * words.length)];
 
-    const randomWord = words[Math.floor(Math.random() * words.length)];
-    wordEl.textContent = randomWord;
-
-    // Start positions
-    let startX, startZ, endX, duration, delay;
+    let startX;
+    let startZ;
+    let endX;
+    let duration;
+    let delay;
 
     if (isBurst) {
-        // Burst from the center of the screen
-        startX = 50 + (Math.random() * 20 - 10); 
-        startZ = (Math.random() * -300);
-        endX = startX + (Math.random() * 80 - 40);
-        duration = Math.random() * 4 + 3; // Fast burst
+        startX = 50 + (Math.random() * 20 - 10);
+        startZ = Math.random() * -260;
+        endX = Math.max(5, Math.min(95, startX + (Math.random() * 70 - 35)));
+        duration = Math.random() * 3.2 + 2.8;
         delay = 0;
     } else {
-        // Normal drift
-        startX = Math.random() * 100;
-        startZ = (Math.random() * -600) - 100;
-        endX = startX + (Math.random() * 40 - 20);
-        duration = Math.random() * 10 + 15;
-        delay = Math.random() * -30;
+        startX = Math.random() * 94 + 2;
+        startZ = -(Math.random() * 550 + 100);
+        endX = Math.max(2, Math.min(96, startX + (Math.random() * 36 - 18)));
+        duration = Math.random() * 10 + 16;
+        delay = -(Math.random() * 25);
     }
 
-    const fontSize = Math.random() * 1.5 + 1.2;
-    const maxOpacity = Math.random() * 0.25 + 0.05;
+    const fontSize = Math.random() * 1.35 + 1.15;
+    const maxOpacity = Math.random() * 0.22 + 0.06;
 
     wordEl.style.left = `${startX}%`;
-    wordEl.style.fontSize = `${fontSize}rem`;
-    wordEl.style.animationDuration = `${duration}s`;
-    wordEl.style.animationDelay = `${delay}s`;
-    wordEl.style.setProperty('--max-opacity', maxOpacity);
-    wordEl.style.setProperty('--start-x', `${startX}vw`);
-    wordEl.style.setProperty('--start-y', isBurst ? '50vh' : '110vh');
-    wordEl.style.setProperty('--start-z', `${startZ}px`);
-    wordEl.style.setProperty('--end-x', `${endX}vw`);
+    wordEl.style.fontSize = `${fontSize.toFixed(2)}rem`;
+    wordEl.style.animationDuration = `${duration.toFixed(2)}s`;
+    wordEl.style.animationDelay = `${delay.toFixed(2)}s`;
+    wordEl.style.setProperty("--max-opacity", maxOpacity.toFixed(2));
+    wordEl.style.setProperty("--start-x", `${startX.toFixed(1)}vw`);
+    wordEl.style.setProperty("--start-y", isBurst ? "50vh" : "108vh");
+    wordEl.style.setProperty("--start-z", `${startZ.toFixed(0)}px`);
+    wordEl.style.setProperty("--end-x", `${endX.toFixed(1)}vw`);
 
     if (isBurst) {
-        wordEl.style.filter = 'blur(0px)';
-        wordEl.style.zIndex = '100';
+        wordEl.style.filter = "blur(0px)";
+        wordEl.style.zIndex = "100";
     }
 
-    container.appendChild(wordEl);
-    
-    // Remove burst items after animation ends to keep DOM clean
-    if (isBurst) {
-        setTimeout(() => wordEl.remove(), duration * 1000);
-    }
+    return wordEl;
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+    initFloatingSanskrit();
+    initTypingPlaceholder();
+});
