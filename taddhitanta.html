@@ -3,14 +3,150 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sanskrit Magic Builder | Ashtadhyayi Engine</title>
+    <title>तद्धितान्त प्रक्रिया | Taddhitanta Builder - SansGra</title>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
-        input[type="text"] { width: 100%; padding: 15px; border-radius: 12px; border: 2px solid var(--border-light); font-size: clamp(16px, 3vw, 20px); font-weight: 600; outline: none; transition: 0.3s; box-shadow: inset 0 2px 4px rgba(0,0,0,0.02); }
-        input[type="text"]:focus { border-color: #9a3412; box-shadow: 0 0 8px rgba(154, 52, 18, 0.2); }
-        .sutra-desc p { margin-bottom: 8px; line-height: 1.6; }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid var(--border-light);
+            font-size: clamp(16px, 3vw, 20px);
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        input[type="text"]:focus {
+            border-color: #9a3412;
+            box-shadow: 0 0 0 4px rgba(154, 52, 18, 0.14);
+        }
+
+        .sutra-desc p {
+            margin-bottom: 8px;
+            line-height: 1.65;
+        }
+
+        .td-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: rgba(154, 52, 18, 0.1);
+            border: 1px solid rgba(154, 52, 18, 0.25);
+            color: #7c2d12;
+            font-weight: 700;
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+        }
+
+        .td-preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px dashed rgba(120, 53, 15, 0.2);
+        }
+
+        .td-chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid rgba(120, 53, 15, 0.26);
+            background: rgba(255, 251, 235, 0.92);
+            color: #451a03;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .td-chip:hover {
+            background: #9a3412;
+            color: #ffffff;
+            border-color: #9a3412;
+            transform: translateY(-1px);
+        }
+
+        .td-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .td-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .td-prat-quick {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .td-prat-mini {
+            padding: 3px 9px;
+            border-radius: 8px;
+            border: 1px solid rgba(112, 28, 28, 0.22);
+            background: #fff8ee;
+            color: #701c1c;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .td-prat-mini:hover {
+            background: #701c1c;
+            color: #ffffff;
+        }
+
+        .td-action-row {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .td-sec-btn {
+            padding: 14px 20px;
+            border-radius: 14px;
+            border: 1.5px solid rgba(120, 53, 15, 0.28);
+            background: #ffffff;
+            color: #451a03;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .td-sec-btn:hover {
+            background: #fef3c7;
+            border-color: #9a3412;
+        }
+
+        .td-result-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 <body>
@@ -21,8 +157,11 @@
 <div id="floating-sanskrit-container"></div>
 
 <section class="hero" style="position: relative; z-index: 10; margin-top: 10px; margin-bottom: 20px;">
-    <div class="ancient-hero" style="background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); padding: 30px 40px; border-radius: 8px; display: inline-block; box-shadow: 0 4px 15px rgba(69, 26, 3, 0.1); border: 1px solid rgba(154, 52, 18, 0.2); border-top: 4px solid #78350f;">
-        <h1 data-i18n="hero_title" style="color: #4a2f1d; text-shadow: 0 1px 2px rgba(0,0,0,0.1); margin-bottom: 10px; font-weight: 800; font-size: clamp(2rem, 5vw, 3rem); font-family: 'Tiro Devanagari Sanskrit', serif;">तद्धितान्त प्रक्रिया</h1>
+    <div class="ancient-hero" style="background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(10px); padding: 28px 38px; border-radius: 12px; display: inline-block; box-shadow: 0 8px 24px rgba(69, 26, 3, 0.1); border: 1px solid rgba(154, 52, 18, 0.22); border-top: 4px solid #78350f;">
+        <div class="td-badge">
+            <i class="fa-solid fa-tags"></i> प्रातिपदिक + तद्धित प्रत्यय = तद्धितान्त पदम्
+        </div>
+        <h1 data-i18n="hero_title" style="color: #4a2f1d; text-shadow: 0 1px 2px rgba(0,0,0,0.08); margin-bottom: 10px; font-weight: 800; font-size: clamp(2rem, 5vw, 3rem); font-family: 'Tiro Devanagari Sanskrit', serif;">तद्धितान्त प्रक्रिया</h1>
         <p data-i18n="hero_subtitle" style="color: #78350f; font-size: clamp(1.1rem, 2.5vw, 1.3rem); font-weight: 600;">अष्टाध्यायी के नियमों (१.१.१ - १.१.७५) के साथ शुद्ध रूप सिद्धि।</p>
     </div>
 </section>
@@ -30,29 +169,68 @@
 <div class="main-container" id="tool" style="position: relative; z-index: 10;">
     <div class="card premium-card">
         <div style="max-width:900px;margin:0 auto;">
-            <div style="background:var(--card-light);border-radius:18px;padding:20px 22px;box-shadow:var(--shadow);border:1px solid var(--border-light);">
-                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start;">
+            <div style="background:var(--card-light);border-radius:18px;padding:22px;box-shadow:var(--shadow);border:1px solid var(--border-light);">
+                <div class="td-preset-row" aria-label="त्वरित तद्धित उदाहरण">
+                    <span style="font-size:0.86rem;font-weight:700;color:#5c4033;"><i class="fa-solid fa-bolt"></i> त्वरित तद्धित प्रयोग:</span>
+                    <button type="button" class="td-chip sanskrit-text" onclick="applyTaddhitPreset('', 'गुरु', 'कन्')">गुरु + कन्</button>
+                    <button type="button" class="td-chip sanskrit-text" onclick="applyTaddhitPreset('', 'कुमार', 'तरप्')">कुमार + तरप्</button>
+                    <button type="button" class="td-chip sanskrit-text" onclick="applyTaddhitPreset('', 'गुरु', 'तमप्')">गुरु + तमप्</button>
+                    <button type="button" class="td-chip sanskrit-text" onclick="applyTaddhitPreset('', 'शिव', 'अण्')">शिव + अण्</button>
+                    <button type="button" class="td-chip sanskrit-text" onclick="applyTaddhitPreset('', 'दशरथ', 'इञ्')">दशरथ + इञ्</button>
+                </div>
+
+                <div class="td-grid">
                     <div>
-                        <label class="sanskrit-text" style="display:block;font-weight:800;color:#7a3410;margin-bottom:8px;">उपसर्ग</label>
-                            <div class="field-wrap"><input type="text" id="taddhit_upa" class="sanskrit-text pill-input" placeholder="उपसर्ग (यदि हो)" aria-label="उपसर्ग"><ul class="dropdown" id="dd-taddhit_upa"></ul></div>
+                        <label for="taddhit_upa" class="sanskrit-text" style="display:block;font-weight:800;color:#7a3410;margin-bottom:8px;">उपसर्ग</label>
+                        <div class="field-wrap">
+                            <input type="text" id="taddhit_upa" class="sanskrit-text pill-input" placeholder="उपसर्ग (यदि हो)" aria-label="उपसर्ग" autocomplete="off">
+                            <ul class="dropdown" id="dd-taddhit_upa"></ul>
+                        </div>
                     </div>
                     <div>
-                        <label class="sanskrit-text" style="display:block;font-weight:800;color:#7a3410;margin-bottom:8px;">प्रातिपादिक</label>
-                            <div class="field-wrap"><input type="text" id="taddhit_pratipadika" class="sanskrit-text pill-input" placeholder="प्रातिपादिक (उदा. गुरु...)" aria-label="प्रातिपादिक"><ul class="dropdown" id="dd-taddhit_pratipadika"></ul></div>
+                        <label for="taddhit_pratipadika" class="sanskrit-text" style="display:block;font-weight:800;color:#7a3410;margin-bottom:8px;">प्रातिपादिक</label>
+                        <div class="field-wrap">
+                            <input type="text" id="taddhit_pratipadika" class="sanskrit-text pill-input" placeholder="प्रातिपादिक (उदा. गुरु...)" aria-label="प्रातिपादिक" autocomplete="off">
+                            <ul class="dropdown" id="dd-taddhit_pratipadika"></ul>
+                        </div>
                     </div>
                     <div>
-                        <label class="sanskrit-text" style="display:block;font-weight:800;color:#7a3410;margin-bottom:8px;">तद्धित प्रत्यय</label>
-                            <div class="field-wrap"><input type="text" id="taddhit_pratyaya" class="sanskrit-text pill-input" placeholder="तद्धित प्रत्यय (उदा. कन्...)" aria-label="प्रत्यय"><ul class="dropdown" id="dd-taddhit_pratyaya"></ul></div>
+                        <label for="taddhit_pratyaya" class="sanskrit-text" style="display:block;font-weight:800;color:#7a3410;margin-bottom:8px;">तद्धित प्रत्यय</label>
+                        <div class="field-wrap">
+                            <input type="text" id="taddhit_pratyaya" class="sanskrit-text pill-input" placeholder="तद्धित प्रत्यय (उदा. कन्...)" aria-label="प्रत्यय" autocomplete="off">
+                            <ul class="dropdown" id="dd-taddhit_pratyaya"></ul>
+                        </div>
+                        <div class="td-prat-quick" aria-label="प्रमुख तद्धित प्रत्यय">
+                            <button type="button" class="td-prat-mini sanskrit-text" onclick="pickTaddhitPratyaya('कन्')">कन्</button>
+                            <button type="button" class="td-prat-mini sanskrit-text" onclick="pickTaddhitPratyaya('तरप्')">तरप्</button>
+                            <button type="button" class="td-prat-mini sanskrit-text" onclick="pickTaddhitPratyaya('तमप्')">तमप्</button>
+                            <button type="button" class="td-prat-mini sanskrit-text" onclick="pickTaddhitPratyaya('अण्')">अण्</button>
+                            <button type="button" class="td-prat-mini sanskrit-text" onclick="pickTaddhitPratyaya('इञ्')">इञ्</button>
+                            <button type="button" class="td-prat-mini sanskrit-text" onclick="pickTaddhitPratyaya('त्व')">त्व</button>
+                            <button type="button" class="td-prat-mini sanskrit-text" onclick="pickTaddhitPratyaya('तल्')">तल्</button>
+                        </div>
                     </div>
                 </div>
 
-                <div style="margin-top:20px;display:flex;justify-content:center;">
-                    <button id="taddhitMakeBtn" class="btn-generate maroon-full" onclick="makeTaddhit()" style="width:78%;padding:20px 30px;border-radius:14px;font-size:1.05rem;">शब्द बनाओ</button>
+                <div class="td-action-row">
+                    <button type="button" id="taddhitMakeBtn" class="btn-generate maroon-full" onclick="runTaddhitBuilder()" style="flex:1 1 280px;max-width:560px;padding:18px 26px;border-radius:14px;font-size:1.05rem;">
+                        <i class="fa-solid fa-bolt"></i> शब्द बनाओ
+                    </button>
+                    <button type="button" class="td-sec-btn" onclick="resetTaddhitBuilder()">
+                        <i class="fa-solid fa-rotate-left"></i> रीसेट
+                    </button>
                 </div>
             </div>
         </div>
 
         <div class="result-section" id="resultSection">
+            <div class="td-result-meta">
+                <span id="tdCopyStatus" style="font-size:0.85rem;font-weight:700;color:#15803d;" role="status" aria-live="polite"></span>
+                <button type="button" class="td-sec-btn" style="padding:8px 14px;font-size:0.85rem;border-radius:10px;" onclick="copyTaddhitResult()">
+                    <i class="fa-regular fa-copy"></i> रूप कॉपी करें
+                </button>
+            </div>
+
             <div class="result-box" onclick="togglePrakriya()">
                 <div class="result-text sanskrit-text" id="finalOutput"></div>
                 <div class="hint"><i class="fa-solid fa-hand-pointer"></i> <span data-i18n="result_hint">यह कैसे बना? (प्रक्रिया देखने के लिए टैप करें)</span></div>
@@ -60,8 +238,7 @@
 
             <div class="prakriya-box" id="prakriyaBox">
                 <div class="prakriya-title"><i class="fa-solid fa-list-check"></i> <span data-i18n="prakriya_title">पाणिनीय सिद्धि प्रक्रिया:</span></div>
-                <ul class="step-list sanskrit-text" id="prakriyaSteps">
-                    </ul>
+                <ul class="step-list sanskrit-text" id="prakriyaSteps"></ul>
             </div>
         </div>
     </div>
@@ -69,18 +246,17 @@
 
 <div id="searchModal" class="modal">
     <div class="modal-content">
-        <span class="close-btn" onclick="closeSearchModal()">&times;</span>
+        <span class="close-btn" onclick="closeSearchModal()" aria-label="बंद करें">&times;</span>
         <h2 style="color: var(--text-dark); margin-bottom: 5px;">
             <i class="fa-solid fa-magnifying-glass" style="color:#ec4899;"></i> <span data-i18n="search_title">उदाहरण खोजें</span>
         </h2>
         <p style="margin-bottom: 20px; font-size: 0.9em; color: var(--text-light);" data-i18n="search_placeholder">
             धातु, प्रत्यय या सूत्र संख्या से खोजें (उदा: 1.1.1)
         </p>
-        
+
         <input type="text" id="searchInput" class="sanskrit-text" placeholder="खोजें..." oninput="performSearch()" autocomplete="off">
-        
-        <div id="searchResults" class="search-results">
-            </div>
+
+        <div id="searchResults" class="search-results"></div>
     </div>
 </div>
 
@@ -90,47 +266,150 @@
 <script src="ashtadhyayi_engine.js"></script>
 <script src="animations.js"></script>
 <script src="script.js"></script>
+<script src="enhanced_suggestions.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function(){
-    ['taddhit_upa','taddhit_pratipadika','taddhit_pratyaya'].forEach(id=>{
-        const inp = document.getElementById(id); if(!inp) return; const dd = document.getElementById('dd-'+id); if(!dd) return;
-    function render(items){ dd.innerHTML = items.length? items.map(it=>`<li class="dropdown-item">${it.label||it.id||it.key||it.ex||''}</li>`).join('') : '<li class="no-results">कोई परिणाम नहीं मिला</li>'; dd.classList.add('open'); dd.querySelectorAll('.dropdown-item').forEach(li=>li.addEventListener('mousedown',(ev)=>{ ev.preventDefault(); inp.value = li.textContent; inp.focus(); dd.classList.remove('open'); })); }
-        inp.addEventListener('focus', ()=>{ fetch('examples.json').then(r=>r.json()).then(j=>{
-            const items=(j.examples||[]).slice(0,12);
-            let parts=[]; items.forEach(it=>{ const ex=it.ex||''; ex.split(/[,;]+/).map(s=>s.trim()).filter(Boolean).forEach(p=>parts.push(p)); }); render(parts.map(p=>({ex:p})).slice(0,12));
-        }).catch(()=>{}); });
-        inp.addEventListener('input', ()=>{ const q=inp.value.trim().toLowerCase(); fetch('examples.json').then(r=>r.json()).then(j=>{ const items=(j.examples||[]); let parts=[]; items.forEach(it=>{ const ex=it.ex||''; ex.split(/[,;]+/).map(s=>s.trim()).filter(Boolean).forEach(p=>parts.push({ex:p})); }); const filtered = q? parts.filter(it=> (it.ex||'').toLowerCase().includes(q)): parts; render(filtered.slice(0,12)); }).catch(()=>{}); });
-        inp.addEventListener('blur', ()=> setTimeout(()=>dd.classList.remove('open'),150));
-    });
-});
-</script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    function showSuggestionsWhenReady(input, type, dd) {
-        const tryShow = () => {
-            if (typeof sanskritDatabase !== 'undefined' && sanskritDatabase) { handleInput(input, type, dd); return; }
-            const deadline = Date.now() + 3000;
-            const poll = setInterval(() => {
-                if (typeof sanskritDatabase !== 'undefined' && sanskritDatabase) { clearInterval(poll); handleInput(input, type, dd); }
-                else if (Date.now() > deadline) { clearInterval(poll); fetch('examples.json').then(r=>r.json()).then(j=>{
-                    const items = (j && j.examples)? j.examples.slice(0,8):[]; let parts=[]; items.forEach(it=>{ const ex=it.ex||''; ex.split(/[,;]+/).map(s=>s.trim()).filter(Boolean).forEach(p=>parts.push(p)); });
-                    const html = parts.map(p=>`<div class="suggestion-item" data-val="${p.replace(/"/g,'\"')}">${p}</div>`).join('');
-                    if (dd) { dd.innerHTML = html || '<div class="no-suggestions">कोई परिणाम नहीं मिला</div>'; dd.classList.add('show'); dd.querySelectorAll('.suggestion-item').forEach(el=>el.addEventListener('mousedown', ev=>{ ev.preventDefault(); const v=el.getAttribute('data-val'); document.getElementById(input.id).value = v; closeAllSuggestions(); })); }
-                }).catch(()=>{ if (dd) { dd.innerHTML = '<div class="no-suggestions">डेटाबेस लोड हो रहा है...</div>'; dd.classList.add('show'); } }); }
-            }, 140);
-        };
-        tryShow();
+    let cachedTaddhitExamples = null;
+
+    function loadTaddhitExamplesCached() {
+        if (cachedTaddhitExamples) return Promise.resolve(cachedTaddhitExamples);
+        return fetch("examples.json")
+            .then((r) => (r.ok ? r.json() : null))
+            .then((j) => {
+                const items = (j && Array.isArray(j.examples)) ? j.examples.slice(0, 20) : [];
+                const parts = [];
+                items.forEach((it) => {
+                    const ex = it.ex || "";
+                    ex.split(/[,;]+/)
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                        .forEach((p) => parts.push(p));
+                });
+                cachedTaddhitExamples = [...new Set(parts)];
+                return cachedTaddhitExamples;
+            })
+            .catch(() => []);
     }
 
-    ['taddhit_upa','taddhit_pratipadika','taddhit_pratyaya'].forEach(id => {
-        const input = document.getElementById(id);
-        if (!input) return;
-        const type = detectInputTypeFromId(input.id) || null;
-        const dd = ensureSuggestionDropdownForInput(input, type);
-        input.addEventListener('focus', () => showSuggestionsWhenReady(input, type, dd));
-        input.addEventListener('click', () => showSuggestionsWhenReady(input, type, dd));
+    function applyTaddhitPreset(upa, pratipadika, pratyaya) {
+        const uEl = document.getElementById("taddhit_upa");
+        const pEl = document.getElementById("taddhit_pratipadika");
+        const prEl = document.getElementById("taddhit_pratyaya");
+        if (uEl) uEl.value = upa;
+        if (pEl) pEl.value = pratipadika;
+        if (prEl) prEl.value = pratyaya;
+        runTaddhitBuilder();
+    }
+
+    function pickTaddhitPratyaya(prat) {
+        const prEl = document.getElementById("taddhit_pratyaya");
+        if (prEl) {
+            prEl.value = prat;
+            prEl.focus();
+        }
+    }
+
+    function runTaddhitBuilder() {
+        if (typeof window.makeTaddhit === "function") {
+            window.makeTaddhit();
+        }
+        const resSec = document.getElementById("resultSection");
+        if (resSec) {
+            resSec.classList.add("active");
+            resSec.style.display = "block";
+            setTimeout(() => resSec.scrollIntoView({ behavior: "smooth", block: "nearest" }), 100);
+        }
+    }
+
+    function resetTaddhitBuilder() {
+        ["taddhit_upa", "taddhit_pratipadika", "taddhit_pratyaya"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+        });
+        const finalEl = document.getElementById("finalOutput");
+        const stepsEl = document.getElementById("prakriyaSteps");
+        const resSec = document.getElementById("resultSection");
+        const statusEl = document.getElementById("tdCopyStatus");
+        if (finalEl) finalEl.textContent = "";
+        if (stepsEl) stepsEl.innerHTML = "";
+        if (resSec) {
+            resSec.classList.remove("active");
+            resSec.style.display = "none";
+        }
+        if (statusEl) statusEl.textContent = "";
+    }
+
+    function copyTaddhitResult() {
+        const finalEl = document.getElementById("finalOutput");
+        const statusEl = document.getElementById("tdCopyStatus");
+        const val = (finalEl ? finalEl.textContent : "").trim();
+        if (!val) {
+            if (statusEl) statusEl.textContent = "पहले शब्द बनाओ पर क्लिक करें।";
+            return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).then(() => {
+                if (statusEl) statusEl.textContent = "कॉपी हो गया: " + val;
+            }).catch(() => {});
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        ["taddhit_upa", "taddhit_pratipadika", "taddhit_pratyaya"].forEach((id) => {
+            const inp = document.getElementById(id);
+            const dd = document.getElementById("dd-" + id);
+            if (!inp || !dd) return;
+
+            function renderList(items) {
+                if (!items || !items.length) {
+                    dd.innerHTML = '<li class="no-results">कोई परिणाम नहीं मिला</li>';
+                } else {
+                    dd.innerHTML = items
+                        .slice(0, 12)
+                        .map((it) => {
+                            const txt = it.label || it.id || it.key || it.ex || "";
+                            return `<li class="dropdown-item">${txt}</li>`;
+                        })
+                        .join("");
+                }
+                dd.classList.add("open");
+                dd.querySelectorAll(".dropdown-item").forEach((li) => {
+                    li.addEventListener("mousedown", (ev) => {
+                        ev.preventDefault();
+                        inp.value = li.textContent || "";
+                        inp.focus();
+                        dd.classList.remove("open");
+                    });
+                });
+            }
+
+            inp.addEventListener("focus", () => {
+                loadTaddhitExamplesCached().then((parts) => {
+                    renderList(parts.slice(0, 12).map((p) => ({ ex: p })));
+                });
+            });
+
+            inp.addEventListener("input", () => {
+                const q = inp.value.trim().toLowerCase();
+                loadTaddhitExamplesCached().then((parts) => {
+                    const filtered = q ? parts.filter((p) => p.toLowerCase().includes(q)) : parts;
+                    renderList(filtered.slice(0, 12).map((p) => ({ ex: p })));
+                });
+            });
+
+            inp.addEventListener("keydown", (ev) => {
+                if (ev.key === "Enter") {
+                    dd.classList.remove("open");
+                    runTaddhitBuilder();
+                } else if (ev.key === "Escape") {
+                    dd.classList.remove("open");
+                }
+            });
+
+            inp.addEventListener("blur", () => {
+                setTimeout(() => dd.classList.remove("open"), 150);
+            });
+        });
     });
-});
 </script>
 
 </body>
