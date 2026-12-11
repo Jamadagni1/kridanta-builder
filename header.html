@@ -36,7 +36,8 @@
         border-left: 3px solid #fcd34d;
     }
 
-    .sg-mini-header-enhance .lang-btn.is-active-lang {
+    .sg-mini-header-enhance .lang-btn.is-active-lang,
+    .sg-mini-header-enhance .lang-btn.active {
         background: #fcd34d !important;
         color: #451a03 !important;
         border-color: #fcd34d !important;
@@ -66,28 +67,19 @@
     </div>
 
     <a id="miniBrand" class="mini-brand sanskrit-text" href="index.html" onclick="sgSafeCloseMenu()">
-        <!-- Tree of Life Logo with Book roots -->
         <svg class="header-logo" viewBox="0 0 100 100" width="36" height="36" style="flex-shrink:0; fill: #fcd34d; margin-right: 2px;" aria-hidden="true">
             <circle cx="50" cy="50" r="45" fill="none" stroke="#fcd34d" stroke-width="2.5"/>
             <circle cx="50" cy="50" r="41" fill="none" stroke="#fcd34d" stroke-width="0.7" stroke-dasharray="2,2"/>
-
-            <!-- Open Book at the base -->
             <path d="M 50 78 C 44 74, 34 74, 25 77 L 25 68 C 34 65, 44 65, 50 69 Z" fill="#fcd34d"/>
             <path d="M 50 78 C 56 74, 66 74, 75 77 L 75 68 C 66 65, 56 65, 50 69 Z" fill="#fcd34d"/>
             <rect x="48.5" y="68" width="3" height="11" rx="1.5" fill="#701c1c"/>
-
-            <!-- Tree trunk -->
             <path d="M 48 68 C 47 60, 43 55, 38 48 C 45 46, 47 50, 49 55 Q 50 56 51 55 C 53 50, 55 46, 62 48 C 57 55, 53 60, 52 68 Z" fill="#fcd34d"/>
-
-            <!-- Branches -->
             <path d="M 40 50 C 32 46, 26 50, 20 46 C 26 42, 34 43, 38 48 Z" fill="#fcd34d"/>
             <path d="M 44 45 C 36 34, 30 30, 26 24 C 32 24, 38 31, 41 38 Z" fill="#fcd34d"/>
             <path d="M 60 50 C 68 46, 74 50, 80 46 C 74 42, 66 43, 62 48 Z" fill="#fcd34d"/>
             <path d="M 56 45 C 64 34, 70 30, 74 24 C 68 24, 62 31, 59 38 Z" fill="#fcd34d"/>
             <path d="M 49 46 C 45 36, 46 25, 42 16 C 48 20, 50 30, 50 40 Z" fill="#fcd34d"/>
             <path d="M 51 46 C 55 36, 54 25, 58 16 C 52 20, 50 30, 50 40 Z" fill="#fcd34d"/>
-
-            <!-- Leaves -->
             <circle cx="20" cy="46" r="3.2" fill="#fcd34d"/>
             <circle cx="24" cy="38" r="3.7" fill="#fcd34d"/>
             <circle cx="26" cy="24" r="3.2" fill="#fcd34d"/>
@@ -134,7 +126,6 @@
             </button>
 
             <div id="miniMenuDropdown" class="mini-menu-dropdown" role="menu" aria-hidden="true">
-                <!-- Mobile-only settings block -->
                 <div class="mobile-menu-settings" style="display: none; padding: 10px 6px; border-bottom: 1px solid rgba(252,211,77,0.25); margin-bottom: 8px; justify-content: space-between; align-items: center; gap: 12px;">
                     <button type="button"
                             class="mini-toggle"
@@ -144,9 +135,9 @@
                         <i class="fa-solid fa-moon"></i>
                     </button>
                     <div class="lang-switch" style="display: flex; gap: 6px;">
-                        <button type="button" class="lang-btn" onclick="sgSelectLang('hi')" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">हिन्दी</button>
-                        <button type="button" class="lang-btn" onclick="sgSelectLang('en')" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">EN</button>
-                        <button type="button" class="lang-btn" onclick="sgSelectLang('sa')" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">सं</button>
+                        <button type="button" class="lang-btn" onclick="sgSelectLang('hi')" data-lang="hi" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">हिन्दी</button>
+                        <button type="button" class="lang-btn" onclick="sgSelectLang('en')" data-lang="en" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">EN</button>
+                        <button type="button" class="lang-btn" onclick="sgSelectLang('sa')" data-lang="sa" style="background: rgba(0,0,0,0.2); color: #fdf6e3; border: 1.5px solid rgba(252, 211, 77, 0.4); padding: 5px 8px; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 11px;">सं</button>
                     </div>
                 </div>
 
@@ -191,21 +182,30 @@
     }
 
     function sgHighlightActiveLang(langCode) {
-        const activeLang = langCode || (typeof window.siteLang === "string" ? window.siteLang : null) || localStorage.getItem("siteLang") || "hi";
+        let activeLang = langCode;
+        if (!activeLang) {
+            try { activeLang = localStorage.getItem("siteLang"); } catch (e) {}
+        }
+        activeLang = activeLang || "hi";
+
         document.querySelectorAll(".sg-mini-header-enhance .lang-btn").forEach((b) => {
-            b.classList.toggle("is-active-lang", b.dataset.lang === activeLang);
+            const match = b.dataset.lang === activeLang;
+            b.classList.toggle("is-active-lang", match);
+            b.classList.toggle("active", match);
         });
     }
 
     function sgSelectLang(langCode) {
+        const validLang = ["hi", "en", "sa"].includes(langCode) ? langCode : "hi";
+        try {
+            localStorage.setItem("siteLang", validLang);
+        } catch (e) {}
+        window.siteLang = validLang;
+
         if (typeof window.setLang === "function") {
-            window.setLang(langCode);
-        } else {
-            try {
-                localStorage.setItem("siteLang", langCode);
-            } catch (e) {}
+            window.setLang(validLang);
         }
-        sgHighlightActiveLang(langCode);
+        sgHighlightActiveLang(validLang);
     }
 
     (function sgInitMiniHeaderState() {
