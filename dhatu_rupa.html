@@ -3,160 +3,484 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Dhatu Rupa</title>
+  <title>धातुरूपाणि | Dhatu Rupa - SansGra</title>
   <link rel="stylesheet" href="style.css">
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .dr-sub-note {
+      color: #6b4c35;
+      font-size: 0.98rem;
+      margin-bottom: 18px;
+    }
+
+    .dr-quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .dr-chip-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #5c3a21;
+    }
+
+    .dr-chip-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(112, 28, 28, 0.28);
+      background: #fff8ee;
+      color: #701c1c;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    .dr-chip-btn:hover {
+      background: #701c1c;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .dr-table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(112, 28, 28, 0.2);
+      background: #ffffff;
+    }
+
+    .dr-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 0.98rem;
+    }
+
+    .dr-table th {
+      padding: 10px 8px;
+      background: rgba(112, 28, 28, 0.1);
+      color: #4a1515;
+      border: 1px solid rgba(112, 28, 28, 0.16);
+      font-weight: 800;
+    }
+
+    .dr-table td {
+      padding: 9px 8px;
+      border: 1px solid rgba(112, 28, 28, 0.14);
+      color: #261810;
+    }
+
+    .dr-table td.dr-purusha-col {
+      font-weight: 800;
+      color: #701c1c;
+      background: rgba(254, 243, 199, 0.45);
+    }
+
+    .dr-meta-badge {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(112, 28, 28, 0.1);
+      color: #701c1c;
+    }
+  </style>
   <script defer src="animations.js"></script>
   <script defer src="script.js"></script>
 </head>
-  <body>
-    <div id="site-header"></div>
-    <div id="floating-sanskrit-container"></div>
-    <main class="container full-width" style="position: relative; z-index: 10;">
+<body>
+  <div id="site-header"></div>
+  <div id="floating-sanskrit-container"></div>
+
+  <main class="container full-width" style="position: relative; z-index: 10;">
     <section class="sutras-page">
-      <div class="sutra-hero-row" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-        <button class="menu-mini-btn" aria-hidden="true" onclick="toggleMiniMenu(event)" style="background:none;border:none;font-size:20px;">☰</button>
+      <div class="sutra-hero-row" style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <button type="button" class="menu-mini-btn" aria-label="मेनू" onclick="toggleMiniMenu(event)" style="background:none;border:none;font-size:20px;cursor:pointer;">☰</button>
         <h1 style="margin:0;">धातुरूपाणि (Dhatu Rupa)</h1>
       </div>
-      <p>लकारानुसारं धातुरूपाणि पश्यन्तु</p>
-      <div id="lakaraList" class="sutra-list">
-      </div>
+      <p class="dr-sub-note">लकारानुसारं धातुरूपाणि पश्यन्तु — किसी लकार पर क्लिक कर धातु लिखें या त्वरित उदाहरण चुनें।</p>
+      <div id="lakaraList" class="sutra-list"></div>
     </section>
   </main>
+
   <div id="site-footer"></div>
+
   <script>
-    const lakaras = [
-      "लट् लकार (वर्तमान काल)",
-      "लङ् लकार (भूतकाल – अनद्यतन)",
-      "लिट् लकार (परोक्ष भूतकाल)",
-      "लुट् लकार (अनद्यतन भविष्यत्)",
-      "लृट् लकार (साधारण भविष्यत्)",
-      "लोट् लकार (आज्ञार्थक)",
-      "विधिलिङ् लकार (संभावना/इच्छा)",
-      "आशीर्लिङ् लकार (आशीर्वाद)",
-      "लुङ् लकार (आगम भूतकाल)",
-      "लृङ् लकार (शर्त/संभाव्य भूत)"
+    const LAKARA_ITEMS = [
+      { code: "lat", label: "लट् लकार (वर्तमान काल)" },
+      { code: "lang", label: "लङ् लकार (भूतकाल – अनद्यतन)" },
+      { code: "lit", label: "लिट् लकार (परोक्ष भूतकाल)" },
+      { code: "lut", label: "लुट् लकार (अनद्यतन भविष्यत्)" },
+      { code: "lrit", label: "लृट् लकार (साधारण भविष्यत्)" },
+      { code: "lot", label: "लोट् लकार (आज्ञार्थक)" },
+      { code: "vidhiling", label: "विधिलिङ् लकार (संभावना/इच्छा)" },
+      { code: "ashirling", label: "आशीर्लिङ् लकार (आशीर्वाद)" },
+      { code: "lung", label: "लुङ् लकार (आगम भूतकाल)" },
+      { code: "lring", label: "लृङ् लकार (शर्त/संभाव्य भूत)" }
     ];
 
+    const QUICK_DHATUS = ["पठ्", "गम्", "लिख्", "चल्", "हस्", "कृ", "भू"];
+
+    // सुप्रसिद्ध धातुओं के लकार-वार प्रमाणिक रूप
+    const KNOWN_DHATU_FORMS = {
+      "पठ्": {
+        meaning: "पढ़ना (भ्वादि गण)",
+        lat: [["पठति", "पठतः", "पठन्ति"], ["पठसि", "पठथः", "पठथ"], ["पठामि", "पठावः", "पठामः"]],
+        lang: [["अपठत्", "अपठताम्", "अपठन्"], ["अपठः", "अपठतम्", "अपठत"], ["अपठम्", "अपठाव", "अपठाम"]],
+        lrit: [["पठिष्यति", "पठिष्यतः", "पठिष्यन्ति"], ["पठिष्यसि", "पठिष्यथः", "पठिष्यथ"], ["पठिष्यामि", "पठिष्यावः", "पठिष्यामः"]],
+        lot: [["पठतु", "पठताम्", "पठन्तु"], ["पठ / पठतात्", "पठतम्", "पठत"], ["पठानि", "पठाव", "पठाम"]],
+        vidhiling: [["पठेत्", "पठेताम्", "पठेयुः"], ["पठेः", "पठेतम्", "पठेत"], ["पठेयम्", "पठेव", "पठेम"]]
+      },
+      "गम्": {
+        meaning: "जाना (भ्वादि गण, गच्छ् आदेश)",
+        lat: [["गच्छति", "गच्छतः", "गच्छन्ति"], ["गच्छसि", "गच्छथः", "गच्छथ"], ["गच्छामि", "गच्छावः", "गच्छामः"]],
+        lang: [["अगच्छत्", "अगच्छताम्", "अगच्छन्"], ["अगच्छः", "अगच्छतम्", "अगच्छत"], ["अगच्छम्", "अगच्छाव", "अगच्छाम"]],
+        lrit: [["गमिष्यति", "गमिष्यतः", "गमिष्यन्ति"], ["गमिष्यसि", "गमिष्यथः", "गमिष्यथ"], ["गमिष्यामि", "गमिष्यावः", "गमिष्यामः"]],
+        lot: [["गच्छतु", "गच्छताम्", "गच्छन्तु"], ["गच्छ", "गच्छतम्", "गच्छत"], ["गच्छानि", "गच्छाव", "गच्छाम"]],
+        vidhiling: [["गच्छेत्", "गच्छेताम्", "गच्छेयुः"], ["गच्छेः", "गच्छेतम्", "गच्छेत"], ["गच्छेयम्", "गच्छेव", "गच्छेम"]]
+      },
+      "लिख्": {
+        meaning: "लिखना (तुदादि गण)",
+        lat: [["लिखति", "लिखतः", "लिखन्ति"], ["लिखसि", "लिखथः", "लिखथ"], ["लिखामि", "लिखावः", "लिखामः"]],
+        lang: [["अलिखत्", "अलिखताम्", "अलिखन्"], ["अलिखः", "अलिखतम्", "अलिखत"], ["अलिखम्", "अलिखाव", "अलिखाम"]],
+        lrit: [["लेखिष्यति", "लेखिष्यतः", "लेखिष्यन्ति"], ["लेखिष्यसि", "लेखिष्यथः", "लेखिष्यथ"], ["लेखिष्यामि", "लेखिष्यावः", "लेखिष्यामि"]],
+        lot: [["लिखतु", "लिखताम्", "लिखन्तु"], ["लिख", "लिखतम्", "लिखत"], ["लिखानि", "लिखाव", "लिखाम"]],
+        vidhiling: [["लिखेत्", "लिखेताम्", "लिखेयुः"], ["लिखेः", "लिखेतम्", "लिखेत"], ["लिखेयम्", "लिखेव", "लिखेम"]]
+      },
+      "चल्": {
+        meaning: "चलना (भ्वादि गण)",
+        lat: [["चलति", "चलतः", "चलन्ति"], ["चलसि", "चलथः", "चलथ"], ["चलामि", "चलावः", "चलामः"]],
+        lang: [["अचलत्", "अचलताम्", "अचलन्"], ["अचलः", "अचलतम्", "अचलत"], ["अचलम्", "अचलाव", "अचलाम"]],
+        lrit: [["चलिष्यति", "चलिष्यतः", "चलिष्यन्ति"], ["चलिष्यसि", "चलिष्यथः", "चलिष्यथ"], ["चलिष्यामि", "चलिष्यावः", "चलिष्यामः"]],
+        lot: [["चलतु", "चलताम्", "चलन्तु"], ["चल", "चलतम्", "चलत"], ["चलानि", "चलाव", "चलाम"]],
+        vidhiling: [["चलेत्", "चलेताम्", "चलेयुः"], ["चलेः", "चलेतम्", "चलेत"], ["चलेयम्", "चलेव", "चलेम"]]
+      },
+      "हस्": {
+        meaning: "हँसना (भ्वादि गण)",
+        lat: [["हसति", "हसतः", "हसन्ति"], ["हससि", "हसथः", "हसथ"], ["हसामि", "हसावः", "हसामः"]],
+        lang: [["अहसत्", "अहसताम्", "अहसन्"], ["अहसः", "अहसतम्", "अहसत"], ["अहसम्", "अहसाव", "अहसाम"]],
+        lrit: [["हसिष्यति", "हसिष्यतः", "हसिष्यन्ति"], ["हसिष्यसि", "हसिष्यथः", "हसिष्यथ"], ["हसिष्यामि", "हसिष्यावः", "हसिष्यामः"]],
+        lot: [["हसतु", "हसताम्", "हसन्तु"], ["हस", "हसतम्", "हसत"], ["हसानि", "हसाव", "हसाम"]],
+        vidhiling: [["हसेत्", "हसेताम्", "हसेयुः"], ["हसेः", "हसेतम्", "हसेत"], ["हसेयम्", "हसेव", "हसेम"]]
+      },
+      "कृ": {
+        meaning: "करना (तनादि गण, कुरु आदेश)",
+        lat: [["करोति", "कुरुतः", "कुर्वन्ति"], ["करोषि", "कुरुथः", "कुरुथ"], ["करोमि", "कुर्वः", "कुर्मः"]],
+        lang: [["अकरोत्", "अकुरुताम्", "अकुर्वन्"], ["अकरोः", "अकुरुतम्", "अकुरुत"], ["अकरवम्", "अकुर्व", "अकुर्म"]],
+        lrit: [["करिष्यति", "करिष्यतः", "करिष्यन्ति"], ["करिष्यसि", "करिष्यथः", "करिष्यथ"], ["करिष्यामि", "करिष्यावः", "करिष्यामः"]],
+        lot: [["करोतु", "कुरुताम्", "कुर्वन्तु"], ["कुरु", "कुरुतम्", "कुरुत"], ["करवाणि", "करवाव", "करवाम"]],
+        vidhiling: [["कुर्यात्", "कुर्याताम्", "कुर्युः"], ["कुर्याः", "कुर्यातम्", "कुर्यात"], ["कुर्याम्", "कुर्याव", "कुर्याम"]]
+      },
+      "भू": {
+        meaning: "होना (भ्वादि गण, भव् आदेश)",
+        lat: [["भवति", "भवतः", "भवन्ति"], ["भवसि", "भवथः", "भवथ"], ["भवामि", "भवावः", "भवामः"]],
+        lang: [["अभवत्", "अभवताम्", "अभवन्"], ["अभवः", "अभवतम्", "अभवत"], ["अभवम्", "अभवाव", "अभवाम"]],
+        lrit: [["भविष्यति", "भविष्यतः", "भविष्यन्ति"], ["भविष्यसि", "भविष्यथः", "भविष्यथ"], ["भविष्यामि", "भविष्यावः", "भविष्यामः"]],
+        lot: [["भवतु", "भवताम्", "भवन्तु"], ["भव", "भवतम्", "भवत"], ["भवानि", "भवाव", "भवाम"]],
+        vidhiling: [["भवेत्", "भवेताम्", "भवेयुः"], ["भवेः", "भवेतम्", "भवेत"], ["भवेयम्", "भवेव", "भवेम"]]
+      }
+    };
+
+    function cleanDhatuStem(raw) {
+      const trimmed = (raw || "").trim();
+      if (!trimmed) return "";
+      const firstToken = trimmed.split(/[\s,;/]+/)[0];
+      return firstToken.endsWith("्") ? firstToken.slice(0, -1) : firstToken;
+    }
+
+    function buildRowsForDhatu(rawInput, lakaraCode) {
+      const cleanedRaw = (rawInput || "").trim().split(/[\s,;/]+/)[0];
+      const entry = KNOWN_DHATU_FORMS[cleanedRaw] || KNOWN_DHATU_FORMS[cleanDhatuStem(cleanedRaw)];
+
+      if (entry && entry[lakaraCode]) {
+        return {
+          rows: entry[lakaraCode],
+          meta: entry.meaning,
+          isExact: true
+        };
+      }
+
+      const stem = cleanDhatuStem(cleanedRaw);
+      if (lakaraCode === "lat") {
+        return {
+          rows: [
+            [`${stem}ति`, `${stem}तः`, `${stem}न्ति`],
+            [`${stem}सि`, `${stem}थः`, `${stem}थ`],
+            [`${stem}ामि`, `${stem}ावः`, `${stem}ामः`]
+          ],
+          meta: "सामान्य भ्वादि रूप-प्रतिदर्श",
+          isExact: false
+        };
+      }
+
+      if (lakaraCode === "lang") {
+        return {
+          rows: [
+            [`अ${stem}त्`, `अ${stem}ताम्`, `अ${stem}न्`],
+            [`अ${stem}ः`, `अ${stem}तम्`, `अ${stem}त`],
+            [`अ${stem}म्`, `अ${stem}ाव`, `अ${stem}ाम`]
+          ],
+          meta: "सामान्य लङ् रूप-प्रतिदर्श",
+          isExact: false
+        };
+      }
+
+      if (lakaraCode === "lot") {
+        return {
+          rows: [
+            [`${stem}तु`, `${stem}ताम्`, `${stem}न्तु`],
+            [`${stem}`, `${stem}तम्`, `${stem}त`],
+            [`${stem}ानि`, `${stem}ाव`, `${stem}ाम`]
+          ],
+          meta: "सामान्य लोट् रूप-प्रतिदर्श",
+          isExact: false
+        };
+      }
+
+      if (lakaraCode === "vidhiling") {
+        return {
+          rows: [
+            [`${stem}ेत्`, `${stem}ेताम्`, `${stem}ेयुः`],
+            [`${stem}ेः`, `${stem}ेतम्`, `${stem}ेत`],
+            [`${stem}ेयम्`, `${stem}ेव`, `${stem}ेम`]
+          ],
+          meta: "सामान्य विधिलिङ् रूप-प्रतिदर्श",
+          isExact: false
+        };
+      }
+
+      return {
+        rows: [
+          [`${stem}िष्यति`, `${stem}िष्यतः`, `${stem}िष्यन्ति`],
+          [`${stem}िष्यसि`, `${stem}िष्यथः`, `${stem}िष्यथ`],
+          [`${stem}िष्यामि`, `${stem}िष्यावः`, `${stem}िष्यामः`]
+        ],
+        meta: "सामान्य रूप-प्रतिदर्श (गणानुसार विशेष रूप संभव)",
+        isExact: false
+      };
+    }
+
     function renderLakaras() {
-      const container = document.getElementById('lakaraList');
+      const container = document.getElementById("lakaraList");
       if (!container) return;
-      container.innerHTML = '';
-      
-    lakaras.forEach((lakara, index) => {
-    const item = document.createElement('div');
-    item.className = 'sutra-item sutra-card';
-    const header = document.createElement('div'); header.className = 'sutra-card-header sanskrit-text'; header.textContent = lakara;
-    const desc = document.createElement('div'); desc.className = 'sutra-card-desc';
-    desc.innerHTML = `
-      <div style="padding: 15px;">
-        <p style="margin-bottom: 10px;">धातुं प्रविशन्तु:</p>
-        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-          <input type="text" id="dhatuInput_${index}" class="hero-search-bar sanskrit-text" placeholder="उदा. पठ्, गम्, लिख्" style="flex:1;">
-          <button class="hero-search-btn" style="position: static; transform: none;" onclick="showDhatuRupa(${index}, '${lakara}')">
-            <i class="fa-solid fa-bolt"></i>
-          </button>
-        </div>
-        <div id="dhatuResult_${index}" class="sanskrit-text" style="display:none; padding: 15px; background: rgba(0,0,0,0.05); border-radius: 8px;">
-          <!-- Result will be shown here -->
-        </div>
-      </div>
-    `;
-    item.appendChild(header); item.appendChild(desc); container.appendChild(item);
-    });
+      container.innerHTML = "";
 
-    container.querySelectorAll('.sutra-item').forEach(item => {
-    const hdr = item.querySelector('.sutra-card-header'); if(!hdr) return;
-    hdr.setAttribute('tabindex','0'); hdr.setAttribute('role','button'); hdr.setAttribute('aria-expanded','false');
-    hdr.addEventListener('click', (ev) => { ev.stopPropagation(); container.querySelectorAll('.sutra-item.active').forEach(act=>{ if(act!==item){ act.classList.remove('active'); act.querySelector('.sutra-card-header')?.setAttribute('aria-expanded','false'); } }); const becoming = item.classList.toggle('active'); hdr.setAttribute('aria-expanded', becoming ? 'true' : 'false'); });
-    });
-    }
+      LAKARA_ITEMS.forEach((lakaraObj, index) => {
+        const item = document.createElement("div");
+        item.className = "sutra-item sutra-card";
 
-    function showDhatuRupa(index, lakara) {
-        const input = document.getElementById(`dhatuInput_${index}`).value;
-        const resultDiv = document.getElementById(`dhatuResult_${index}`);
-        if(!input) {
-            resultDiv.style.display = 'block';
-            resultDiv.innerHTML = '<p style="color: red;">कृपया धातुं लिखन्तु!</p>';
-            return;
-        }
-        
-        resultDiv.style.display = 'block';
-        // A placeholder for actual dhatu rupa generation logic
-        resultDiv.innerHTML = `
-            <h3 style="margin-bottom:10px; color: #701c1c;">${input} - ${lakara.split(' ')[0]}</h3>
-            <table style="width:100%; border-collapse: collapse; text-align:center;">
-                <tr style="background: rgba(180, 83, 9, 0.1);">
-                    <th style="padding: 8px; border: 1px solid #d1d5db;">पुरुषः</th>
-                    <th style="padding: 8px; border: 1px solid #d1d5db;">एकवचनम्</th>
-                    <th style="padding: 8px; border: 1px solid #d1d5db;">द्विवचनम्</th>
-                    <th style="padding: 8px; border: 1px solid #d1d5db;">बहुवचनम्</th>
-                </tr>
-                <tr>
-                    <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold;">प्रथमः</td>
-                    <td style="padding: 8px; border: 1px solid #d1d5db;">${input}ति</td>
-                    <td style="padding: 8px; border: 1px solid #d1d5db;">${input}तः</td>
-                    <td style="padding: 8px; border: 1px solid #d1d5db;">${input}न्ति</td>
-                </tr>
-                <tr>
-                    <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold;">मध्यमः</td>
-                    <td style="padding: 8px; border: 1px solid #d1d5db;">${input}सि</td>
-                    <td style="padding: 8px; border: 1px solid #d1d5db;">${input}थः</td>
-                    <td style="padding: 8px; border: 1px solid #d1d5db;">${input}थ</td>
-                </tr>
-                <tr>
-                    <td style="padding: 8px; border: 1px solid #d1d5db; font-weight: bold;">उत्तमः</td>
-                    <td style="padding: 8px; border: 1px solid #d1d5db;">${input}मि</td>
-                    <td style="padding: 8px; border: 1px solid #d1d5db;">${input}वः</td>
-                    <td style="padding: 8px; border: 1px solid #d1d5db;">${input}मः</td>
-                </tr>
-            </table>
-            <p style="margin-top:10px; font-size:0.9em; color:#666;">(Note: This is a simplified display for demonstration)</p>
+        const header = document.createElement("div");
+        header.className = "sutra-card-header sanskrit-text";
+        header.textContent = lakaraObj.label;
+        header.setAttribute("tabindex", "0");
+        header.setAttribute("role", "button");
+        header.setAttribute("aria-expanded", "false");
+
+        const desc = document.createElement("div");
+        desc.className = "sutra-card-desc";
+
+        const chipsHtml = QUICK_DHATUS.map(
+          (d) => `<button type="button" class="dr-chip-btn sanskrit-text" onclick="quickPickDhatu(${index}, '${lakaraObj.code}', '${lakaraObj.label}', '${d}')">${d}</button>`
+        ).join("");
+
+        desc.innerHTML = `
+          <div style="padding: 15px;">
+            <p style="margin-bottom: 8px; font-weight: 700;">धातुं प्रविशन्तु:</p>
+            <div class="dr-quick-chips">
+              <span class="dr-chip-label">त्वरित धातु:</span>
+              ${chipsHtml}
+            </div>
+            <div style="display: flex; gap: 10px; margin-bottom: 14px; align-items: center;">
+              <input type="text"
+                     id="dhatuInput_${index}"
+                     class="hero-search-bar sanskrit-text"
+                     placeholder="उदा. पठ्, गम्, लिख्, कृ, भू"
+                     style="flex: 1;"
+                     onkeydown="if(event.key==='Enter'){ event.preventDefault(); showDhatuRupa(${index}, '${lakaraObj.code}', '${lakaraObj.label}'); }">
+              <button type="button"
+                      class="hero-search-btn"
+                      style="position: static; transform: none;"
+                      aria-label="रूप देखें"
+                      onclick="showDhatuRupa(${index}, '${lakaraObj.code}', '${lakaraObj.label}')">
+                <i class="fa-solid fa-bolt"></i>
+              </button>
+            </div>
+            <div id="dhatuResult_${index}" class="sanskrit-text" style="display:none; padding: 14px; background: rgba(0,0,0,0.04); border-radius: 10px;"></div>
+          </div>
         `;
+
+        header.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          container.querySelectorAll(".sutra-item.active").forEach((act) => {
+            if (act !== item) {
+              act.classList.remove("active");
+              act.querySelector(".sutra-card-header")?.setAttribute("aria-expanded", "false");
+            }
+          });
+          const becoming = item.classList.toggle("active");
+          header.setAttribute("aria-expanded", becoming ? "true" : "false");
+        });
+
+        header.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            header.click();
+          }
+        });
+
+        item.appendChild(header);
+        item.appendChild(desc);
+        container.appendChild(item);
+      });
     }
 
-    window.addEventListener('load', renderLakaras);
+    function quickPickDhatu(index, lakaraCode, lakaraLabel, dhatuText) {
+      const inp = document.getElementById(`dhatuInput_${index}`);
+      if (inp) {
+        inp.value = dhatuText;
+      }
+      showDhatuRupa(index, lakaraCode, lakaraLabel);
+    }
+
+    function showDhatuRupa(index, lakaraCode, lakaraLabel) {
+      const inputEl = document.getElementById(`dhatuInput_${index}`);
+      const resultDiv = document.getElementById(`dhatuResult_${index}`);
+      if (!inputEl || !resultDiv) return;
+
+      const rawVal = inputEl.value.trim();
+      if (!rawVal) {
+        resultDiv.style.display = "block";
+        resultDiv.innerHTML = '<p style="color: #b91c1c; font-weight: 700;">कृपया धातुं लिखन्तु! (उदा. पठ्, गम्, लिख्)</p>';
+        return;
+      }
+
+      const { rows, meta, isExact } = buildRowsForDhatu(rawVal, lakaraCode);
+      const purushNames = ["प्रथमः", "मध्यमः", "उत्तमः"];
+      const lakaraShort = (lakaraLabel || "").split(" ")[0];
+
+      const bodyRowsHtml = rows
+        .map(
+          (cols, rIdx) => `
+          <tr>
+            <td class="dr-purusha-col">${purushNames[rIdx]}</td>
+            <td>${cols[0]}</td>
+            <td>${cols[1]}</td>
+            <td>${cols[2]}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      resultDiv.style.display = "block";
+      resultDiv.innerHTML = `
+        <h3 style="margin-bottom: 10px; color: #701c1c;">
+          ${rawVal} — ${lakaraShort}
+          <span class="dr-meta-badge">${meta}</span>
+        </h3>
+        <div class="dr-table-wrap">
+          <table class="dr-table">
+            <thead>
+              <tr>
+                <th>पुरुषः</th>
+                <th>एकवचनम्</th>
+                <th>द्विवचनम्</th>
+                <th>बहुवचनम्</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${bodyRowsHtml}
+            </tbody>
+          </table>
+        </div>
+        <p style="margin-top: 8px; font-size: 0.86rem; color: #57534e;">
+          ${isExact
+            ? "पाणिनीय गण-नियमानुसार प्रचलित रूप।"
+            : "नोट: यह सामान्य रूप-प्रतिदर्श है; विशेष गण/आत्मनेपद धातुओं के लिए शुद्ध धातुपाठ रूप देखें।"}
+        </p>
+      `;
+    }
+
+    window.addEventListener("DOMContentLoaded", renderLakaras);
   </script>
+
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener("DOMContentLoaded", function () {
+      const lakaraContainer = document.getElementById("lakaraList");
+      if (!lakaraContainer) return;
+
       const attach = () => {
-        document.querySelectorAll('input[id^="dhatuInput_"]').forEach(inp => {
+        if (typeof ensureSuggestionDropdownForInput !== "function" || typeof handleInput !== "function") {
+          return;
+        }
+
+        document.querySelectorAll('input[id^="dhatuInput_"]').forEach((inp) => {
           if (inp.__suggestionsWired) return;
-          const type = 'dhatu';
+          const type = "dhatu";
           const ddId = ensureSuggestionDropdownForInput(inp, type);
+
           const showSuggestionsWhenReady = () => {
-              if (typeof sanskritDatabase !== 'undefined' && sanskritDatabase) { handleInput(inp, type, ddId); return; }
-              const deadline = Date.now() + 3000;
-              const poll = setInterval(() => {
-                  if (typeof sanskritDatabase !== 'undefined' && sanskritDatabase) { clearInterval(poll); handleInput(inp, type, ddId); }
-                  else if (Date.now() > deadline) { 
-                      clearInterval(poll); 
-                      fetch('examples.json').then(r=>r.json()).then(j=>{
-                          const items = (j && j.examples) ? j.examples.slice(0, 50) : []; 
-                          let parts = []; 
-                          items.forEach(it => { const ex = it.ex || ''; ex.split(/[,;]+/).map(s=>s.trim()).filter(Boolean).forEach(p=>parts.push(p)); });
-                          const html = parts.slice(0, 50).map((p, idx) => `<div class="suggestion-item" data-value="${p.replace(/"/g,'\"')}" onclick="selectSuggestion('${inp.id}', '${p.replace(/'/g, "\\'")}')"><div class="suggestion-main"><div class="suggestion-devanagari sanskrit-text">${p}</div></div></div>`).join('');
-                          const ddElement = document.getElementById(ddId);
-                          if (ddElement) { 
-                              ddElement.innerHTML = html || '<div class="no-suggestions">कोई परिणाम नहीं मिला</div>'; 
-                              ddElement.classList.add('show'); 
-                          }
-                      }).catch(()=>{}); 
-                  }
-              }, 140);
+            if (typeof sanskritDatabase !== "undefined" && sanskritDatabase) {
+              handleInput(inp, type, ddId);
+              return;
+            }
+            const deadline = Date.now() + 3000;
+            const poll = setInterval(() => {
+              if (typeof sanskritDatabase !== "undefined" && sanskritDatabase) {
+                clearInterval(poll);
+                handleInput(inp, type, ddId);
+              } else if (Date.now() > deadline) {
+                clearInterval(poll);
+                fetch("examples.json")
+                  .then((r) => r.json())
+                  .then((j) => {
+                    const items = j && j.examples ? j.examples.slice(0, 50) : [];
+                    const parts = [];
+                    items.forEach((it) => {
+                      const ex = it.ex || "";
+                      ex.split(/[,;]+/)
+                        .map((s) => s.trim())
+                        .filter(Boolean)
+                        .forEach((p) => parts.push(p));
+                    });
+                    const html = parts
+                      .slice(0, 50)
+                      .map((p) => {
+                        const safeAttr = p.replace(/"/g, "&quot;");
+                        const safeJs = p.replace(/'/g, "\\'");
+                        return `<div class="suggestion-item" data-value="${safeAttr}" onclick="selectSuggestion('${inp.id}', '${safeJs}')"><div class="suggestion-main"><div class="suggestion-devanagari sanskrit-text">${p}</div></div></div>`;
+                      })
+                      .join("");
+                    const ddElement = document.getElementById(ddId);
+                    if (ddElement) {
+                      ddElement.innerHTML = html || '<div class="no-suggestions">कोई परिणाम नहीं मिला</div>';
+                      ddElement.classList.add("show");
+                    }
+                  })
+                  .catch(() => {});
+              }
+            }, 140);
           };
-          inp.addEventListener('input', () => {
-              if (typeof sanskritDatabase !== 'undefined' && sanskritDatabase) handleInput(inp, type, ddId);
+
+          inp.addEventListener("input", () => {
+            if (typeof sanskritDatabase !== "undefined" && sanskritDatabase) {
+              handleInput(inp, type, ddId);
+            }
           });
-          inp.addEventListener('focus', showSuggestionsWhenReady);
-          inp.addEventListener('click', showSuggestionsWhenReady);
+          inp.addEventListener("focus", showSuggestionsWhenReady);
+          inp.addEventListener("click", showSuggestionsWhenReady);
           inp.__suggestionsWired = true;
         });
       };
+
       setTimeout(attach, 300);
       const mo = new MutationObserver(attach);
-      mo.observe(document.getElementById('lakaraList'), { childList: true, subtree: true });
+      mo.observe(lakaraContainer, { childList: true, subtree: true });
     });
   </script>
 </body>
