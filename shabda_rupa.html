@@ -3,32 +3,159 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Shabda Rupa</title>
+  <title>शब्दरूपाणि | Shabda Rupa - SansGra</title>
   <link rel="stylesheet" href="style.css">
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .sr-toolbar {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(112, 28, 28, 0.16);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sr-search-input {
+      flex: 1 1 260px;
+      max-width: 420px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(112, 28, 28, 0.25);
+      background: #fffdf8;
+      color: #2b1810;
+      font-size: 0.96rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .sr-search-input:focus {
+      border-color: #9a3412;
+      box-shadow: 0 0 0 3px rgba(154, 52, 18, 0.12);
+    }
+
+    .sr-gender-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sr-gender-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(112, 28, 28, 0.24);
+      background: #fff8ee;
+      color: #5c2d16;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sr-gender-btn.active,
+    .sr-gender-btn:hover {
+      background: #701c1c;
+      color: #fcd34d;
+      border-color: #701c1c;
+    }
+
+    .sr-table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(112, 28, 28, 0.16);
+    }
+
+    .sr-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      min-width: 520px;
+    }
+
+    .sr-table th {
+      padding: 9px 10px;
+      background: rgba(112, 28, 28, 0.08);
+      border-bottom: 2px solid var(--border-light);
+      font-weight: 800;
+    }
+
+    .sr-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .sr-table tbody tr:hover {
+      background: rgba(254, 243, 199, 0.35);
+    }
+
+    body.dark .sr-toolbar {
+      background: rgba(30, 27, 24, 0.88);
+      border-color: rgba(252, 211, 77, 0.18);
+    }
+
+    body.dark .sr-search-input {
+      background: #292524;
+      color: #f5f5f4;
+      border-color: rgba(252, 211, 77, 0.25);
+    }
+
+    body.dark .sr-gender-btn {
+      background: #292524;
+      color: #fcd34d;
+      border-color: rgba(252, 211, 77, 0.25);
+    }
+  </style>
   <script defer src="animations.js"></script>
   <script defer src="script.js"></script>
 </head>
-  <body>
-    <div id="site-header"></div>
-    <div id="floating-sanskrit-container"></div>
-    <main class="container full-width" style="position: relative; z-index: 10;">
+<body>
+  <div id="site-header"></div>
+  <div id="floating-sanskrit-container"></div>
+
+  <main class="container full-width" style="position: relative; z-index: 10;">
     <section class="sutras-page">
-      <div class="sutra-hero-row" style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
-        <button class="menu-mini-btn" aria-hidden="true" onclick="toggleMiniMenu(event)" style="background:none;border:none;font-size:20px;">☰</button>
+      <div class="sutra-hero-row" style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
+        <button type="button" class="menu-mini-btn" aria-label="मेनू" onclick="toggleMiniMenu(event)" style="background:none;border:none;font-size:20px;cursor:pointer;">☰</button>
         <h1 style="margin:0;">शब्दरूपाणि (Shabda Rupa)</h1>
       </div>
-      <p>शब्दानां लिङ्ग-अन्त-अनुसारं वर्गीकरणम्</p>
-      <div id="shabdaList" class="sutra-list">
+      <p style="margin-bottom:16px;">शब्दानां लिङ्ग-अन्त-अनुसारं वर्गीकरणम्</p>
+
+      <div class="sr-toolbar">
+        <input type="search"
+               id="shabdaSearch"
+               class="sr-search-input sanskrit-text"
+               placeholder="खोजें: शब्द, लिङ्ग या अन्त (उदा. राम, लता, पुल्लिंग)..."
+               aria-label="Search shabda rupa"
+               oninput="filterShabdaCards()">
+
+        <div class="sr-gender-group" role="tablist" aria-label="लिङ्ग फ़िल्टर">
+          <button type="button" class="sr-gender-btn active" onclick="setShabdaGender('all', this)">सभी लिङ्ग</button>
+          <button type="button" class="sr-gender-btn" onclick="setShabdaGender('पुल्लिंग', this)">पुल्लिंग</button>
+          <button type="button" class="sr-gender-btn" onclick="setShabdaGender('स्त्रीलिंग', this)">स्त्रीलिंग</button>
+          <button type="button" class="sr-gender-btn" onclick="setShabdaGender('नपुंसकलिंग', this)">नपुंसकलिंग</button>
+        </div>
       </div>
+
+      <div id="shabdaList" class="sutra-list"></div>
+
       <!-- Declension pills and generated table area -->
-      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;" id="declensionPills">
-        <button class="pill" onclick="renderDeclensionFor('अकारान्त')">अकारान्त</button>
-        <button class="pill" onclick="renderDeclensionFor('इकारान्त')">इकारान्त</button>
-        <button class="pill" onclick="renderDeclensionFor('उकारान्त')">उकारान्त</button>
+      <div style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;" id="declensionPills">
+        <span style="font-size:0.88rem;font-weight:700;color:#701c1c;">त्वरित विभक्ति तालिका:</span>
+        <button type="button" class="pill" onclick="handleQuickDeclension('अकारान्त')">अकारान्त</button>
+        <button type="button" class="pill" onclick="handleQuickDeclension('आकारान्त')">आकारान्त</button>
+        <button type="button" class="pill" onclick="handleQuickDeclension('इकारान्त')">इकारान्त</button>
+        <button type="button" class="pill" onclick="handleQuickDeclension('ईकारान्त')">ईकारान्त</button>
+        <button type="button" class="pill" onclick="handleQuickDeclension('उकारान्त')">उकारान्त</button>
+        <button type="button" class="pill" onclick="handleQuickDeclension('ऊकारान्त')">ऊकारान्त</button>
       </div>
+
       <div id="declensionArea" style="margin-top:12px"></div>
+
       <div id="prakriyaBox" style="display:none;margin-top:12px;">
         <h4>प्रक्रिया</h4>
         <div id="finalOutput" style="font-size:1.2rem;font-weight:700;margin-bottom:8px"></div>
@@ -36,7 +163,9 @@
       </div>
     </section>
   </main>
+
   <div id="site-footer"></div>
+
   <script>
     const shabdas = [
       "अकारान्त पुल्लिंग", "अकारान्त स्त्रीलिंग", "अकारान्त नपुंसकलिंग",
@@ -49,96 +178,232 @@
       "व्यंजनान्त पुल्लिंग", "व्यंजनान्त स्त्रीलिंग", "व्यंजनान्त नपुंसकलिंग"
     ];
 
-    async function renderShabdas() {
-      const container = document.getElementById('shabdaList');
-      if (!container) return;
-      container.innerHTML = '';
-      
-      let shabdaData = {};
-      try {
-        const res = await fetch('shabda_rupa.json');
-        shabdaData = await res.json();
-      } catch(e) {
-        console.error("Could not load shabda_rupa.json", e);
+    const FALLBACK_DECLENSION_TABLES = {
+      "आकारान्त": [
+        ["लता", "लते", "लताः"],
+        ["लताम्", "लते", "लताः"],
+        ["लतया", "लताभ्याम्", "लताभिः"],
+        ["लतायै", "लताभ्याम्", "लताभ्यः"],
+        ["लतायाः", "लताभ्याम्", "लताभ्यः"],
+        ["लतायाः", "लतयोः", "लतानाम्"],
+        ["लतायाम्", "लतयोः", "लतासु"],
+        ["हे लते", "हे लते", "हे लताः"]
+      ],
+      "ईकारान्त": [
+        ["नदी", "नद्यौ", "नद्यः"],
+        ["नदीम्", "नद्यौ", "नदीः"],
+        ["नद्या", "नदीभ्याम्", "नदीभिः"],
+        ["नद्यै", "नदीभ्याम्", "नदीभ्यः"],
+        ["नद्याः", "नदीभ्याम्", "नदीभ्यः"],
+        ["नद्याः", "नद्योः", "नदीनाम्"],
+        ["नद्याम्", "नद्योः", "नदीषु"],
+        ["हे नदि", "हे नद्यौ", "हे नद्यः"]
+      ],
+      "ऊकारान्त": [
+        ["वधूः", "वध्वौ", "वध्वः"],
+        ["वधूम्", "वध्वौ", "वधूः"],
+        ["वध्वा", "वधूभ्याम्", "वधूभिः"],
+        ["वध्वै", "वधूभ्याम्", "वधूभ्यः"],
+        ["वध्वाः", "वधूभ्याम्", "वधूभ्यः"],
+        ["वध्वाः", "वध्वोः", "वधूनाम्"],
+        ["वध्वाम्", "वध्वोः", "वधूषु"],
+        ["हे वधु", "हे वध्वौ", "हे वध्वः"]
+      ]
+    };
+
+    let activeShabdaGender = "all";
+
+    function escapeShabdaHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function handleQuickDeclension(endingType) {
+      if (typeof window.renderDeclensionFor === "function") {
+        window.renderDeclensionFor(endingType);
+        const area = document.getElementById("declensionArea");
+        if (area && area.innerHTML.trim()) return;
       }
-      
-      shabdas.forEach(shabda => {
-        const item = document.createElement('div');
-        item.className = 'sutra-item sutra-card';
-        const header = document.createElement('div'); header.className = 'sutra-card-header sanskrit-text'; header.innerHTML = `<span>${shabda}</span>`;
-        const desc = document.createElement('div'); desc.className = 'sutra-card-desc'; 
-        
-        const wordArr = shabdaData[shabda] && Array.isArray(shabdaData[shabda]) ? shabdaData[shabda] : [];
-        
-        if (wordArr.length > 0) {
-            // Container for word selection pills
-            const pillsDiv = document.createElement('div');
-            pillsDiv.style.cssText = 'display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 12px;';
-            
-            // Container for explanation table
-            const tableDiv = document.createElement('div');
-            tableDiv.className = 'shabda-explanation-area';
-            
-            // Function to render table for a specific word object
-            const renderWordTable = (wObj) => {
-                let html = `<div style="font-size: 0.95em; color: var(--text-color); opacity: 0.9; margin-bottom: 10px; font-weight: 500;">अर्थः / Meaning: ${wObj.meaning || ''}</div>`;
-                html += '<table style="width:100%;border-collapse:collapse;margin-top:5px;text-align:left;">';
-                html += '<thead style="background:var(--card-bg);"><tr><th style="padding:8px;border-bottom:2px solid var(--border-light);">विभक्ति</th><th style="padding:8px;border-bottom:2px solid var(--border-light);">एकवचनम्</th><th style="padding:8px;border-bottom:2px solid var(--border-light);">द्विवचनम्</th><th style="padding:8px;border-bottom:2px solid var(--border-light);">बहुवचनम्</th></tr></thead>';
-                html += '<tbody>';
-                (wObj.declension || []).forEach(r => {
-                    html += `<tr><td style="padding:8px;border-bottom:1px solid var(--border-light);font-weight:600;color:var(--text-color);">${r.vibhakti}</td><td style="padding:8px;border-bottom:1px solid var(--border-light);">${r.ekavachanam}</td><td style="padding:8px;border-bottom:1px solid var(--border-light);">${r.dvivachanam}</td><td style="padding:8px;border-bottom:1px solid var(--border-light);">${r.bahuvachanam}</td></tr>`;
-                });
-                html += '</tbody></table>';
-                tableDiv.innerHTML = html;
-            };
 
-            // Build pills
-            wordArr.forEach((wObj, idx) => {
-                const btn = document.createElement('button');
-                btn.className = `pill shabda-opt-btn ${idx === 0 ? 'active' : ''}`;
-                btn.style.cssText = 'padding: 6px 14px; font-size: 14px; border-radius: 20px; border: 1px solid rgba(252,211,77,0.4); background: transparent; color: var(--text-color); cursor: pointer; transition: all 0.2s;';
-                if (idx === 0) {
-                    btn.style.background = 'linear-gradient(135deg, #701c1c, #4a1010)';
-                    btn.style.color = '#fcd34d';
-                    btn.style.borderColor = '#fcd34d';
-                }
-                btn.innerText = wObj.word;
-                btn.addEventListener('click', (ev) => {
-                    ev.stopPropagation();
-                    pillsDiv.querySelectorAll('.shabda-opt-btn').forEach(b => {
-                        b.classList.remove('active');
-                        b.style.background = 'transparent';
-                        b.style.color = 'var(--text-color)';
-                        b.style.borderColor = 'rgba(252,211,77,0.4)';
-                    });
-                    btn.classList.add('active');
-                    btn.style.background = 'linear-gradient(135deg, #701c1c, #4a1010)';
-                    btn.style.color = '#fcd34d';
-                    btn.style.borderColor = '#fcd34d';
-                    renderWordTable(wObj);
-                });
-                pillsDiv.appendChild(btn);
-            });
+      const tableRoot = document.getElementById("declensionArea");
+      if (!tableRoot) return;
+      const rows = ["प्रथमा", "द्वितीया", "तृतीया", "चतुर्थी", "पञ्चमी", "षष्ठी", "सप्तमी", "सम्बोधनम्"];
+      const cols = ["एकवचनम्", "द्विवचनम्", "बहुवचनम्"];
+      const dataRows = FALLBACK_DECLENSION_TABLES[endingType] || Array(8).fill(["—", "—", "—"]);
 
-            // Initialize first word table
-            renderWordTable(wordArr[0]);
-            desc.appendChild(pillsDiv);
-            desc.appendChild(tableDiv);
+      let html = `<div class="sr-table-wrap"><table class="sr-table sanskrit-text"><thead><tr><th>विभक्तिः</th>${cols
+        .map((c) => `<th>${c}</th>`)
+        .join("")}</tr></thead><tbody>`;
+      for (let i = 0; i < 8; i++) {
+        const r = dataRows[i] || ["—", "—", "—"];
+        html += `<tr><td style="font-weight:700;">${rows[i]}</td><td>${escapeShabdaHtml(r[0])}</td><td>${escapeShabdaHtml(r[1])}</td><td>${escapeShabdaHtml(r[2])}</td></tr>`;
+      }
+      html += "</tbody></table></div>";
+      tableRoot.innerHTML = html;
+    }
+
+    function filterShabdaCards() {
+      const container = document.getElementById("shabdaList");
+      const inp = document.getElementById("shabdaSearch");
+      if (!container) return;
+
+      const q = (inp ? inp.value : "").trim().toLowerCase();
+      const cards = Array.from(container.querySelectorAll(".sutra-item"));
+
+      cards.forEach((card) => {
+        const titleText = (card.dataset.shabdaTitle || "").toLowerCase();
+        const wordsText = (card.dataset.shabdaWords || "").toLowerCase();
+
+        const genderMatch =
+          activeShabdaGender === "all" || titleText.includes(activeShabdaGender.toLowerCase());
+        const textMatch = !q || titleText.includes(q) || wordsText.includes(q);
+
+        if (genderMatch && textMatch) {
+          card.style.display = "";
+          if (q && wordsText.includes(q)) {
+            card.classList.add("active");
+            card.querySelector(".sutra-card-header")?.setAttribute("aria-expanded", "true");
+          }
         } else {
-            desc.innerHTML = '<p style="margin:0;color:#c7c7c7;">रूपाणि शीघ्रमेव योजयिष्यन्ते।</p>';
+          card.style.display = "none";
+          card.classList.remove("active");
+          card.querySelector(".sutra-card-header")?.setAttribute("aria-expanded", "false");
         }
-        
-        item.appendChild(header); item.appendChild(desc); container.appendChild(item);
-      });
-
-      container.querySelectorAll('.sutra-item').forEach(item => {
-        const hdr = item.querySelector('.sutra-card-header'); if(!hdr) return;
-        hdr.setAttribute('tabindex','0'); hdr.setAttribute('role','button'); hdr.setAttribute('aria-expanded','false');
-        hdr.addEventListener('click', (ev) => { ev.stopPropagation(); container.querySelectorAll('.sutra-item.active').forEach(act=>{ if(act!==item){ act.classList.remove('active'); act.querySelector('.sutra-card-header')?.setAttribute('aria-expanded','false'); } }); const becoming = item.classList.toggle('active'); hdr.setAttribute('aria-expanded', becoming ? 'true' : 'false'); });
       });
     }
 
-    window.addEventListener('load', renderShabdas);
+    function setShabdaGender(gender, btnEl) {
+      activeShabdaGender = gender;
+      document.querySelectorAll(".sr-gender-btn").forEach((b) => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      filterShabdaCards();
+    }
+
+    async function renderShabdas() {
+      const container = document.getElementById("shabdaList");
+      if (!container) return;
+      container.innerHTML = "";
+
+      let shabdaData = {};
+      try {
+        const res = await fetch("shabda_rupa.json");
+        if (res.ok) {
+          shabdaData = await res.json();
+        }
+      } catch (e) {
+        console.error("Could not load shabda_rupa.json", e);
+      }
+
+      shabdas.forEach((shabda) => {
+        const item = document.createElement("div");
+        item.className = "sutra-item sutra-card";
+        item.dataset.shabdaTitle = shabda;
+
+        const header = document.createElement("div");
+        header.className = "sutra-card-header sanskrit-text";
+        header.setAttribute("tabindex", "0");
+        header.setAttribute("role", "button");
+        header.setAttribute("aria-expanded", "false");
+
+        const desc = document.createElement("div");
+        desc.className = "sutra-card-desc";
+
+        const wordArr = shabdaData[shabda] && Array.isArray(shabdaData[shabda]) ? shabdaData[shabda] : [];
+        const wordsIndexText = wordArr.map((w) => `${w.word || ""} ${w.meaning || ""}`).join(" ");
+        item.dataset.shabdaWords = wordsIndexText;
+
+        header.innerHTML = `<span>${escapeShabdaHtml(shabda)}</span><span style="font-size:0.82rem;opacity:0.8;">${wordArr.length} शब्दाः</span>`;
+
+        if (wordArr.length > 0) {
+          const pillsDiv = document.createElement("div");
+          pillsDiv.style.cssText =
+            "display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; border-bottom: 1px solid var(--border-light); padding-bottom: 12px;";
+
+          const tableDiv = document.createElement("div");
+          tableDiv.className = "shabda-explanation-area";
+
+          const renderWordTable = (wObj) => {
+            let html = `<div style="font-size: 0.95em; color: var(--text-color); opacity: 0.92; margin-bottom: 10px; font-weight: 600;">अर्थः / Meaning: ${escapeShabdaHtml(wObj.meaning || "")}</div>`;
+            html += '<div class="sr-table-wrap"><table class="sr-table sanskrit-text">';
+            html +=
+              '<thead style="background:var(--card-bg);"><tr><th>विभक्ति</th><th>एकवचनम्</th><th>द्विवचनम्</th><th>बहुवचनम्</th></tr></thead><tbody>';
+            (wObj.declension || []).forEach((r) => {
+              html += `<tr>
+                <td style="font-weight:700;color:var(--text-color);">${escapeShabdaHtml(r.vibhakti)}</td>
+                <td>${escapeShabdaHtml(r.ekavachanam)}</td>
+                <td>${escapeShabdaHtml(r.dvivachanam)}</td>
+                <td>${escapeShabdaHtml(r.bahuvachanam)}</td>
+              </tr>`;
+            });
+            html += "</tbody></table></div>";
+            tableDiv.innerHTML = html;
+          };
+
+          wordArr.forEach((wObj, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `pill shabda-opt-btn ${idx === 0 ? "active" : ""}`;
+            btn.style.cssText =
+              "padding: 6px 14px; font-size: 14px; border-radius: 20px; border: 1px solid rgba(252,211,77,0.4); background: transparent; color: var(--text-color); cursor: pointer; transition: all 0.2s;";
+            if (idx === 0) {
+              btn.style.background = "linear-gradient(135deg, #701c1c, #4a1010)";
+              btn.style.color = "#fcd34d";
+              btn.style.borderColor = "#fcd34d";
+            }
+            btn.innerText = wObj.word;
+            btn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              pillsDiv.querySelectorAll(".shabda-opt-btn").forEach((b) => {
+                b.classList.remove("active");
+                b.style.background = "transparent";
+                b.style.color = "var(--text-color)";
+                b.style.borderColor = "rgba(252,211,77,0.4)";
+              });
+              btn.classList.add("active");
+              btn.style.background = "linear-gradient(135deg, #701c1c, #4a1010)";
+              btn.style.color = "#fcd34d";
+              btn.style.borderColor = "#fcd34d";
+              renderWordTable(wObj);
+            });
+            pillsDiv.appendChild(btn);
+          });
+
+          renderWordTable(wordArr[0]);
+          desc.appendChild(pillsDiv);
+          desc.appendChild(tableDiv);
+        } else {
+          desc.innerHTML = '<p style="margin:0;color:#9ca3af;">रूपाणि शीघ्रमेव योजयिष्यन्ते।</p>';
+        }
+
+        header.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          container.querySelectorAll(".sutra-item.active").forEach((act) => {
+            if (act !== item) {
+              act.classList.remove("active");
+              act.querySelector(".sutra-card-header")?.setAttribute("aria-expanded", "false");
+            }
+          });
+          const becoming = item.classList.toggle("active");
+          header.setAttribute("aria-expanded", becoming ? "true" : "false");
+        });
+
+        header.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") {
+            ev.preventDefault();
+            header.click();
+          }
+        });
+
+        item.appendChild(header);
+        item.appendChild(desc);
+        container.appendChild(item);
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", renderShabdas);
   </script>
 </body>
 </html>
