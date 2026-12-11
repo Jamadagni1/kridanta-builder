@@ -2025,3 +2025,81 @@ function renderPrakriyaSteps(steps) {
     const box = document.getElementById("prakriyaBox");
     if (box) box.style.display = "block";
 }
+(function sgSyncCorePatch() {
+    window.setLang = function (lang) {
+        const validLang = ["hi", "en", "sa"].includes(lang) ? lang : "hi";
+        window.siteLang = validLang;
+        try {
+            localStorage.setItem("siteLang", validLang);
+        } catch (e) {}
+
+        const dict = (typeof TRANSLATIONS !== "undefined" && (TRANSLATIONS[validLang] || TRANSLATIONS.hi)) || {};
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+            const key = el.getAttribute("data-i18n");
+            if (key && dict[key] !== undefined) {
+                el.textContent = dict[key];
+            }
+        });
+
+        document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+            const key = el.getAttribute("data-i18n-placeholder");
+            if (key && dict[key] !== undefined) {
+                el.setAttribute("placeholder", dict[key]);
+            }
+        });
+
+        document.querySelectorAll(".lang-btn").forEach((btn) => {
+            const isMatch = btn.getAttribute("data-lang") === validLang;
+            btn.classList.toggle("active", isMatch);
+            btn.classList.toggle("is-active-lang", isMatch);
+        });
+    };
+
+    window.applyTranslations = function (lang) {
+        window.setLang(lang);
+    };
+
+    window.applyTranslationsExtended = function (lang) {
+        let saved = lang;
+        if (!saved) {
+            try { saved = localStorage.getItem("siteLang"); } catch (e) {}
+        }
+        window.setLang(saved || "hi");
+    };
+
+    function extractAllSutrasFromDb() {
+        if (typeof sanskritDatabase === "undefined" || !sanskritDatabase) return [];
+        const out = [];
+        if (Array.isArray(sanskritDatabase.samjnaSutras)) out.push(...sanskritDatabase.samjnaSutras);
+        if (Array.isArray(sanskritDatabase.sutras)) out.push(...sanskritDatabase.sutras);
+        Object.keys(sanskritDatabase).forEach((k) => {
+            if (k.startsWith("pada_") && Array.isArray(sanskritDatabase[k])) {
+                out.push(...sanskritDatabase[k]);
+            }
+        });
+        return out;
+    }
+
+    const origIndexSutras = window.indexSutrasForSearch;
+    window.indexSutrasForSearch = function () {
+        if (typeof origIndexSutras === "function") {
+            try { origIndexSutras(); } catch (e) {}
+        }
+        if (typeof sanskritDatabase !== "undefined" && sanskritDatabase) {
+            const list = extractAllSutrasFromDb();
+            const byId = Object.create(null);
+            list.forEach((s) => {
+                if (s && s.id) byId[String(s.id).trim()] = s;
+            });
+            sanskritDatabase._sutraList = list;
+            sanskritDatabase._sutraById = byId;
+            sanskritDatabase._sutraSearchIndexed = true;
+        }
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+        let saved = "hi";
+        try { saved = localStorage.getItem("siteLang") || "hi"; } catch (e) {}
+        setTimeout(() => window.setLang(saved), 120);
+    });
+})();
